@@ -1,0 +1,118 @@
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_F_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_F_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_F_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_F_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_F_single_model_F
+
+
+=========================================================================
+OPTIMIZATION WITH TORSIONAL RESTRAINS TO ROTATABLE BONDS FOUND USING RDKIT
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_T_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+
+=========================================================================
+OPTIMIZATION WITH TORSIONAL RESTRAINS TO SPECIFIED TORSIONS
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_T_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+
+=========================================================================
+OPTIMIZATION WITH TORSIONAL RESTRAINS TO SPECIFIED TORSIONS
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_T_single_model_F
+test_ang_rest_opt.sh: line 18: o: command not found
+   gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+
+=========================================================================
+OPTIMIZATION WITH RESTRAINS TO SPECIFIED BONDS
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_T_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+test_bond_rest_opt.sh: line 34: cho: command not found
+=========================================================================

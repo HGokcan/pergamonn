@@ -1,0 +1,28 @@
+{
+    "jmc_23": {
+        "jmc_23": {
+            "E_ensemble_hartrees": -1951.3106712756562,
+            "E_b973c_gas_0_hartrees": -1951.3122987928873,
+            "E_b973c_gas_1_hartrees": -1951.310747677497,
+            "E_b973c_gas_2_hartrees": -1951.3113533430758,
+            "E_b973c_gas_3_hartrees": -1951.3092968510068,
+            "Converged_ensemble": true,
+            "Converged_b973c_gas_0": true,
+            "Converged_b973c_gas_1": true,
+            "Converged_b973c_gas_2": true,
+            "Converged_b973c_gas_3": true,
+            "E_std_hartrees": 0.0010900796209935531,
+            "E_std_kcal": 0.6840358629696645,
+            "constrained_ang_values": [
+                127.73450015355
+            ],
+            "constrained_ang": [
+                [
+                    3,
+                    12,
+                    4
+                ]
+            ]
+        }
+    }
+}

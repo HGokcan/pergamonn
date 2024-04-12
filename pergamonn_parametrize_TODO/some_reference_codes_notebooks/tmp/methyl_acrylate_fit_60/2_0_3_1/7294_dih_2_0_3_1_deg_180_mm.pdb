@@ -1,0 +1,27 @@
+REMARK   1 CREATED WITH OPENMM 8.0, 2024-01-29
+HETATM    1  O1x UNK A   1       2.038   0.003   0.321  1.00  0.00           O  
+HETATM    2  O2x UNK A   1       1.174   0.519  -1.704  1.00  0.00           O  
+HETATM    3  C1x UNK A   1       2.076   0.118   1.755  1.00  0.00           C  
+HETATM    4  C2x UNK A   1       1.153   0.659  -0.497  1.00  0.00           C  
+HETATM    5  C3x UNK A   1       0.157   1.560   0.177  1.00  0.00           C  
+HETATM    6  C4x UNK A   1      -0.760   2.258  -0.531  1.00  0.00           C  
+HETATM    7  H1x UNK A   1       2.273   1.155   2.054  1.00  0.00           H  
+HETATM    8  H2x UNK A   1       2.880  -0.513   2.154  1.00  0.00           H  
+HETATM    9  H3x UNK A   1       1.128  -0.218   2.193  1.00  0.00           H  
+HETATM   10  H4x UNK A   1       0.173   1.655   1.261  1.00  0.00           H  
+HETATM   11  H5x UNK A   1      -1.481   2.910  -0.042  1.00  0.00           H  
+HETATM   12  H6x UNK A   1      -0.810   2.191  -1.616  1.00  0.00           H  
+TER      13      UNK A   1
+CONECT    1    3    4
+CONECT    2    4
+CONECT    3    1    7    8    9
+CONECT    4    1    2    5
+CONECT    5    4    6   10
+CONECT    6    5   11   12
+CONECT    7    3
+CONECT    8    3
+CONECT    9    3
+CONECT   10    5
+CONECT   11    6
+CONECT   12    6
+END

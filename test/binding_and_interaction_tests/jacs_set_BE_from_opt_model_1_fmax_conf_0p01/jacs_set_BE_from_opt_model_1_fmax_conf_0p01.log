@@ -1,0 +1,1242 @@
+      
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _ 
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+  
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┬  ┬┌─┐┌─┐┌┐┌┌┬┐  ┌┐ ┬┌┐┌┌┬┐┬┌┐┌┌─┐  ┌─┐┌┐┌┌─┐┬─┐┌─┐┬ ┬
+│  ││ ┬├─┤│││ ││  ├┴┐││││ │││││││ ┬  ├┤ │││├┤ ├┬┘│ ┬└┬┘
+┴─┘┴└─┘┴ ┴┘└┘─┴┘  └─┘┴┘└┘─┴┘┴┘└┘└─┘  └─┘┘└┘└─┘┴└─└─┘ ┴ 
+    
+---------------------------------------------------------------------------------
+
+
+
+protein                        : ['tyk2_protein.pdb']                              
+ligands                        : ['tyk2_ligands.sdf']                              
+gas model                      : aimnet2_b973c_1.jpt                               
+solvent model                  : b973c_cpcm_ens_f.jpt                              
+restrained min fmax            : 0.01                                              
+unrestrained min fmax          : 0.01                                              
+unrestrained min frms          : 0.005                                             
+optimize pocket                : True                                              
+model for pocket minimization  : b973c_cpcm_0_nb.jpt                               
+pocket min fmax                : 0.01                                              
+spherical selection            : True                                              
+cutoff for frozen atoms        : 3.0                                               
+use substructure               : True                                              
+substructure selection cutoff  : 8.0                                               
+isensemble                     : False                                             
+gas model no                   : 1                                                 
+output json                    : jacs_set_BE_from_opt_model_1_fmax_conf_0p01.json  
+logfile                        : jacs_set_BE_from_opt_model_1_fmax_conf_0p01.log   
+output dir                     : jacs_set_BE_from_opt_model_1_fmax_conf_0p01       
+restrain min dir               : jacs_set_BE_from_opt_model_1_fmax_conf_0p01/min_restrain
+local min dir                  : jacs_set_BE_from_opt_model_1_fmax_conf_0p01/min_local
+
+
+---------------------------------------------------------------------------------
+
+
+
+Optimizing for tyk2_protein.pdb & tyk2_ligands.sdf 
+
+Extracting substucture...
+
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :   -7.458,   20.491,  -34.273
+      max(x,y,z)         :   -0.190,   34.253,  -26.590
+      Mid point          :   -3.824,   27.372,  -30.432
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    16.68
+         Rcut=    8.00
+         Rmid=    8.68 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------
+Finding which atoms will be frozen...
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :   -7.458,   20.491,  -34.273
+      max(x,y,z)         :   -0.190,   34.253,  -26.590
+      Mid point          :   -3.824,   27.372,  -30.432
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    11.68
+         Rcut=    3.00
+         Rmid=    8.68 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+      Selected residues : 901-A,902-A,903-A,904-A,905-A,906-A,910-A,911-A,912-A,913-A,914-A,926-A,927-A,928-A,929-A,930-A,960-A,978-A,979-A,980-A,981-A,982-A,983-A,984-A,985-A,986-A,987-A,988-A,989-A,1026-A,1027-A,1028-A,1029-A,1030-A,1031-A,1040-A,1041-A
+      Free atoms       :        442
+      Constrained atoms:       1285
+
+  Ligand:          jmc_23
+  Performing optimization for pocket...
+  Ligand:          ejm_47
+  Performing optimization for pocket...
+  Ligand:          ejm_49
+  Performing optimization for pocket...
+  Ligand:          ejm_31
+  Performing optimization for pocket...
+  Ligand:          ejm_45
+  Performing optimization for pocket...
+  Ligand:          ejm_44
+  Performing optimization for pocket...
+  Ligand:          ejm_43
+  Performing optimization for pocket...
+  Ligand:          ejm_50
+  Performing optimization for pocket...
+  Ligand:          ejm_42
+  Performing optimization for pocket...
+  Ligand:          ejm_55
+  Performing optimization for pocket...
+  Ligand:          ejm_48
+  Performing optimization for pocket...
+  Ligand:          ejm_54
+  Performing optimization for pocket...
+  Ligand:          jmc_28
+  Performing optimization for pocket...
+  Ligand:          jmc_27
+  Performing optimization for pocket...
+  Ligand:          jmc_30
+  Performing optimization for pocket...
+  Ligand:          ejm_46
+  Performing optimization for pocket...
+==========================================================================================
+
+Performing calculations with ligand conformations obtained with optimizations in pocket
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          jmc_23
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_jmc_23_min.sdf
+Restrained minimization for jmc_23 - final epsion=0.0100000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          jmc_23
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 36 atoms at 14:20:30.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1224450.78
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.53158 0.53158 0.53158
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1224454.32
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.04493 0.04493 0.04493
+50 steps for 1 molecules took 3.91 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1224455.09
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01640 0.01640 0.01640
+50 steps for 1 molecules took 4.00 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1224455.24
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01058 0.01058 0.01058
+50 steps for 1 molecules took 3.88 sec
+#### Step   200 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 3.99 sec
+Finished batch optimization for 1 molecules of 36 atoms at 14:20:46.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_47
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_47_min.sdf
+Restrained minimization for ejm_47 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_47
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 39 atoms at 14:21:08.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186857.65
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.63256 0.63256 0.63256
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186860.88
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03740 0.03740 0.03740
+50 steps for 1 molecules took 4.83 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186861.43
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01280 0.01280 0.01280
+50 steps for 1 molecules took 4.85 sec
+#### Step   150 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.77 sec
+Finished batch optimization for 1 molecules of 39 atoms at 14:21:23.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_49
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_49_min.sdf
+Restrained minimization for ejm_49 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_49
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 39 atoms at 14:21:43.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1233921.06
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.51336 0.51336 0.51336
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1233924.03
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03627 0.03627 0.03627
+50 steps for 1 molecules took 4.89 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1233924.49
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01273 0.01273 0.01273
+50 steps for 1 molecules took 4.72 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1233924.60
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01016 0.01016 0.01016
+50 steps for 1 molecules took 4.83 sec
+#### Step   200 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.87 sec
+Finished batch optimization for 1 molecules of 39 atoms at 14:22:02.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_31
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_31_min.sdf
+Restrained minimization for ejm_31 - final epsion=0.0001000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_31
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 32 atoms at 14:22:22.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1113666.19
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.50261 0.50261 0.50261
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1113669.25
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.04349 0.04349 0.04349
+50 steps for 1 molecules took 3.13 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1113669.90
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01415 0.01415 0.01415
+50 steps for 1 molecules took 3.13 sec
+#### Step   150 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 3.18 sec
+Finished batch optimization for 1 molecules of 32 atoms at 14:22:32.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_45
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_45_min.sdf
+Restrained minimization for ejm_45 - final epsion=0.0100000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_45
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 39 atoms at 14:22:51.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186856.01
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.64713 0.64713 0.64713
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186859.62
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.04080 0.04080 0.04080
+50 steps for 1 molecules took 4.10 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186860.36
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.02032 0.02032 0.02032
+50 steps for 1 molecules took 4.05 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186860.51
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01165 0.01165 0.01165
+50 steps for 1 molecules took 4.05 sec
+#### Step   200 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.03 sec
+Finished batch optimization for 1 molecules of 39 atoms at 14:23:07.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_44
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_44_min.sdf
+Restrained minimization for ejm_44 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_44
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 41 atoms at 14:23:33.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1187636.03
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.42871 0.42871 0.42871
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1187640.15
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03573 0.03573 0.03573
+50 steps for 1 molecules took 4.97 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1187640.69
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01443 0.01443 0.01443
+50 steps for 1 molecules took 5.07 sec
+#### Step   150 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.97 sec
+Finished batch optimization for 1 molecules of 41 atoms at 14:23:48.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_43
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_43_min.sdf
+Restrained minimization for ejm_43 - final epsion=0.0100000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_43
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 38 atoms at 14:24:07.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1162980.54
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.44885 0.44885 0.44885
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1162983.67
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03476 0.03476 0.03476
+50 steps for 1 molecules took 4.83 sec
+#### Step   100 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.92 sec
+Finished batch optimization for 1 molecules of 38 atoms at 14:24:17.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_50
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_50_min.sdf
+Restrained minimization for ejm_50 - final epsion=0.0100000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_50
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 33 atoms at 14:24:38.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1160842.02
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.70760 0.70760 0.70760
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1160845.99
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.08002 0.08002 0.08002
+50 steps for 1 molecules took 4.63 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1160847.35
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03031 0.03031 0.03031
+50 steps for 1 molecules took 4.47 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1160847.61
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01125 0.01125 0.01125
+50 steps for 1 molecules took 4.47 sec
+#### Step   200 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.61 sec
+Finished batch optimization for 1 molecules of 33 atoms at 14:24:56.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_42
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_42_min.sdf
+Restrained minimization for ejm_42 - final epsion=0.0100000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_42
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 35 atoms at 14:25:17.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1138321.89
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.66303 0.66303 0.66303
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1138325.54
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.04146 0.04146 0.04146
+50 steps for 1 molecules took 3.60 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1138326.27
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01914 0.01914 0.01914
+50 steps for 1 molecules took 3.64 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1138326.41
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01004 0.01004 0.01004
+50 steps for 1 molecules took 3.63 sec
+#### Step   200 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 3.66 sec
+Finished batch optimization for 1 molecules of 35 atoms at 14:25:31.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_55
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_55_min.sdf
+Restrained minimization for ejm_55 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_55
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 33 atoms at 14:25:49.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1160849.71
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.57261 0.57261 0.57261
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1160853.52
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.04523 0.04523 0.04523
+50 steps for 1 molecules took 3.71 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1160854.15
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01142 0.01142 0.01142
+50 steps for 1 molecules took 3.82 sec
+#### Step   150 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 3.85 sec
+Finished batch optimization for 1 molecules of 33 atoms at 14:26:00.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_48
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_48_min.sdf
+Restrained minimization for ejm_48 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_48
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 42 atoms at 14:26:24.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1211532.60
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.68964 0.68964 0.68964
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1211535.88
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03254 0.03254 0.03254
+50 steps for 1 molecules took 5.03 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1211536.30
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01129 0.01129 0.01129
+50 steps for 1 molecules took 5.06 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1211536.51
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01344 0.01344 0.01344
+50 steps for 1 molecules took 4.99 sec
+#### Step   200 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1211536.75
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01497 0.01497 0.01497
+50 steps for 1 molecules took 4.89 sec
+#### Step   250 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1211536.94
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01014 0.01014 0.01014
+50 steps for 1 molecules took 4.85 sec
+#### Step   300 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.94 sec
+Finished batch optimization for 1 molecules of 42 atoms at 14:26:54.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_54
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_54_min.sdf
+Restrained minimization for ejm_54 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_54
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 37 atoms at 14:27:12.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1173048.41
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.52317 0.52317 0.52317
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1173052.10
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03765 0.03765 0.03765
+50 steps for 1 molecules took 4.73 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1173052.66
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01659 0.01659 0.01659
+50 steps for 1 molecules took 4.72 sec
+#### Step   150 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.68 sec
+Finished batch optimization for 1 molecules of 37 atoms at 14:27:26.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          jmc_28
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_jmc_28_min.sdf
+Restrained minimization for jmc_28 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          jmc_28
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 39 atoms at 14:27:47.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186859.94
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.49505 0.49505 0.49505
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186863.17
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03602 0.03602 0.03602
+50 steps for 1 molecules took 4.87 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186863.87
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.02733 0.02733 0.02733
+50 steps for 1 molecules took 4.90 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1186864.13
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01235 0.01235 0.01235
+50 steps for 1 molecules took 4.80 sec
+#### Step   200 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.87 sec
+Finished batch optimization for 1 molecules of 39 atoms at 14:28:06.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          jmc_27
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_jmc_27_min.sdf
+Restrained minimization for jmc_27 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          jmc_27
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 36 atoms at 14:28:24.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1450562.38
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.54224 0.54224 0.54224
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1450565.81
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.03541 0.03541 0.03541
+50 steps for 1 molecules took 3.83 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1450566.73
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01909 0.01909 0.01909
+50 steps for 1 molecules took 3.78 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1450567.08
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01345 0.01345 0.01345
+50 steps for 1 molecules took 3.88 sec
+#### Step   200 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 3.91 sec
+Finished batch optimization for 1 molecules of 36 atoms at 14:28:40.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          jmc_30
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_jmc_30_min.sdf
+Restrained minimization for jmc_30 - final epsion=0.0010000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          jmc_30
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 37 atoms at 14:28:57.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220056.17
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.49589 0.49589 0.49589
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220060.20
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.04303 0.04303 0.04303
+50 steps for 1 molecules took 4.97 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220060.79
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01877 0.01877 0.01877
+50 steps for 1 molecules took 4.99 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220060.96
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01356 0.01356 0.01356
+50 steps for 1 molecules took 4.90 sec
+#### Step   200 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220061.07
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.02153 0.02153 0.02153
+50 steps for 1 molecules took 4.97 sec
+#### Step   250 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220061.12
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01521 0.01521 0.01521
+50 steps for 1 molecules took 4.79 sec
+#### Step   300 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220061.17
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01190 0.01190 0.01190
+50 steps for 1 molecules took 4.93 sec
+#### Step   350 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220061.21
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01161 0.01161 0.01161
+50 steps for 1 molecules took 4.99 sec
+#### Step   400 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1220061.24
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01001 0.01001 0.01001
+50 steps for 1 molecules took 5.07 sec
+#### Step   450 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.99 sec
+Finished batch optimization for 1 molecules of 37 atoms at 14:29:42.
+
+
+------------------------------------------------------------------------------------------
+
+STEP 1. COMPUTING INTERACTION ENERGY...
+
+  Ligand:          ejm_46
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 2. COMPUTE SOLVATION ENERGY...
+
+STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS
+        IN AQUEOUS ENVIRONMENT...
+
+   Input file: tyk2_ligands_ejm_46_min.sdf
+Restrained minimization for ejm_46 - final epsion=0.0001000
+
+
+  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...
+
+  Ligand:          ejm_46
+  Computing SP energies
+     for ligand...
+     for protein...
+     for protein-ligand-complex...
+
+
+STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT
+        FOR STARTING CONFORMATIONS OF LIGANDS...
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 36 atoms at 14:30:02.
+Convergence criteria:
+  f_max: 0.01 eV/A
+  f_rms: 0.005 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1162202.66
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.51742 0.51742 0.51742
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1162205.60
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.05947 0.05947 0.05947
+50 steps for 1 molecules took 3.51 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -1162206.52
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01526 0.01526 0.01526
+50 steps for 1 molecules took 3.58 sec
+#### Step   150 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 3.72 sec
+Finished batch optimization for 1 molecules of 36 atoms at 14:30:13.
+
+
+------------------------------------------------------------------------------------------
+

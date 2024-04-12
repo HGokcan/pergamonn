@@ -1,0 +1,43 @@
+REMARK   1 CREATED WITH OPENMM 8.0, 2024-01-20
+HETATM    1  O1x UNK A   1       1.824   3.888  -2.025  1.00  0.00           O  
+HETATM    2  O2x UNK A   1       1.080   4.080   0.072  1.00  0.00           O  
+HETATM    3  N1x UNK A   1      -1.525  -0.156  -0.885  1.00  0.00           N  
+HETATM    4  C1x UNK A   1       0.041   1.414   0.206  1.00  0.00           C  
+HETATM    5  C2x UNK A   1      -0.423  -0.054   0.070  1.00  0.00           C  
+HETATM    6  C3x UNK A   1       0.691   1.981  -1.092  1.00  0.00           C  
+HETATM    7  C4x UNK A   1      -0.870  -0.617   1.402  1.00  0.00           C  
+HETATM    8  C5x UNK A   1       1.208   3.412  -0.931  1.00  0.00           C  
+HETATM    9  C6x UNK A   1      -1.107  -1.914   1.624  1.00  0.00           C  
+HETATM   10  H1x UNK A   1      -0.806   2.046   0.503  1.00  0.00           H  
+HETATM   11  H2x UNK A   1       0.773   1.478   1.020  1.00  0.00           H  
+HETATM   12  H3x UNK A   1       0.425  -0.651  -0.288  1.00  0.00           H  
+HETATM   13  H4x UNK A   1       1.532   1.344  -1.390  1.00  0.00           H  
+HETATM   14  H5x UNK A   1      -0.036   1.978  -1.913  1.00  0.00           H  
+HETATM   15  H6x UNK A   1      -0.997   0.106   2.205  1.00  0.00           H  
+HETATM   16  H7x UNK A   1      -1.284   0.305  -1.761  1.00  0.00           H  
+HETATM   17  H8x UNK A   1      -2.339   0.326  -0.507  1.00  0.00           H  
+HETATM   18  H9x UNK A   1      -1.430  -2.272   2.600  1.00  0.00           H  
+HETATM   19 H10x UNK A   1      -0.995  -2.651   0.832  1.00  0.00           H  
+HETATM   20 H11x UNK A   1       1.790   3.159  -2.669  1.00  0.00           H  
+TER      21      UNK A   1
+CONECT    1    8   20
+CONECT    2    8
+CONECT    3    5   16   17
+CONECT    4    5    6   10   11
+CONECT    5    3    4    7   12
+CONECT    6    4    8   13   14
+CONECT    7    5    9   15
+CONECT    8    1    2    6
+CONECT    9    7   18   19
+CONECT   10    4
+CONECT   11    4
+CONECT   12    5
+CONECT   13    6
+CONECT   14    6
+CONECT   15    7
+CONECT   16    3
+CONECT   17    3
+CONECT   18    9
+CONECT   19    9
+CONECT   20    1
+END

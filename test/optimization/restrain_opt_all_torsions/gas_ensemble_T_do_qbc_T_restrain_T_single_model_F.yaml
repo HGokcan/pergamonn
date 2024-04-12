@@ -1,0 +1,34 @@
+#Instantaneous Energy, Force, Charge Calculations
+# defaults:  Esol=False
+#            Egas=True
+#            do_qbc=False
+#            ensemble=True
+#            restrain=False
+#
+# when Egas is set to False            : Esol defaults to True,        
+#                                        ensemble defaults to True,
+#                                        do_qbc defaults to False, 
+#
+#
+#in_sdf: 'input_files/tyk2_ligands.sdf'
+inpdir: 'input_files'
+model: aimnet
+model_name: b973c
+device: 'cpu'
+Egas: True
+Esol: False
+restrain: True
+ensemble: True
+single_model: False
+model_no: 1
+do_qbc: True
+fmax: 0.004
+frms: 0.002
+json_out: gas_ensemble_T_do_qbc_T_restrain_T_single_model_F.json
+savedir: gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+logfile: gas_ensemble_T_do_qbc_T_restrain_T_single_model_F.log
+
+
+
+
+

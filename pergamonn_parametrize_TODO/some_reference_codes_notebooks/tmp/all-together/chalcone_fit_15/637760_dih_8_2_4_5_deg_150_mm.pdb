@@ -1,0 +1,59 @@
+REMARK   1 CREATED WITH OPENMM 8.0, 2023-12-24
+HETATM    1  O1x UNK A   1       0.520   0.158   0.580  1.00  0.00           O  
+HETATM    2  C1x UNK A   1      -1.832  -0.122   0.736  1.00  0.00           C  
+HETATM    3  C2x UNK A   1       1.408  -3.710   2.468  1.00  0.00           C  
+HETATM    4  C3x UNK A   1      -0.400  -0.559   0.934  1.00  0.00           C  
+HETATM    5  C4x UNK A   1       1.094  -2.401   1.847  1.00  0.00           C  
+HETATM    6  C5x UNK A   1      -0.126  -1.882   1.560  1.00  0.00           C  
+HETATM    7  C6x UNK A   1      -2.144   0.751  -0.326  1.00  0.00           C  
+HETATM    8  C7x UNK A   1      -2.866  -0.542   1.601  1.00  0.00           C  
+HETATM    9  C8x UNK A   1       2.603  -4.372   2.135  1.00  0.00           C  
+HETATM   10  C9x UNK A   1       0.549  -4.280   3.427  1.00  0.00           C  
+HETATM   11 C10x UNK A   1      -3.466   1.176  -0.537  1.00  0.00           C  
+HETATM   12 C11x UNK A   1      -4.188  -0.114   1.389  1.00  0.00           C  
+HETATM   13 C12x UNK A   1       2.924  -5.603   2.732  1.00  0.00           C  
+HETATM   14 C13x UNK A   1       0.870  -5.510   4.026  1.00  0.00           C  
+HETATM   15 C14x UNK A   1      -4.489   0.741   0.318  1.00  0.00           C  
+HETATM   16 C15x UNK A   1       2.057  -6.173   3.676  1.00  0.00           C  
+HETATM   17  H1x UNK A   1       1.966  -1.790   1.624  1.00  0.00           H  
+HETATM   18  H2x UNK A   1      -0.996  -2.500   1.772  1.00  0.00           H  
+HETATM   19  H3x UNK A   1      -1.357   1.098  -0.989  1.00  0.00           H  
+HETATM   20  H4x UNK A   1      -2.654  -1.181   2.453  1.00  0.00           H  
+HETATM   21  H5x UNK A   1       3.279  -3.935   1.406  1.00  0.00           H  
+HETATM   22  H6x UNK A   1      -0.364  -3.767   3.716  1.00  0.00           H  
+HETATM   23  H7x UNK A   1      -3.695   1.846  -1.361  1.00  0.00           H  
+HETATM   24  H8x UNK A   1      -4.977  -0.439   2.060  1.00  0.00           H  
+HETATM   25  H9x UNK A   1       3.845  -6.111   2.463  1.00  0.00           H  
+HETATM   26 H10x UNK A   1       0.202  -5.945   4.764  1.00  0.00           H  
+HETATM   27 H11x UNK A   1      -5.511   1.073   0.157  1.00  0.00           H  
+HETATM   28 H12x UNK A   1       2.306  -7.124   4.139  1.00  0.00           H  
+TER      29      UNK A   1
+CONECT    1    4
+CONECT    2    4    7    8
+CONECT    3    5    9   10
+CONECT    4    1    2    6
+CONECT    5    3    6   17
+CONECT    6    4    5   18
+CONECT    7    2   11   19
+CONECT    8    2   12   20
+CONECT    9    3   13   21
+CONECT   10    3   14   22
+CONECT   11    7   15   23
+CONECT   12    8   15   24
+CONECT   13    9   16   25
+CONECT   14   10   16   26
+CONECT   15   11   12   27
+CONECT   16   13   14   28
+CONECT   17    5
+CONECT   18    6
+CONECT   19    7
+CONECT   20    8
+CONECT   21    9
+CONECT   22   10
+CONECT   23   11
+CONECT   24   12
+CONECT   25   13
+CONECT   26   14
+CONECT   27   15
+CONECT   28   16
+END

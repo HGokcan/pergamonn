@@ -1,0 +1,201 @@
+      
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _ 
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+  
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : input_files                                       
+input files                    : ['bace_ligands.sdf', 'tyk2_ligands.sdf']          
+in vacuo                       : False                                             
+model                          : b973c_cpcm_ens_f                                  
+fmax                           : 0.004                                             
+frms                           : 0.002                                             
+optimization                   : local, full                                       
+ensemble                       : True                                              
+output directory               : sol_ensemble_T_do_qbc_F_restrain_F_single_model_F 
+output json                    : sol_ensemble_T_do_qbc_F_restrain_F_single_model_F.json
+
+
+---------------------------------------------------------------------------------
+
+
+
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 2 molecules of 46 atoms at 20:30:29.
+Convergence criteria:
+  f_max: 0.004 eV/A
+  f_rms: 0.002 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991978.49
+For active molecules, max, RMS and mean relative energy: 67177.3 47501.5 33588.7
+                      max, RMS and mean maximum forces:  2.53194 2.35380 2.34648
+Go for 5000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991988.85
+For active molecules, max, RMS and mean relative energy: 67178.0 47502.0 33589.0
+                      max, RMS and mean maximum forces:  0.05025 0.04717 0.04706
+50 steps for 2 molecules took 5.06 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991990.20
+For active molecules, max, RMS and mean relative energy: 67178.2 47502.2 33589.1
+                      max, RMS and mean maximum forces:  0.03671 0.03447 0.03439
+50 steps for 2 molecules took 4.81 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991991.62
+For active molecules, max, RMS and mean relative energy: 67178.9 47502.7 33589.5
+                      max, RMS and mean maximum forces:  0.02500 0.02211 0.02189
+50 steps for 2 molecules took 5.83 sec
+#### Step   200 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991992.25
+For active molecules, max, RMS and mean relative energy: 67179.3 47503.0 33589.7
+                      max, RMS and mean maximum forces:  0.02095 0.01661 0.01579
+50 steps for 2 molecules took 4.81 sec
+#### Step   250 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991992.56
+For active molecules, max, RMS and mean relative energy: 67179.5 47503.1 33589.8
+                      max, RMS and mean maximum forces:  0.01429 0.01101 0.01023
+50 steps for 2 molecules took 4.62 sec
+#### Step   300 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991992.75
+For active molecules, max, RMS and mean relative energy: 67179.7 47503.2 33589.8
+                      max, RMS and mean maximum forces:  0.00919 0.00747 0.00720
+50 steps for 2 molecules took 4.61 sec
+#### Step   350 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991992.91
+For active molecules, max, RMS and mean relative energy: 67179.8 47503.3 33589.9
+                      max, RMS and mean maximum forces:  0.00821 0.00675 0.00654
+50 steps for 2 molecules took 4.72 sec
+#### Step   400 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991993.05
+For active molecules, max, RMS and mean relative energy: 67179.9 47503.4 33589.9
+                      max, RMS and mean maximum forces:  0.00745 0.00614 0.00595
+50 steps for 2 molecules took 4.67 sec
+#### Step   450 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991993.17
+For active molecules, max, RMS and mean relative energy: 67179.9 47503.4 33590.0
+                      max, RMS and mean maximum forces:  0.00917 0.00854 0.00851
+50 steps for 2 molecules took 4.76 sec
+#### Step   500 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991993.28
+For active molecules, max, RMS and mean relative energy: 67180.0 47503.4 33590.0
+                      max, RMS and mean maximum forces:  0.00786 0.00736 0.00735
+50 steps for 2 molecules took 4.85 sec
+#### Step   550 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991993.38
+For active molecules, max, RMS and mean relative energy: 67180.0 47503.4 33590.0
+                      max, RMS and mean maximum forces:  0.00711 0.00634 0.00628
+50 steps for 2 molecules took 4.78 sec
+#### Step   600 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991993.45
+For active molecules, max, RMS and mean relative energy: 67180.0 47503.4 33590.0
+                      max, RMS and mean maximum forces:  0.00627 0.00569 0.00565
+50 steps for 2 molecules took 4.99 sec
+#### Step   650 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991993.50
+For active molecules, max, RMS and mean relative energy: 67180.0 47503.4 33590.0
+                      max, RMS and mean maximum forces:  0.00522 0.00509 0.00509
+50 steps for 2 molecules took 4.87 sec
+#### Step   700 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -991993.55
+For active molecules, max, RMS and mean relative energy: 67180.0 47503.5 33590.0
+                      max, RMS and mean maximum forces:  0.00495 0.00474 0.00473
+50 steps for 2 molecules took 4.75 sec
+#### Step   750 ####
+Converged: 1 (50.0%)   Purged: 0 (0.0%)   Active: 1 (50.0%).
+Minimum energy: -991993.58
+For active molecules, max, RMS and mean relative energy: 67180.0 67180.0 67180.0
+                      max, RMS and mean maximum forces:  0.00455 0.00410 0.00407
+50 steps for 2 molecules took 4.91 sec
+#### Step   800 ####
+Converged: 1 (50.0%)   Purged: 0 (0.0%)   Active: 1 (50.0%).
+Minimum energy: -991993.58
+For active molecules, max, RMS and mean relative energy: 67180.0 67180.0 67180.0
+                      max, RMS and mean maximum forces:  0.00422 0.00422 0.00422
+50 steps for 1 molecules took 4.48 sec
+#### Step   850 ####
+Converged: 2 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 4.61 sec
+Finished batch optimization for 2 molecules of 46 atoms at 20:31:52.
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 2 molecules of 39 atoms at 20:31:52.
+Convergence criteria:
+  f_max: 0.004 eV/A
+  f_rms: 0.002 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -1224442.79
+For active molecules, max, RMS and mean relative energy: 37594.8 26583.5 18797.4
+                      max, RMS and mean maximum forces:  2.13008 2.08145 2.08087
+Go for 5000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -1224454.27
+For active molecules, max, RMS and mean relative energy: 37593.6 26582.7 18796.8
+                      max, RMS and mean maximum forces:  0.06277 0.05850 0.05833
+50 steps for 2 molecules took 4.30 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -1224455.01
+For active molecules, max, RMS and mean relative energy: 37593.5 26582.6 18796.8
+                      max, RMS and mean maximum forces:  0.02078 0.01805 0.01780
+50 steps for 2 molecules took 4.28 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -1224455.29
+For active molecules, max, RMS and mean relative energy: 37593.6 26582.7 18796.8
+                      max, RMS and mean maximum forces:  0.00793 0.00748 0.00747
+50 steps for 2 molecules took 4.30 sec
+#### Step   200 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 2 (100.0%).
+Minimum energy: -1224455.37
+For active molecules, max, RMS and mean relative energy: 37593.6 26582.7 18796.8
+                      max, RMS and mean maximum forces:  0.00571 0.00508 0.00503
+50 steps for 2 molecules took 4.63 sec
+#### Step   250 ####
+Converged: 1 (50.0%)   Purged: 0 (0.0%)   Active: 1 (50.0%).
+Minimum energy: -1224455.41
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.00447 0.00423 0.00422
+50 steps for 2 molecules took 4.51 sec
+#### Step   300 ####
+Converged: 2 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 3.67 sec
+Finished batch optimization for 2 molecules of 39 atoms at 20:32:18.

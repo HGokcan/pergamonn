@@ -1,0 +1,19 @@
+source leaprc.protein.ff14SB
+source leaprc.water.tip3p
+source leaprc.gaff2
+
+protein = loadpdb PROTEINPDB
+
+
+loadamberparams LIGFRCMOD
+loadoff LIGLIB
+ligand = loadmol2 LIGMOLFILE
+
+complex = combine {protein ligand}
+
+check complex
+
+saveamberparm complex COMPLEXTOP COMPLEXRST
+
+quit
+

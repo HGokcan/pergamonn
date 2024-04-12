@@ -1,0 +1,227 @@
+TEST ALL
+
+EXTRACT SUBSTRUCTURE (CAPPED PROTEIN)
+
+DONE
+=========================================================================
+
+INSTANTANEOUS PROPS
+GAS, NO QBC, NO SOLVATION
+SOL, NO QBC, NO SOLVATION
+GAS AND SOLVENT, NO QBC, NO SOLVATION
+GAS, DO QBC, NO SOLVATION
+GAS, DO QBC, COMPUTE SOLVATION
+GAS, DO QBC, COMPUTE SOLVATION FOR FILES UNDER DIRECTORY
+
+DONE
+=========================================================================
+
+PES
+
+PES SCAN FOR BONDS
+
+1D - SCAN FOR SINGLE BOND
+
+  GAS : pes_bond_1D_gas.yaml
+
+2D - SCAN FOR TWO BONDS
+
+  GAS : pes_bond_2D_gas.yaml
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+PES SCAN FOR ANGLES
+
+1D - SCAN FOR SINGLE ANGLE
+
+  GAS : pes_angle_1D_gas.yaml
+
+2D - SCAN FOR TWO ANGLES
+
+  GAS : pes_angle_2D_gas.yaml
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+PES SCAN FOR TORSIONS
+1D - SCAN FOR SINGLE DIHEDRAL
+
+  GAS : pes_torsion_1D_gas.yaml
+
+  SOL : pes_torsion_1D_sol.yaml
+
+--------------------------------------------------------------------------
+
+2D - SCAN FOR TWO DIHEDRALS
+
+  GAS : pes_torsion_2D_gas.yaml
+
+  SOL : pes_torsion_2D_sol.yaml
+
+--------------------------------------------------------------------------
+
+  GAS ANI2x: pes_torsion_2D_gas_ani.yaml
+
+==========================================================================
+
+OPTIMIZATION
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_F_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_F_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_F_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_F_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_F_single_model_F
+
+
+=========================================================================
+OPTIMIZATION WITH TORSIONAL RESTRAINS TO ROTATABLE BONDS FOUND USING RDKIT
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_T_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+
+=========================================================================
+OPTIMIZATION WITH TORSIONAL RESTRAINS TO SPECIFIED TORSIONS
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_T_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+
+=========================================================================
+OPTIMIZATION WITH TORSIONAL RESTRAINS TO SPECIFIED TORSIONS
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_T_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+
+=========================================================================
+OPTIMIZATION WITH TORSIONAL RESTRAINS TO SPECIFIED TORSIONS
+FULL (LOCAL) OPTIMIZATION IN VACUO
+
+SINGLE MODEL AND NO QBC: 
+   gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+
+ENSEMBLE OF MODELS AND NO QBC: 
+   gas_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+ONLY QBC (EACH MODEL IN ENSMEBLE IS USED FOR SEPARATE CALCULATIONS)
+   gas_ensemble_F_do_qbc_T_restrain_T_single_model_F
+
+BOTH ENSEMBLE OF MODELS AND QBC :
+   gas_ensemble_T_do_qbc_T_restrain_T_single_model_F
+
+=========================================================================
+
+FULL (LOCAL) OPTIMIZATION IN IMPLICIT SOLVENT
+
+ALWAYS ENSEMBLE OF MODELS AND NO QBC :
+   sol_ensemble_T_do_qbc_F_restrain_T_single_model_F
+
+test_bond_rest_opt.sh: line 34: cho: command not found
+=========================================================================
+
+DONE
+=========================================================================
+
+BINDING AND INTERACTION ENERGY
+BEST/CORRECT OPTIONS TO RUN:
+  FOR BINDING ENERGY:
+       BE_from_pose_F_only_inter_F_with_file.yaml (use ensemble:True or ensemble: False with model_no: 1 for example)
+       BE_from_pose_F_only_inter_F_with_dir.yaml  (use ensemble:True or ensemble: False with model_no: 1 for example)
+  FOR INTERACTION ENERGY:
+       IE_from_pose_T_only_inter_T_with_file.yaml (use ensemble:True or ensemble: False with model_no: 1 for example)
+       IE_from_pose_T_only_inter_T_with_dir.yaml  (use ensemble:True or ensemble: False with model_no: 1 for example)
+
+======================================================================================================================
+
+RUNNING FILE OPTIONS
+Binding energy     : from_pose: False and only_inter: False
+Interaction energy : from_pose: False and only_inter: True
+                     from bound conformer rather than initial pose
+Interaction energy : from_pose: True and only_inter: False
+                     with initial pose, only_inter has no effect and act like as if True
+Interaction energy : from_pose: True and only_inter: False
+                     with initial pose
+RUNNING DIRECTORY OPTIONS
+For these runs, to save of test time single model is used rather than ensemble of models
+      ensemble: False model_no: 0
+Binding energy     : from_pose: False and only_inter: False
+Interaction energy : from_pose: False and only_inter: True
+                     from bound conformer rather than initial pose
+Interaction energy : from_pose: True and only_inter: False
+                     with initial pose, only_inter has no effect and act like as if True
+Interaction energy : from_pose: True and only_inter: False
+                     with initial pose
+
+DONE
+=========================================================================
+
+LIGAND STRAIN
+
+DONE
+=========================================================================
+

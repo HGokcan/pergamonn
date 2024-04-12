@@ -1,0 +1,22 @@
+{
+    "bace_ligands": {
+        "CAT-13n": {
+            "E_ensemble_hartrees": -1580.8799473833162,
+            "Converged_ensemble": true
+        },
+        "CAT-13e": {
+            "E_ensemble_hartrees": -1473.8193572294895,
+            "Converged_ensemble": true
+        }
+    },
+    "tyk2_ligands": {
+        "jmc_23": {
+            "E_ensemble_hartrees": -1951.34027353812,
+            "Converged_ensemble": true
+        },
+        "ejm_47": {
+            "E_ensemble_hartrees": -1891.429580013029,
+            "Converged_ensemble": true
+        }
+    }
+}

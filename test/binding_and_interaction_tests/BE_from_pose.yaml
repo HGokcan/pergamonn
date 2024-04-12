@@ -1,0 +1,62 @@
+#Binding Energy Calculations
+#  Energy terms can be computed in two different ways
+#  1. From pose (opt_in_pocket: False)
+#  2. Optimization in pocket (opt_in_pocket: True)
+# 
+#  When option 1 is used (opt_in_pocket: False), 
+#      - Eint and Esolvation is computed with pose conformation
+#      - Two conformational energy terms are computed
+#          * Conformational change energy between pose and local minima  
+#          * Conformational change energy between restrained minimization of the pose and local minima
+#
+#  When option 2 is used(opt_in_pocket: True), 
+#      first the pocket is optimized then optimized structures are treated as if they are pose
+#      - Eint and Esolvation is computed with optimized structures
+#      - Two conformational energy terms are computed
+#          * Conformational change energy between optimized structure and local minima   
+#          * Conformational change energy between restrained minimization of the
+#            optimized structure and local minima
+#
+# Currently there is no entropy term calculation is performed      
+# If only interaction energy is requested,  set only_inter: True
+# fmax_conformer is used to perform restrained and local minimization
+# fmax_pocket  is used for optimization of pocket 
+# cutoff is used to define residues that will be optimized along ligand (see README.docx)
+# use_substruct is used to extract substructure (see README.docx)
+# substruct_cutoff is used to define the Rsphere for substructure (see README.docx)
+# 
+# When only_inter is False, an additional option can be used to compute
+# additional interaction and solvation energies with inter_from_restrain: True
+# Apart from the interaction and solvation energies computed from the initial 
+# conformers (pose or optimized in pocket), this will also compute 
+# interaction and solvation energies with restrained min conformer
+# For example in json file E_gas, E_interaction_gas, and E_solvation 
+# corresponds to calculations performed with initial conformers (pose or optimized in pocket).
+# when inter_from_restrain: True, in addition to these terms there will be
+#
+#    E_restrained_min_gas              gas phase energy of restrained min conformer
+#
+#    E_interaction_gas_from_restrained interaction energy computed with initial protein conformer 
+#                                      and restrained min conformer
+#
+#    E_solvation_from_restrained       solvation energy computed with 
+#                                      E_restrained_min_gas-E_restrained_min_cpcm
+#
+#
+pdbdir: 'jacs_set/'
+ligdir: 'jacs_set/'
+model: aimnet
+calc_type: binding
+gas_model_name: b973c
+device: 'cpu'
+only_inter: False
+inter_from_restrain: True
+opt_in_pocket: False
+ensemble: False
+model_no: 1
+json_out: jacs_set_BE_from_pose_model_1.json
+savedir: jacs_set_BE_from_pose_model_1
+logfile: jacs_set_BE_from_pose_model_1.log
+fmax_conformer: 0.003
+frms: 0.002
+

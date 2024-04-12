@@ -1,0 +1,22 @@
+{
+    "hexafluoroacetone": {
+        "E_hartrees_1.00": -788.2620182631272,
+        "E_hartrees_1.10": -788.2782297121145,
+        "E_hartrees_1.20": -788.2918296072706,
+        "E_hartrees_1.30": -788.3027579002033,
+        "E_hartrees_1.40": -788.3108688431008,
+        "E_hartrees_1.50": -788.3158509119587,
+        "constrained_bond": [
+            [
+                7,
+                8
+            ]
+        ],
+        "Converged_1.00": true,
+        "Converged_1.10": true,
+        "Converged_1.20": true,
+        "Converged_1.30": true,
+        "Converged_1.40": true,
+        "Converged_1.50": true
+    }
+}

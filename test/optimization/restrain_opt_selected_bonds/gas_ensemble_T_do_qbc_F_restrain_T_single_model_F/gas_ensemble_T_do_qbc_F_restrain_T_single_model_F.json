@@ -1,0 +1,17 @@
+{
+    "jmc_23": {
+        "jmc_23": {
+            "E_ensemble_hartrees": -1951.31037559061,
+            "Converged_ensemble": true,
+            "constrained_bond_values": [
+                1.4774567777095875
+            ],
+            "constrained_bond": [
+                [
+                    0,
+                    4
+                ]
+            ]
+        }
+    }
+}

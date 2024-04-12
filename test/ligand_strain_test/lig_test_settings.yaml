@@ -1,0 +1,27 @@
+# since this is a test we do not generate too many conformers
+# we suggest to use nconf_max roughly in 4K to 5K for ligands
+#
+in_sdf: "lig_test.sdf"
+model: 'aimnet'
+device: 'cpu'
+conformer_device: 'cpu'
+fmax: 0.003
+frms: 0.002
+emax: 5.0
+pre_fmax: 0.01
+pre_frms: 0.005
+pre_emax: 10
+max_iter: 200
+opt_steps: 50
+epsilon: 1.e-7
+bound_dir: 'min_bound'
+keep_aselogs: False
+confdir: 'oe_conformers'
+nconf_max: 100
+conformer_engine: 'omega'
+global_dir: 'min_global'
+out_json: "lig_test_strain.json"
+logfile: "lig_test_strain.log"
+clean_conf: True
+
+

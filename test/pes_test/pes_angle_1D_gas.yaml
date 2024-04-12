@@ -1,0 +1,41 @@
+# PES
+# pes keyword should be given as True
+# only ensemble model can be used so
+# when pes is True 
+#          restrain=True   
+#          do_qbc=False
+#          single_model=False
+#          ensemble=True
+# restrain_dih/restrain_ang/restrain_bond value should be provided
+# scan_step is used to scan between 
+#     -180 to +180 for dihedral
+#     30 to 150 for angle
+#     0.9 to 1.6 for distance
+#
+#     for angle and dihedrals default step is 10
+#     for bonds default is 0.1
+#     max and min values for scan can be changed with 
+#     scan_max_val, and scan_min_val 
+#
+in_sdf: hexafluoroacetone.sdf
+model: aimnet
+model_name: b973c
+device: 'cpu'
+Egas: True
+Esol: False
+pes: True
+scan_step: 15
+scan_max_val: 150
+scan_min_val: 30
+restrain: True
+restrain_angle: [[6,7,8]]
+ensemble: True
+fmax: 0.004
+json_out: pes_angle_1D_gas.json
+savedir: pes_angle_1D_gas
+logfile: pes_angle_1D_gas.log
+
+
+
+
+

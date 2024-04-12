@@ -1,0 +1,6 @@
+pdbdir: jacs_set
+ligdir: jacs_set
+spherical_selection: True
+substruct_cutoff: 8
+savedir: jacs_set_substruct_8A_sphere
+logfile: jacs_set_substruct_8A_sphere.log

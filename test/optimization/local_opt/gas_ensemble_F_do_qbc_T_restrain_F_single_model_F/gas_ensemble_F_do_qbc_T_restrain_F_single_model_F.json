@@ -1,0 +1,54 @@
+{
+    "bace_ligands": {
+        "CAT-13n": {
+            "E_b973c_gas_0_hartrees": -1580.7811075910695,
+            "E_b973c_gas_1_hartrees": -1580.7843175977137,
+            "E_b973c_gas_2_hartrees": -1580.781926772597,
+            "E_b973c_gas_3_hartrees": -1580.7810716985323,
+            "Converged_b973c_gas_0": true,
+            "Converged_b973c_gas_1": true,
+            "Converged_b973c_gas_2": true,
+            "Converged_b973c_gas_3": true,
+            "E_std_hartrees": 0.0013219197024358874,
+            "E_std_kcal": 0.8295178324755437
+        },
+        "CAT-13e": {
+            "E_b973c_gas_0_hartrees": -1473.720673085842,
+            "E_b973c_gas_1_hartrees": -1473.7209815247193,
+            "E_b973c_gas_2_hartrees": -1473.7175657688942,
+            "E_b973c_gas_3_hartrees": -1473.7204657207055,
+            "Converged_b973c_gas_0": true,
+            "Converged_b973c_gas_1": true,
+            "Converged_b973c_gas_2": true,
+            "Converged_b973c_gas_3": true,
+            "E_std_hartrees": 0.001372422939530288,
+            "E_std_kcal": 0.861209118784651
+        }
+    },
+    "tyk2_ligands": {
+        "jmc_23": {
+            "E_b973c_gas_0_hartrees": -1951.3122568337983,
+            "E_b973c_gas_1_hartrees": -1951.310762871238,
+            "E_b973c_gas_2_hartrees": -1951.3113769436322,
+            "E_b973c_gas_3_hartrees": -1951.3094042480825,
+            "Converged_b973c_gas_0": true,
+            "Converged_b973c_gas_1": true,
+            "Converged_b973c_gas_2": true,
+            "Converged_b973c_gas_3": true,
+            "E_std_hartrees": 0.0010385640813723204,
+            "E_std_kcal": 0.6517093467019448
+        },
+        "ejm_47": {
+            "E_b973c_gas_0_hartrees": -1891.4058273617175,
+            "E_b973c_gas_1_hartrees": -1891.4054221229326,
+            "E_b973c_gas_2_hartrees": -1891.4041076533629,
+            "E_b973c_gas_3_hartrees": -1891.4031553670686,
+            "Converged_b973c_gas_0": true,
+            "Converged_b973c_gas_1": true,
+            "Converged_b973c_gas_2": true,
+            "Converged_b973c_gas_3": true,
+            "E_std_hartrees": 0.0010616623840612731,
+            "E_std_kcal": 0.6662037626222895
+        }
+    }
+}

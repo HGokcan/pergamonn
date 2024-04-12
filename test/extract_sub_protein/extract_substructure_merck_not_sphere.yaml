@@ -1,0 +1,6 @@
+pdbdir: merck
+ligdir: merck
+spherical_selection: False
+substruct_cutoff: 10
+savedir: merck_substruct_10A_not_sphere
+logfile: merck_substruct_10A_not_sphere.log

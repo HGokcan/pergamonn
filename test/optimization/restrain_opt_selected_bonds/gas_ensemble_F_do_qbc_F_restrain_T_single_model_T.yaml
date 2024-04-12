@@ -1,0 +1,39 @@
+#Instantaneous Energy, Force, Charge Calculations
+# defaults:  Esol=False
+#            Egas=True
+#            do_qbc=False
+#            ensemble=True
+#            restrain=False
+#            single_model=False
+#
+# when Egas is set to False            : Esol defaults to True,        
+#                                        ensemble defaults to True,
+#                                        do_qbc defaults to False, 
+#
+# if single model is set single_model to True
+# in this case give a model_no (default is 0), and set do_qbc to False
+# otherwise do_qbc will set single_model to False
+#
+in_sdf: jmc_23.sdf
+model: aimnet
+model_name: b973c
+device: 'cpu'
+Egas: True
+Esol: False
+restrain: True
+restrain_bond: [[0,4]]
+#restrain_bond: [[0,4],[4,12]]
+ensemble: False
+single_model: True
+model_no: 1
+do_qbc: False
+fmax: 0.004
+frms: 0.002
+json_out: gas_ensemble_F_do_qbc_F_restrain_T_single_model_T.json
+savedir: gas_ensemble_F_do_qbc_F_restrain_T_single_model_T
+logfile: gas_ensemble_F_do_qbc_F_restrain_T_single_model_T.log
+
+
+
+
+

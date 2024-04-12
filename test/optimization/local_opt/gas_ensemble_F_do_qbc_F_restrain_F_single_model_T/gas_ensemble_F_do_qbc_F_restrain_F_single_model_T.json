@@ -1,0 +1,22 @@
+{
+    "bace_ligands": {
+        "CAT-13n": {
+            "E_b973c_gas_1_hartrees": -1580.7843175977137,
+            "Converged_b973c_gas_1": true
+        },
+        "CAT-13e": {
+            "E_b973c_gas_1_hartrees": -1473.7209815247193,
+            "Converged_b973c_gas_1": true
+        }
+    },
+    "tyk2_ligands": {
+        "jmc_23": {
+            "E_b973c_gas_1_hartrees": -1951.310762871238,
+            "Converged_b973c_gas_1": true
+        },
+        "ejm_47": {
+            "E_b973c_gas_1_hartrees": -1891.4054221229326,
+            "Converged_b973c_gas_1": true
+        }
+    }
+}

@@ -1,0 +1,179 @@
+{
+    "NTM_2B7N_B_1002": {
+        "charge": -2,
+        "bound_final_fmax_eV/A": 0.0022,
+        "bound_energy_hartree": -624.2498290767708,
+        "constrained_min_success": true,
+        "global_pair": "NTM_2B7N_B_1002",
+        "global_final_fmax_eV/A": 0.00020714228,
+        "global_energy_hartree": -624.2519206353182,
+        "global_min_success": true,
+        "omega_conf_index": 4,
+        "strain_energy": 0.0020915585474767795,
+        "strain_energy_kcal": 1.3124739041271538,
+        "inchikey": "GJAWHXHKYYXBSV-UHFFFAOYSA-L",
+        "Formula": "C7H3NO4-2",
+        "smiles": "[H]c1nc(C(=O)[O-])c(C(=O)[O-])c([H])c1[H]",
+        "N_conformers": 4,
+        "Nheavy": 12,
+        "Nrotatable": 2,
+        "aromatic_prop": 0.5,
+        "Naromatic_rings": 1,
+        "Naliphatic_rings": 0,
+        "Naliphatic_heterocycles": 0,
+        "Naliphatic_carbocycles": 0,
+        "NPR1": 0.5512356092894976,
+        "NPR2": 0.664582640534482,
+        "Nacceptor": 5,
+        "Ndonor": 0,
+        "Nsingle_bonds": 7,
+        "Ndouble_bonds": 2,
+        "Ntriple_bonds": 0,
+        "Naromatic_bonds": 6,
+        "molWt": 165.104,
+        "constrained_dih": [
+            [
+                0,
+                1,
+                6,
+                7
+            ],
+            [
+                1,
+                2,
+                9,
+                10
+            ],
+            [
+                3,
+                2,
+                9,
+                10
+            ]
+        ],
+        "constrained_dih_values": [
+            291.5200434126948,
+            338.2993126790304,
+            158.19989838977045
+        ],
+        "constrain_epsilon": 1e-07
+    },
+    "NTM_3C2O_A_300": {
+        "charge": -2,
+        "bound_final_fmax_eV/A": 0.0028,
+        "bound_energy_hartree": -624.2513215769924,
+        "constrained_min_success": true,
+        "global_pair": "NTM_2B7N_B_1002",
+        "global_final_fmax_eV/A": 0.00020714228,
+        "global_energy_hartree": -624.2519206353182,
+        "global_min_success": true,
+        "omega_conf_index": 4,
+        "strain_energy": 0.000599058325860824,
+        "strain_energy_kcal": 0.37591509006092566,
+        "inchikey": "GJAWHXHKYYXBSV-UHFFFAOYSA-L",
+        "Formula": "C7H3NO4-2",
+        "smiles": "[H]c1nc(C(=O)[O-])c(C(=O)[O-])c([H])c1[H]",
+        "N_conformers": 4,
+        "Nheavy": 12,
+        "Nrotatable": 2,
+        "aromatic_prop": 0.5,
+        "Naromatic_rings": 1,
+        "Naliphatic_rings": 0,
+        "Naliphatic_heterocycles": 0,
+        "Naliphatic_carbocycles": 0,
+        "NPR1": 0.5512356092894976,
+        "NPR2": 0.664582640534482,
+        "Nacceptor": 5,
+        "Ndonor": 0,
+        "Nsingle_bonds": 7,
+        "Ndouble_bonds": 2,
+        "Ntriple_bonds": 0,
+        "Naromatic_bonds": 6,
+        "molWt": 165.104,
+        "constrained_dih": [
+            [
+                0,
+                1,
+                6,
+                7
+            ],
+            [
+                1,
+                2,
+                9,
+                10
+            ],
+            [
+                3,
+                2,
+                9,
+                10
+            ]
+        ],
+        "constrained_dih_values": [
+            300.0373057963357,
+            312.76825758170884,
+            131.40494844820915
+        ],
+        "constrain_epsilon": 1e-07
+    },
+    "0HN_4DDK_A_401": {
+        "charge": -1,
+        "bound_final_fmax_eV/A": 0.0024,
+        "bound_energy_hartree": -608.6373144419224,
+        "constrained_min_success": true,
+        "global_pair": "0HN_4DDK_A_401",
+        "global_final_fmax_eV/A": 0.001737537,
+        "global_energy_hartree": -608.6373450591427,
+        "global_min_success": true,
+        "omega_conf_index": 1,
+        "strain_energy": 3.061722031816316e-05,
+        "strain_energy_kcal": 0.019212611921850566,
+        "inchikey": "VDVJGIYXDVPQLP-UHFFFAOYSA-M",
+        "Formula": "C8H5O4-",
+        "smiles": "[H]c1c([H])c(C(=O)[O-])c([H])c2c1OC([H])([H])O2",
+        "N_conformers": 1,
+        "Nheavy": 12,
+        "Nrotatable": 1,
+        "aromatic_prop": 0.5,
+        "Naromatic_rings": 1,
+        "Naliphatic_rings": 1,
+        "Naliphatic_heterocycles": 1,
+        "Naliphatic_carbocycles": 0,
+        "NPR1": 0.18686315040251636,
+        "NPR2": 0.8161985167426711,
+        "Nacceptor": 4,
+        "Ndonor": 0,
+        "Nsingle_bonds": 11,
+        "Ndouble_bonds": 1,
+        "Ntriple_bonds": 0,
+        "Naromatic_bonds": 6,
+        "molWt": 165.12400000000002,
+        "constrained_dih": [
+            [
+                0,
+                1,
+                3,
+                4
+            ],
+            [
+                2,
+                1,
+                3,
+                4
+            ],
+            [
+                2,
+                1,
+                3,
+                11
+            ]
+        ],
+        "constrained_dih_values": [
+            7.157975852364182,
+            186.72102529398143,
+            7.280871598265077
+        ],
+        "constrain_epsilon": 1e-07
+    }
+}

@@ -1,0 +1,16 @@
+parentdir: /Users/gokcan/Documents/PROJECTS/ligand_NNP_gaff/notebooks/tmp
+insdf: methyl_acrylate.sdf
+degree_step: 60
+optimize: True
+fmax: 0.5
+model: 'wb97m'
+isensemble: False
+model_no: 0
+is_qbc: False
+mm_ff: "gaff-2.11"
+mm_opt_tol: 0.01
+dihedral_potE: "0"
+force_const: 1000
+nfunctions: 5
+plot: True
+savedir: "methyl_acrylate_fit_60"

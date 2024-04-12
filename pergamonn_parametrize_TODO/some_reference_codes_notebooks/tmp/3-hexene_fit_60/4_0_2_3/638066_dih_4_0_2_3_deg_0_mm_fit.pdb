@@ -1,0 +1,39 @@
+REMARK   1 CREATED WITH OPENMM 8.0, 2024-01-21
+HETATM    1  C1x UNK A   1       2.010  -0.417   0.281  1.00  0.00           C  
+HETATM    2  C2x UNK A   1      -1.659   0.903   0.997  1.00  0.00           C  
+HETATM    3  C3x UNK A   1       0.530  -0.285   0.618  1.00  0.00           C  
+HETATM    4  C4x UNK A   1      -0.185   0.847   0.651  1.00  0.00           C  
+HETATM    5  C5x UNK A   1       2.729   0.914  -0.034  1.00  0.00           C  
+HETATM    6  C6x UNK A   1      -1.873   1.340   2.460  1.00  0.00           C  
+HETATM    7  H1x UNK A   1       2.524  -0.909   1.117  1.00  0.00           H  
+HETATM    8  H2x UNK A   1       2.123  -1.094  -0.574  1.00  0.00           H  
+HETATM    9  H3x UNK A   1      -2.171   1.606   0.329  1.00  0.00           H  
+HETATM   10  H4x UNK A   1      -2.126  -0.077   0.841  1.00  0.00           H  
+HETATM   11  H5x UNK A   1       0.045  -1.231   0.851  1.00  0.00           H  
+HETATM   12  H6x UNK A   1       0.265   1.812   0.426  1.00  0.00           H  
+HETATM   13  H7x UNK A   1       3.787   0.732  -0.261  1.00  0.00           H  
+HETATM   14  H8x UNK A   1       2.277   1.408  -0.903  1.00  0.00           H  
+HETATM   15  H9x UNK A   1       2.680   1.597   0.823  1.00  0.00           H  
+HETATM   16 H10x UNK A   1      -1.448   2.335   2.634  1.00  0.00           H  
+HETATM   17 H11x UNK A   1      -2.944   1.377   2.698  1.00  0.00           H  
+HETATM   18 H12x UNK A   1      -1.393   0.634   3.149  1.00  0.00           H  
+TER      19      UNK A   1
+CONECT    1    3    5    7    8
+CONECT    2    4    6    9   10
+CONECT    3    1    4   11
+CONECT    4    2    3   12
+CONECT    5    1   13   14   15
+CONECT    6    2   16   17   18
+CONECT    7    1
+CONECT    8    1
+CONECT    9    2
+CONECT   10    2
+CONECT   11    3
+CONECT   12    4
+CONECT   13    5
+CONECT   14    5
+CONECT   15    5
+CONECT   16    6
+CONECT   17    6
+CONECT   18    6
+END

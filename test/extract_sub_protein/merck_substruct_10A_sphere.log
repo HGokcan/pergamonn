@@ -1,0 +1,201 @@
+      
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _ 
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+  
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┬─┐┌─┐┌┬┐┌─┐┬┌┐┌  ┌┬┐┌─┐┌─┐┬  ┌─┐
+├─┘├┬┘│ │ │ ├┤ ││││   │ │ ││ ││  └─┐
+┴  ┴└─└─┘ ┴ └─┘┴┘└┘   ┴ └─┘└─┘┴─┘└─┘                
+    
+---------------------------------------------------------------------------------
+
+
+
+pdb directory                  : merck                                             
+ligand directory               : merck                                             
+spherical selection            : True                                              
+substructure cutoff            : 10                                                
+
+
+---------------------------------------------------------------------------------
+
+
+
+
+
+Extracting substructure from cdk8_5cei_new_helix_loop_extra_protein.pdb with cutoff=10.00
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :   -8.960,    7.832,  -15.046
+      max(x,y,z)         :    3.210,   16.539,   -3.158
+      Mid point          :   -2.875,   12.186,   -9.102
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    19.56
+         Rcut=   10.00
+         Rmid=    9.56 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------
+
+
+Extracting substructure from   syk_4puz_fullmap_protein.pdb with cutoff=10.00
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :  -10.816,   -5.177,    8.088
+      max(x,y,z)         :    6.792,    8.098,   17.452
+      Mid point          :   -2.012,    1.460,   12.770
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    21.98
+         Rcut=   10.00
+         Rmid=   11.98 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------
+
+
+Extracting substructure from eg5_extraprotomers_protein.pdb with cutoff=10.00
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :    9.670,  -12.203,   -2.833
+      max(x,y,z)         :   20.897,    1.899,   14.442
+      Mid point          :   15.283,   -5.152,    5.805
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    22.48
+         Rcut=   10.00
+         Rmid=   12.48 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------
+
+
+Extracting substructure from               cmet_protein.pdb with cutoff=10.00
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :   15.596,   24.493,   44.579
+      max(x,y,z)         :   26.780,   35.516,   60.196
+      Mid point          :   21.188,   30.005,   52.387
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    21.07
+         Rcut=   10.00
+         Rmid=   11.07 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------
+
+
+Extracting substructure from      tnks2_fullmap_protein.pdb with cutoff=10.00
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :  -17.399,  -28.107,  -30.299
+      max(x,y,z)         :  -11.086,  -11.162,  -23.445
+      Mid point          :  -14.242,  -19.635,  -26.872
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    19.67
+         Rcut=   10.00
+         Rmid=    9.67 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------
+
+
+Extracting substructure from      hif2a_automap_protein.pdb with cutoff=10.00
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :   17.262,   -4.101,  -14.444
+      max(x,y,z)         :   29.472,    2.484,   -6.306
+      Mid point          :   23.367,   -0.808,  -10.375
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    18.04
+         Rcut=   10.00
+         Rmid=    8.04 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------
+
+
+Extracting substructure from     pfkfb3_automap_protein.pdb with cutoff=10.00
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :   82.214,   43.984,  261.299
+      max(x,y,z)         :   98.395,   57.550,  274.193
+      Mid point          :   90.304,   50.767,  267.746
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    22.37
+         Rcut=   10.00
+         Rmid=   12.37 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------
+
+
+Extracting substructure from               shp2_protein.pdb with cutoff=10.00
+  Getting coordinate information for selection: 
+     Coordinates of far-out corners for ligand box
+      min(x,y,z)         :   14.526,   37.335,   -0.025
+      max(x,y,z)         :   29.967,   45.480,    9.576
+      Mid point          :   22.246,   41.407,    4.776
+
+
+     SPHERICAL SELECTION
+
+      R_sphere(Rcut+Dmid):    19.96
+         Rcut=   10.00
+         Rmid=    9.96 distance between mid point and corners of ligand box
+
+  Finding atoms with distance to midpoint as r <= R_sphere
+
+  Capping with H atoms
+
+------------------------------------------------------------------------------------------

@@ -1,0 +1,144 @@
+12695_d1_50_d2_90
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -0.2001    0.0960   -2.0647 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.1111   -1.7571   -1.3713 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -2.1502    0.1381   -1.0958 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.4069    0.5166    1.7436 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.9314   -1.0803    0.3599 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.6307    0.9602   -0.3709 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -0.9535   -0.6663    1.2828 O   0  0  0  0  0  0  0  0  0  0  0  0
+   -0.3065   -0.3401    0.3326 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -0.9457   -0.4496   -1.0978 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2041    0.0459    0.5071 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (1) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (1) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (1) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (1) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (1) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (1) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (1) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (1) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (1) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (1) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (1) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (1) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (1) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (1) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (1) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (1) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (1) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (1) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (1) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (1) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (1) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (1) 
+2
+5
+10
+
+>  <is_valid>  (1) 
+YES
+
+>  <charge>  (1) 
+0
+
+>  <constrained_dih>  (1) 
+[[6, 7, 8, 2], [6, 7, 9, 4]]
+
+>  <constrained_dih_values>  (1) 
+[49.99999999999999, 90.0]
+
+>  <constrain_epsilon>  (1) 
+1e-07
+
+>  <bound_final_fmax_eV/A>  (1) 
+0.0033
+
+>  <bound_energy_hartree>  (1) 
+-788.3182804831464
+
+>  <constrained_min_success>  (1) 
+YES
+
+$$$$
