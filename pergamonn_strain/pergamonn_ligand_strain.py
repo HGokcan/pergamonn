@@ -205,13 +205,19 @@ class compute_ligand_strain():
 
                    generator=generate_conformers(conformer_config)
                    conformer_sdf=generator.run()
-                   conformer_sdf_files.append(conformer_sdf)
+                   
+                   finmols = list(pybel.readfile('sdf', conformer_sdf))
+                   if(len(finmols)!=0):
+                      conformer_sdf_files.append(conformer_sdf)
       
-                   #mol property generator, 
-                   prop_generator=mol_props_generator(conformer_sdf)
-                   mol_props,ligid=prop_generator.run()
+                      #mol property generator, 
+                      prop_generator=mol_props_generator(conformer_sdf)
+                      mol_props,ligid=prop_generator.run()
                      
-                   self.mol_prop_dict[ikey]=mol_props 
+                      self.mol_prop_dict[ikey]=mol_props 
+                   else:
+                      print('Error generating conformers for %s...'%(ligid))   
+                      
                    os.remove(newsdf) 
 
 
@@ -272,34 +278,35 @@ class compute_ligand_strain():
                       skip_dict[key]=vals   
       
             #get global calculation values
-            #for key,vals in self.global_min_dict[blig].items():
-            for key,vals in self.global_min_dict[glob_pair].items():
-                if(key!='inchikey'):
-                    current_dict[key]=vals            
+            #only if they exist
+            if(glob_pair in self.global_min_dict.keys()):
+               for key,vals in self.global_min_dict[glob_pair].items():
+                   if(key!='inchikey'):
+                       current_dict[key]=vals            
 
                          
-            #compute strain energy
-            if(current_dict['constrained_min_success'] and 
-               current_dict['global_min_success']):
+               #compute strain energy
+               if(current_dict['constrained_min_success'] and 
+                  current_dict['global_min_success']):
                
-               ebound=float(current_dict['bound_energy_hartree'])
-               eglob=float(current_dict['global_energy_hartree'])
-               estrain=ebound-eglob
-               estrain_kcal=estrain*self.hartree2kcal
-               current_dict['strain_energy']=estrain
-               current_dict['strain_energy_kcal']=estrain_kcal          
+                  ebound=float(current_dict['bound_energy_hartree'])
+                  eglob=float(current_dict['global_energy_hartree'])
+                  estrain=ebound-eglob
+                  estrain_kcal=estrain*self.hartree2kcal
+                  current_dict['strain_energy']=estrain
+                  current_dict['strain_energy_kcal']=estrain_kcal          
                  
-            #get molecular property values
-            ikey=self.bound_dict[blig]['inchikey']
-            for key,vals in self.mol_prop_dict[ikey].items():
-                current_dict[key]=vals
+               #get molecular property values
+               ikey=self.bound_dict[blig]['inchikey']
+               for key,vals in self.mol_prop_dict[ikey].items():
+                   current_dict[key]=vals
              
-            #now add skip_key values
-            for key,vals in skip_dict.items():
-                current_dict[key]=vals    
+               #now add skip_key values
+               for key,vals in skip_dict.items():
+                   current_dict[key]=vals    
                 
                 
-            strain_dict[blig]=current_dict   
+               strain_dict[blig]=current_dict   
             
             
         return strain_dict
