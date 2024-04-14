@@ -61,34 +61,40 @@ class generate_conformers():
            ret_code = omega.Build(mol)
            if ret_code == oeomega.OEOmegaReturnCode_Success:
                oechem.OEWriteMolecule(ofs, mol)
+               could_generated=True
+               molid=mol.GetTitle()
            else:
-               oechem.OEThrow.Warning("%s: %s" % (mol.GetTitle(), oeomega.OEGetOmegaError(ret_code)))
+               molid=self.in_sdf.split('/')[-1].split('.')[0]
+               print("  Omega couldnt generate conformers for %s : %s" % (molid, oeomega.OEGetOmegaError(ret_code)),file=sys.stdout , flush=True)
+               could_generated=False
     
-           
+       return  could_generated,molid         
+        
     def run(self):
 
       if(self.engine=='omega'):
-         self.generate_w_omega()        
+         omega_out,molid=self.generate_w_omega()        
 
-      #purge invalid conformers
-      #conformers
-      suppl=Chem.SDMolSupplier(self.out_sdf,removeHs=False)
-      conformers = [x for x in suppl]
-   
-      mol_filter=get_valid_mols(conformers)
-      valid_mols=mol_filter.run()
-
+      valid_mols=None
+      if(omega_out): 
+         #purge invalid conformers
+         #conformers
+         suppl=Chem.SDMolSupplier(self.out_sdf,removeHs=False)
+         conformers = [x for x in suppl]
+     
+         print('  Checking if generated molecules are valid for %s'%(molid),file=sys.stdout , flush=True) 
+         mol_filter=get_valid_mols(conformers)
+         valid_mols=mol_filter.run()
 
       if(not os.path.exists(self.confdir)): os.mkdir(self.confdir)
       
       os.remove(self.out_sdf)
-      #unique_sdf=self.confdir+'/'+self.out_sdf
-      
-      with Chem.SDWriter(self.out_sdf) as f:
-         for mol in valid_mols:
-             
-             f.write(mol)
 
-      return self.out_sdf
+      if(valid_mols is not None):
+         with Chem.SDWriter(self.out_sdf) as f:
+            for mol in valid_mols:
+                f.write(mol)
+
+      return self.out_sdf,omega_out
       
       

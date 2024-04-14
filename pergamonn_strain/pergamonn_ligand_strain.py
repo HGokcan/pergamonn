@@ -204,20 +204,21 @@ class compute_ligand_strain():
                    conformer_config['in_sdf']=newsdf
 
                    generator=generate_conformers(conformer_config)
-                   conformer_sdf=generator.run()
+                   conformer_sdf,omega_out=generator.run()
                    
-                   finmols = list(pybel.readfile('sdf', conformer_sdf))
-                   if(len(finmols)!=0):
-                      conformer_sdf_files.append(conformer_sdf)
+                   if(omega_out):
+                      finmols = list(pybel.readfile('sdf', conformer_sdf))
+                      if(len(finmols)!=0):
+                         conformer_sdf_files.append(conformer_sdf)
       
-                      #mol property generator, 
-                      prop_generator=mol_props_generator(conformer_sdf)
-                      mol_props,ligid=prop_generator.run()
+                         #mol property generator, 
+                         prop_generator=mol_props_generator(conformer_sdf)
+                         mol_props,ligid=prop_generator.run()
                      
-                      self.mol_prop_dict[ikey]=mol_props 
-                   else:
-                      print('Error generating conformers for %s...'%(ligid))   
-                      
+                         self.mol_prop_dict[ikey]=mol_props 
+                      else:
+                         print('Error reading conformers for %s ...'%(ligid),file=sys.stdout , flush=True)   
+                    
                    os.remove(newsdf) 
 
 
@@ -385,7 +386,7 @@ class compute_ligand_strain():
                return None, None, None
                
            else:
-                       
+               print("\n",file=sys.stdout , flush=True)        
                """
                # 2. LOOK FOR DUPLICATES
                """    
@@ -397,6 +398,7 @@ class compute_ligand_strain():
                # 3. GENERATE CONFORMERS(FOR NOW ONLY OMEGA) AND
                #    GET MOLECULAR PROPERTIES(RDKIT)
                """
+               print("\n",file=sys.stdout , flush=True) 
                print("STEP 3. GENERATIN CONFORMERS AND GETTING MOLECULAR PROPERTIES", file=sys.stdout , flush=True)
                conformer_sdf_files=self.get_conformers(mols_for_global,conformer_config) 
 
@@ -404,6 +406,7 @@ class compute_ligand_strain():
                """
                # 4. FIND GLOBAL MINIMA WITH BATCH OPTIMIZER
                """
+               print("\n",file=sys.stdout , flush=True) 
                print("STEP 4. FINDING GLOBAL MINIMA FOR EACH LIGAND", file=sys.stdout , flush=True)
                batch_config['workdir']=settings.workdir
                self.global_computer(conformer_sdf_files,batch_config)
@@ -411,6 +414,7 @@ class compute_ligand_strain():
                """    
                # 5. COMBINE ALL DICTIONARIES INTO ONE AND WRITE OUT JSON
                """
+               print("\n",file=sys.stdout , flush=True) 
                print("STEP 5. COMBINING ALL DICTIONARIES INTO ONE AND WRITE OUT JSON", file=sys.stdout , flush=True)
                #print(len(self.bound_dict.keys()))
                strain_dict=self.join_dicts()
