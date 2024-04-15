@@ -28,7 +28,7 @@ class global_min_finder():
             
         suppl=Chem.SDMolSupplier(tempf,removeHs=False)
         minmol = [x for x in suppl]
-        mol_filter=get_valid_mols(minmol,multimol=False)
+        mol_filter=get_valid_mols(minmol,do_rms=False)
 
         if(len(mol_filter.run())==1): min_is_valid=True
         else: min_is_valid=False

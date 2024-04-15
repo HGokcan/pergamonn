@@ -12,13 +12,13 @@ from rdkit.Chem import rdDistGeom as molDG
 #Auto3D :https://github.com/isayevlab/Auto3D_pkg/blob/main/src/Auto3D/utils.py
 class get_unique_mols():
 
-    def __init__(self,rdkitmols,crit=0.3,multimol=True):
+    def __init__(self,rdkitmols,crit=0.3,do_rms=True):
 
        self.in_mols=rdkitmols
        self.crit=crit
        self.valid_mols=[]
        self.unique_mols=[]
-       self.do_rms=multimol
+       self.do_rms=do_rms
        
        
     def check_connectivity(self,mol):
@@ -128,14 +128,14 @@ class get_valid_mols():
     #     heavy atoms rms (rdMolAlign.GetBestRMS, max=0.3A) and remove duplicates
     #         
     """
-    def __init__(self,rdkitmols,crit=0.3,multimol=True):
+    def __init__(self,rdkitmols,crit=0.3,do_rms=True):
 
        self.in_mols=rdkitmols
        self.ref_mol=rdkitmols[0]
        self.crit=crit
        self.valid_mols=[]
        self.unique_mols=[]
-       self.do_rms=multimol
+       self.do_rms=do_rms
        
     def compute_ref_matrix(self):
         Radii = {1:0.354, 

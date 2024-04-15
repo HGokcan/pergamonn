@@ -83,7 +83,7 @@ class generate_conformers():
          conformers = [x for x in suppl]
      
          print('  Checking if generated molecules are valid for %s'%(molid),file=sys.stdout , flush=True) 
-         mol_filter=get_valid_mols(conformers)
+         mol_filter=get_valid_mols(conformers,do_rms=False)
          valid_mols=mol_filter.run()
 
       if(not os.path.exists(self.confdir)): os.mkdir(self.confdir)
