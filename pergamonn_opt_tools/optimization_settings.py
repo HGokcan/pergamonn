@@ -55,6 +55,7 @@ class optimization_settings():
        self.opt_steps=50
 
        self._device='cpu'
+       self.gpuid=0
        self.device=None
        self.batchsize_atoms=102
        self.device=torch.device(f"{self._device}")
@@ -146,12 +147,12 @@ class optimization_settings():
              self.batchsize_atoms = batchsize * t
        
          if(self._device=='gpu'):
-             self.device=torch.device(f"cuda:{gpuid}")
+             self.device=torch.device(f"cuda:{self.gpuid}")
              self.batchsize_atoms=24576
             
          if('gpuid' in config.keys()): 
              self.gpuid=int(float(config['gpuid']))
-             self.device=torch.device(f"cuda:{self.gpuids}")                      
+             self.device=torch.device(f"cuda:{self.gpuid}")                      
                                       
          if('Egas' in config.keys()): 
              self.egas=config['Egas']    
