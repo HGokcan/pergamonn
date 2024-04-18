@@ -18,7 +18,7 @@ from rdkit.Geometry import Point3D
 
 
 from pergamonn_utilities.get_unique_conformers import get_valid_mols
-
+from pergamonn_opt_tools.omega_torsions import get_oe_rotors
 ####
 
 class perform_restrained_minimization():
@@ -47,6 +47,8 @@ class perform_restrained_minimization():
        self.ev2Eh=1/hartree2ev
        
        self.input_mol=None
+       self.rotor_dict=None
+       self.nrot_dict=None
                          
     def get_tors(self,mol,getHydrogen=False):
 
@@ -257,8 +259,12 @@ class perform_restrained_minimization():
           restrain_indices=self.config['restrain_dih']
        elif(self.fix_all_torsions):       
           #print('fixing all torsions:')
-          Nrotatable,restrain_indices=self.get_tors(mol,getHydrogen=False)
-           
+          if(self.rotor_dict is None):
+             Nrotatable,restrain_indices=self.get_tors(mol,getHydrogen=False)
+          else:
+             Nrotatable=self.nrot_dict[mol.GetProp('_Name')]
+             restrain_indices=self.rotor_dict[mol.GetProp('_Name')]
+              
           
        elif(self.fix_angles): restrain_indices=self.config['restrain_ang']
        elif(self.fix_bonds):  restrain_indices=self.config['restrain_bond']
@@ -400,6 +406,7 @@ class perform_restrained_minimization():
           if(self.insdf is not None):                    
              suppl=Chem.SDMolSupplier(self.insdf,removeHs=False)
              bound_mols = [x for x in suppl] 
+             self.nrot_dict,self.rotor_dict=get_oe_rotors(self.insdf)
           else:
              bound_mols=[self.input_mol] 
              
