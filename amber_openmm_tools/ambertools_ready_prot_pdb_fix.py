@@ -19,12 +19,13 @@ pdbout=fixer.fix_pdb()
 
 class prep_prot_for_amber:
 
-    def __init__(self,inpdb,outpdb=None,disulfs=None,haveH=True,hetmol=None):
+    def __init__(self,inpdb,outpdb=None,disulfs=None,haveH=True,hetmol=None,waters=None):
         self.inpdb = inpdb
         self.outpdb = outpdb
         self.haveH = haveH
         self.disulfs=disulfs
         self.hetmol=hetmol
+        self.waters=None
            
         if(outpdb is None):
            self.outpdb=inpdb.split('.')[0]+"_fixed.pdb"
@@ -94,8 +95,13 @@ class prep_prot_for_amber:
         ligname=None
         f = open(self.inpdb, "r")    
         for lines in f.readlines():
-            if lines.startswith('ATOM') or lines.startswith('HETATM'):        
+            #if lines.startswith('ATOM') or lines.startswith('HETATM'):   
+            cline=lines.split()[0].strip() 
+            #if lines.startswith('ATOM'):  
+            if(cline=='ATOM'):
+                    
                 line = lines.rstrip('\n')
+
                 type_atm.append(line[0:6].strip()) #ATOM or HETATM
                 atomno.append(line[6:11].strip())
                 atomname.append(line[12:16].strip())
@@ -111,17 +117,21 @@ class prep_prot_for_amber:
                 positions=np.vstack([positions, coord])
                 symbols.append(line[76:78].strip().upper())  
                 
+                """
                 if(lines.startswith('HETATM') and line[17:20].strip()!='HOH'):
                    if(self.hetmol is not None): 
                        if(line[17:20].strip()!=self.hetmol): ligname=line[17:20].strip()
                    else: ligname=line[17:20].strip()    
+                """
                            
         f.close()  
         
-        outs=[residuenames,residuenumbers,atomname,symbols,positions,chain_id,type_atm,atomno,ligname]
+        #outs=[residuenames,residuenumbers,atomname,symbols,positions,chain_id,type_atm,atomno,ligname]
+        outs=[residuenames,residuenumbers,atomname,symbols,positions,chain_id,type_atm,atomno]
+        
         return outs
     
-
+    
     def fix_pdb(self):   
 
         
@@ -139,12 +149,9 @@ class prep_prot_for_amber:
         chain=_o[5]
         atype=_o[6]
         aidx=_o[7]
-        ligname=_o[8]
+        #ligname=_o[8]
         
-        #print(len(rnames),len(self.correct_rnames))
         for i,r in enumerate(self.correct_rnames):
-            #if(r!=rnames[i]):
-            #print(i,rno[i],r,rnames[i])
             if((r=='HIE' or r=='HID' or r=='HIP') and rnames[i]!='HIS'): 
                print('problem HIS-%s'%(rno[i]))
                return
@@ -162,14 +169,14 @@ class prep_prot_for_amber:
            rnames=self.correct_rnames  
                
         fo = open(self.outpdb, 'w') 
-      
-        for i in range(len(rnames)): 
+        
+        for i in range(len(rno)): 
          
-          if((rnames[i]!='ACE' and rnames[i]!='NME') and
-             (aname[i]=='H1' or aname[i]=='H2' or aname[i]!='HXT') 
-             and (atype[i]!='HETATM' or rnames[i]=='HOH')):
+           if((rnames[i]!='ACE' and rnames[i]!='NME') and
+              (aname[i]=='H1' or aname[i]=='H2' or aname[i]!='HXT') 
+              and (atype[i]!='HETATM' or rnames[i]=='HOH')):
 
-                                                           
+             #print(i,rnames[i])                                              
              a=atype[i]        #HETATM/ATOM
              b=int(float(aidx[i]))         #atom no
              c=aname[i]        #atom name
@@ -191,8 +198,8 @@ class prep_prot_for_amber:
         
         fo.close() 
 
-        if(ligname=='UNK' or ligname=='UNL'): ligname='LIG'
+        #if(ligname=='UNK' or ligname=='UNL'): ligname='LIG'
         #return self.outpdb
-        return ligname
+        #return ligname
 
 

@@ -26,7 +26,7 @@ class amber_antechamber:
         self.ligname = ligname
         self.ff=ff
         self.chtype=chg_type
-        self.logger=ligsdf.split('.')[0]+'.logger'
+        #self.logger=ligsdf.split('.')[0]+'.logger'
         self.molfile=ligsdf.split('.')[0]+'.mol2'   
         self.amber=False
         self.clean=clean
@@ -62,23 +62,18 @@ class amber_antechamber:
        
              
     def write_settings(self):
-        old_stdout = sys.stdout
-        log_file = open(self.logger,"w")
-        sys.stdout = log_file 
-        
-        print("Settings: ")
+
+        print("Antechamber Settings: ")
         print("Input file   : %30s"%(self.ligsdf))
         print("Output file  : %30s"%(self.molfile))
         print("Charge type  : %30s"%(self.chtype))
-        #print("Total charge : %30s"%(str(self.lig_chg))) 
+        print("Total charge : %30s"%(str(self.lig_chg))) 
         print("FF type      : %30s"%(self.ff))   
         print("Ligand name  : %30s"%(self.ligname))  
         print("\n")
         print("%s"%('='*50)) 
         print("\n")
 
-        sys.stdout = old_stdout
-        log_file.close()   
                    
                         
     def run_antechamber(self):

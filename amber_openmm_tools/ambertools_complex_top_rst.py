@@ -24,13 +24,18 @@ Ctop,Crst,Cpdb=PL_prepper.get_complex_top_rst()
 '''   
                   
 class complex_amber_params:
-
+   
+    '''
     def __init__(self,complex_pdb,Ppdb,lfrcmod,llib,lmol2,hetfiles=None,
                       pff='ff14SB',lff='gaff2',lname='L',
                       silent=True,clean=True):
 
-
-        self.complex_pdb = complex_pdb
+   '''
+    def __init__(self,Ppdb,lfrcmod,llib,lmol2,hetfiles=None,
+                      pff='ff14SB',lff='gaff2',lname='LIG',
+                      silent=True,clean=True):
+                         
+        #self.complex_pdb = complex_pdb
         
         self.Ppdb = Ppdb
         self.pff=pff
@@ -41,14 +46,15 @@ class complex_amber_params:
         self.hetfiles=hetfiles
         
 
-        fhead=complex_pdb.split('.')[0]
+        #fhead=complex_pdb.split('.')[0]
+        fhead=Ppdb.split('.')[0]
                 
-        self.ctop=fhead+'_3.top'
-        self.crst=fhead+'_3.inpcrd'  
-        self.cpdb=fhead+'_3.pdb'        
+        self.ctop=fhead+'_'+lname+'_complex.top'
+        self.crst=fhead+'_'+lname+'_complex.inpcrd'  
+        self.cpdb=fhead+'_'+lname+'_complex.pdb'        
         
-        self.leaplog=fhead+'_complex.leaplog' 
-        self.logger=fhead+'_complex.logger'      
+        self.leaplog=fhead+'_'+lname+'_complex.leaplog' 
+        self.logger=fhead+'_'+lname+'_complex.logger'      
         
         self.amber=False
         self.silent=silent
@@ -91,20 +97,7 @@ class complex_amber_params:
 
         sys.stdout = old_stdout
         log_file.close()   
-                    
-    def parm_the_top(self):
-    
-        base_name=self.ctop.rsplit('.', 1)[0]
-        newtop=base_name+'_parmed.top'
-        if os.path.exists(newtop): os.remove(newtop)
-    
-        parm = AmberParm(self.ctop)
-        action = addPDB(parm,self.complex_pdb)
-        action.execute()
-        action = parmout(parm,newtop)
-        action.execute()  
         
-        os.rename(newtop,self.ctop)    
         
     def leaping(self):
     
@@ -161,6 +154,7 @@ class complex_amber_params:
         #   print('Parming...')          
         #self.parm_the_top()
         
+        """
         cmd='ambpdb -p '+self.ctop+" -c "+self.crst+" > "+self.cpdb
 
         if(not self.silent): 
@@ -169,7 +163,8 @@ class complex_amber_params:
           
         os.system(cmd) 
         
-        
+        """
+
         os.remove("leap.log")
         if(self.clean):
            os.remove(tleapin)
@@ -194,7 +189,7 @@ class complex_amber_params:
               print('Outputs... ')  
               print("   Topology   (.top)  file     : %30s"%(self.ctop))
               print("   Coordinate (.inpcrd)  file  : %30s"%(self.crst))
-              print("   PDB genetated with ambpdb   : %30s"%(self.cpdb))   
+              #print("   PDB genetated with ambpdb   : %30s"%(self.cpdb))   
               print("   tleap log file              : %30s"%(self.leaplog)) 
               print("\n")
               print("%s\n"%('-'*50))
@@ -202,7 +197,8 @@ class complex_amber_params:
            if(self.clean): os.remove(self.logger)
         
         
-        return self.ctop,self.crst,self.cpdb
+        return self.ctop,self.crst 
+        #,self.cpdb
 
     
 

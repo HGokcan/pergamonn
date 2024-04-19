@@ -76,44 +76,39 @@ class lig_amber_params:
         path3 = shutil.which(ambertool[2])
 
         if path1 is None:
-            print('antechamber doesnt exists. please install ambertools\n')
+            print('antechamber doesnt exists. please install ambertools\n', file=sys.stdout , flush=True)
             sys.exit(-1)
         elif path2 is None:
-            print('parmchk2 doesnt exists. please install ambertools\n')
+            print('parmchk2 doesnt exists. please install ambertools\n', file=sys.stdout , flush=True)
             sys.exit(-1)
         elif path3 is None:
-            print('tleap doesnt exists. please install ambertools\n')
+            print('tleap doesnt exists. please install ambertools\n', file=sys.stdout , flush=True)
             sys.exit(-1)
         else:
             if(not self.silent):
-               print("\n")
-               print('Using...')
-               print('antechamber : %s'%(path1)) 
-               print('parmchk2    : %s'%(path2)) 
-               print('tleap       : %s'%(path3))  
-               print('\n') 
+               print("\n", file=sys.stdout , flush=True)
+               print('Using...', file=sys.stdout , flush=True)
+               print('antechamber : %s'%(path1), file=sys.stdout , flush=True) 
+               print('parmchk2    : %s'%(path2), file=sys.stdout , flush=True) 
+               print('tleap       : %s'%(path3), file=sys.stdout , flush=True)  
+               print('\n', file=sys.stdout , flush=True) 
                 
             self.amber=True
       
     def write_settings(self):
-        old_stdout = sys.stdout
-        log_file = open(self.logger,"w")
-        sys.stdout = log_file 
-        
-        print("Settings: ")
-        print("Input file   : %30s"%(self.ligsdf))
-        print("Output file  : %30s"%(self.molfile))
-        print("Charge type  : %30s"%(self.chtype))
-        print("Total charge : %30s"%(str(self.lig_chg))) 
-        print("FF type      : %30s"%(self.ff))   
-        print("Ligand name  : %30s"%(self.ligname))  
-        print("\n")
-        print("%s"%('='*50)) 
-        print("\n")
 
-        sys.stdout = old_stdout
-        log_file.close()   
         
+        print("Antechamber Settings: ", file=sys.stdout , flush=True)
+        print("Input file   : %30s"%(self.ligsdf), file=sys.stdout , flush=True)
+        print("Output file  : %30s"%(self.molfile), file=sys.stdout , flush=True)
+        print("Charge type  : %30s"%(self.chtype), file=sys.stdout , flush=True)
+        print("Total charge : %30s"%(str(self.lig_chg)), file=sys.stdout , flush=True) 
+        print("FF type      : %30s"%(self.ff), file=sys.stdout , flush=True)   
+        print("Ligand name  : %30s"%(self.ligname), file=sys.stdout , flush=True)  
+        print("\n")
+        #print("%s"%('-'*50)) 
+        #print("\n")
+
 
     def run_parmchk2(self):
     
@@ -154,7 +149,7 @@ class lig_amber_params:
         
         if(ante):    
            self.run_parmchk2()   
-         
+
         #clean
         pwd=os.getcwd()
         os.remove("ATOMTYPE.INF") 
@@ -164,6 +159,7 @@ class lig_amber_params:
             os.remove(f)
             
         if(self.clean): os.remove(logger)
+
         
         return ante    
 
@@ -230,8 +226,7 @@ class lig_amber_params:
              print("\n")
              print("%s\n"%('-'*50))
         
-
-        if(self.clean): os.remove(self.logger)        
+      
         if(itype=='pdb'): os.remove(self.ligsdf)
         
         return self.frcmod,self.liglib,self.molfile
