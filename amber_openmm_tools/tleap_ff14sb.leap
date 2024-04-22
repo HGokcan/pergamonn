@@ -9,6 +9,7 @@ loadamberparams LIGFRCMOD
 loadoff LIGLIB
 ligand = loadmol2 LIGMOLFILE
 
+
 complex = combine {protein ligand}
 
 check complex

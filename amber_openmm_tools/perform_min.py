@@ -55,7 +55,9 @@ class calculation_settings():
        
        self.implicit=None   
        self.nsteps=1000     
-       self.warnings=[]          
+       self.warnings=[]    
+       
+       self.clean=True      
 
     def read_config(self,config_file):
     
@@ -149,6 +151,9 @@ class calculation_settings():
               
          if not os.path.exists(self.savedir): 
             os.mkdir(self.savedir)
+
+         if('clean' in config.keys()): self.clean=int(float(config['clean']))
+
                    
          #this is if we have extra charge due to a coenzyme etc
          #that we cannot compute simply by apo-protein
@@ -161,14 +166,15 @@ class calculation_settings():
             self.keep_wat=config['keep_wat']  
 
          if('disulfide_cys' in config.keys()): 
-             cyx=config['disulfide_cys'].split(',')
-             self.disulf=[int(float(c)) for c in cyx]
+             cyx=config['disulfide_cys'] #.split(',')
+             self.disulf=[c for c in cyx]
              
          #if('pdbcode' in config.keys()): self.pdbcode=config['pdbcode']
 
          if('implicit' in config.keys()): self.implicit=config['implicit']
          if('nsteps' in config.keys()): self.nsteps=int(float(config['nsteps']))
-                               
+
+                                        
          if(self.keep_het is not None):
             if('hetpdbdir' in config.keys()): 
                self.hetpdbdir=config['hetpdbdir']
@@ -184,28 +190,9 @@ class calculation_settings():
                 print("         the organic molecule in keep_het", file=sys.stdout , flush=True)
                 print("         hetpdb: keep_het.pdb", file=sys.stdout , flush=True)
                 sys.exit(-1)
-         
-
-         '''
-         if(self.pdbcode is None):
-                print("@ ERROR: Please provide pdb code which will be used")
-                print("         to access complex pdb files")
-                print("         pdbcode: pdb_name")
-                sys.exit(-1)     
-         
-         '''
 
          if(self.disulf is None):
-                '''
-                print("@ WARNING: Assuming that there is no CYS residue", file=sys.stdout , flush=True)
-                print("           involved in disulfide bridges since ", file=sys.stdout , flush=True)
-                print("           no information is provided. If the protein has", file=sys.stdout , flush=True)
-                print("           CYS residues involved in disulfide bridges", file=sys.stdout , flush=True)
-                print("           this information should be provided with", file=sys.stdout , flush=True)
-                print("           residue numbers seperated by comma.", file=sys.stdout , flush=True)
-                print("              e.g. disulfide_cys: 15,36,48,73", file=sys.stdout , flush=True)
-                print("\n", file=sys.stdout , flush=True)
-                '''
+
                 wtxt='\n'
                 wtxt=wtxt+"@ WARNING: Assuming that there is no CYS residue\n"
                 wtxt=wtxt+"           involved in disulfide bridges since\n"
@@ -260,6 +247,7 @@ class perform_mm_min:
         self.amber=False
         self.silent=silent
         self.implicit=implicit 
+        self.ss_bonds=None
 
     #check if ambertools exists  
     def check_ambertools(self):
@@ -333,24 +321,30 @@ class perform_mm_min:
                   protf_name=protf.split('/')[-1].split('.')[0]
                   prot_out=os.path.join(self.savedir,protf_name)
                
-               
-               
                #1st make sure protein residue names are 
                #compatible with their protonation states     
                #and get the name of ligand          
-
+               #print(protf,prot_out) 
                fixer=prep_prot_for_amber(protf,outpdb=prot_out,hetmol=self.hetmol,
                                          disulfs=self.disulfides,haveH=True)
                 
-               fixer.fix_pdb()
-               
+               self.ss_bonds=fixer.fix_pdb()
+               print('self.ss_bonds',self.ss_bonds)
+
                #now prepare ligands and protein-ligand complexes                                         
                mols = list(pybel.readfile('sdf', lig))
                for idx,mol in enumerate(mols):
                   
                   print('Performing calculations for %s...\n'%(mol.title), file=sys.stdout , flush=True)
                   
-                  molf=os.path.join(self.savedir,mol.title+'.sdf') 
+                  moltitles=mol.title.split(' ')
+                  if( len(moltitles)!=1 ):
+                      new_mol_title='_'.join(moltitles)
+                  else:
+                      new_mol_title=mol.title    
+
+                  molf=os.path.join(self.savedir,new_mol_title+'.sdf')
+                  
                   with open(molf, 'w') as f_out:
                         f_out.write(mol.write('sdf'))
                         
@@ -360,13 +354,15 @@ class perform_mm_min:
                   #now prepare complex
                   PL_prepper=complex_amber_params(prot_out,
                                                   lfrcmod,llib,lmolf,
+                                                  ssbonds=self.ss_bonds,
                                                   hetfiles=self.hetfiles,
-                                                  lname=mol.title,
+                                                  lname=new_mol_title,
                                                   silent=self.silent,
                                                   clean=self.clean)
                                                   
                   Ctop,Crst=PL_prepper.get_complex_top_rst()
                   
+
                   #now perform min
                   fhead=prot_out.split('.')[0] #plf.split('.')[0]
                   minimizer=perform_openmm_min(fhead,Ctop,Crst,ligname='LIG',
@@ -388,9 +384,9 @@ class perform_mm_min:
                        filedata = [line for line in f if 'ATOM' in line or 'END' in line] 
                   
                   if(self.pl_pair is None):
-                     pdbout=prot_out.split('_protein')[0]+'_'+mol.title+'_protein.pdb'
+                     pdbout=prot_out.split('_protein')[0]+'_'+new_mol_title+'_protein.pdb'
                   else:
-                     pdbout=prot_out.split('.')[0]+'_'+mol.title+'_protein.pdb'
+                     pdbout=prot_out.split('.')[0]+'_'+new_mol_title+'_protein.pdb'
                         
                   with open(pdbout, 'w') as f:
                        for l in filedata:
@@ -403,9 +399,9 @@ class perform_mm_min:
                       a.OBAtom.SetVector(*c)
                   
                   if(self.pl_pair is None):
-                     ligout=prot_out.split('_protein')[0]+'_'+mol.title+'_ligands.sdf'
+                     ligout=prot_out.split('_protein')[0]+'_'+new_mol_title+'_ligands.sdf'
                   else:
-                     ligout=prot_out.split('.')[0]+'_'+mol.title+'_ligand.sdf' 
+                     ligout=prot_out.split('.')[0]+'_'+new_mol_title+'_ligand.sdf' 
                         
                   with open(ligout, 'w') as f_out:
                        f_out.write(mol.write('sdf'))
@@ -424,8 +420,7 @@ class perform_mm_min:
                       os.remove(llib)
                       os.remove(lmolf)                     
                       os.remove(Ctop)
-                      os.remove(Crst)
-                      #os.remove(Cpdb)               
+                      os.remove(Crst)               
 
                   print("\n", file=sys.stdout , flush=True)
                   print("%s"%('-'*80), file=sys.stdout , flush=True) 
@@ -433,7 +428,8 @@ class perform_mm_min:
         
                if(self.clean):
                   os.remove(prot_out)
-                                 
+
+                                                
         if(self.hetfiles is not None and self.clean):
            os.remove(self.hetfiles[0])
            os.remove(self.hetfiles[1])
@@ -463,13 +459,7 @@ def run_mm_minimizer(config=None,wrtheader=True):
          
          pr_config['Ligand files']=[f.split('/')[-1] for f in settings.ligfiles]
          pr_config['PDB files']=[f.split('/')[-1] for f in settings.pdbfiles]
-         
-         '''
-         if(settings.pdbdir is not None):
-            pr_config['Protein directory']=settings.pdbdir
-         if(settings.ligdir is not None):
-            pr_config['Ligand directory']=settings.ligdir
-         '''   
+ 
          pr_config['Output directory']=settings.savedir
          
          if(int(settings.add_chg)!=0):
@@ -503,7 +493,7 @@ def run_mm_minimizer(config=None,wrtheader=True):
          hetin=os.path.join(settings.hetpdbdir,settings.hetpdb)  
          prepper = lig_amber_params(hetin,chg=settings.add_chg,
                                     ff='gaff2',chg_type='bcc',
-                                    ligname=settings.keep_het,clean=True)
+                                    ligname=settings.keep_het,clean=settings.clean)
                                     
          Hfrcmod,Hlib,Hmolfile=prepper.get_lig_params()
          hetparams=[Hfrcmod,Hlib,Hmolfile]
@@ -523,14 +513,10 @@ def run_mm_minimizer(config=None,wrtheader=True):
                             restrain=True,
                             implicit=settings.implicit,
                             silent=True,
-                            clean=True)
+                            clean=settings.clean)
                             
       mm_min.run_min() 
    
-      #print("\n")    
-      #print("MINIMIZED STRUCTURES CAN BE FOUND UNDER : ")
-      #print("%s"%(settings.savedir))
-      #print("\n")    
           
       if(settings.logger_f is not None):
          sys.stdout = old_stdout

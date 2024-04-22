@@ -31,7 +31,8 @@ class complex_amber_params:
                       silent=True,clean=True):
 
    '''
-    def __init__(self,Ppdb,lfrcmod,llib,lmol2,hetfiles=None,
+    def __init__(self,Ppdb,lfrcmod,llib,lmol2,ssbonds=None,
+                      hetfiles=None,
                       pff='ff14SB',lff='gaff2',lname='LIG',
                       silent=True,clean=True):
                          
@@ -43,6 +44,8 @@ class complex_amber_params:
         self.lfrcmod=lfrcmod
         self.llib=llib
         self.lmol2=lmol2
+        self.ss_bonds=ssbonds #ssbond_amber {'159': '363', '221': '386', '273': '323'}
+        
         self.hetfiles=hetfiles
         
 
@@ -106,6 +109,7 @@ class complex_amber_params:
         if(self.pff=='ff14SB') : 
            if(self.hetfiles is not None):
               srcf=os.path.join(os.path.dirname(__file__),'tleap_ff14sb_het.leap') 
+               
            else:
               srcf=os.path.join(os.path.dirname(__file__),'tleap_ff14sb.leap')              
 
@@ -114,7 +118,7 @@ class complex_amber_params:
               srcf=os.path.join(os.path.dirname(__file__),'tleap_ff19sb_het.leap') 
            else:
               srcf=os.path.join(os.path.dirname(__file__),'tleap_ff19sb.leap')    
-     
+                                  
         #shutil.copy2(srcf,tleapin)
         # Read source leap in file
         with open(srcf, 'r') as tfile:
@@ -125,15 +129,15 @@ class complex_amber_params:
         tdata = tdata.replace('LIGFRCMOD', self.lfrcmod)
         tdata = tdata.replace('LIGLIB', self.llib)
         tdata = tdata.replace('LIGMOLFILE', self.lmol2)
-        
         tdata = tdata.replace('COMPLEXTOP', self.ctop)
-        tdata = tdata.replace('COMPLEXRST', self.crst)
+        tdata = tdata.replace('COMPLEXRST', self.crst)        
+
         
         if(self.hetfiles is not None):
            tdata = tdata.replace('HETFRCMOD', self.hetfiles[0])
            tdata = tdata.replace('HETLIB', self.hetfiles[1])
            tdata = tdata.replace('HETMOLFILE', self.hetfiles[2])       
-
+         
         # Write tleapin file
         with open(tleapin, 'w') as tfile:
             tfile.write(tdata)              

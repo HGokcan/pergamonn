@@ -1,4 +1,4 @@
-import sys
+import sys,os
 import numpy as np
 import Bio.PDB
 
@@ -23,64 +23,113 @@ class prep_prot_for_amber:
         self.inpdb = inpdb
         self.outpdb = outpdb
         self.haveH = haveH
-        self.disulfs=disulfs
+        
         self.hetmol=hetmol
-        self.waters=None
+        self.waters=waters
            
         if(outpdb is None):
            self.outpdb=inpdb.split('.')[0]+"_fixed.pdb"
 
         self.correct_rnames=None
+        self.correct_rno=None
+        self.correct_chid=None        
+
+        self.disulfs=disulfs
         
-    
-    #make sure residue nomenclature is correct for ASP,GLU and HIS
-    #later we need to make sure about CYS with disulfide
+                
+    def get_ssbond_rno(self,pdbin):
+
+       #print("Running pdb4amber to obtain amber numbering")
+       pdbo=pdbin.split('.')[0]+".pdb4amber.pdb"
+       cmd="pdb4amber -i" + pdbin +" -l pdb4amber.log > "+pdbo
+       os.system(cmd)
+
+       ssbond_amber=dict()
+       
+       with open('stdout_renum.txt', 'r') as f:
+         contents = f.readlines()
+         
+       finished=[]   
+       for ds in self.disulfs:
+           ds_a=[]
+           for i,line in enumerate(contents):
+               row=line.strip().split()
+               #CYX A    30    CYX    31
+               if( str(row[2])==str(ds[0]) and str(row[1])==str(ds[2]) ):
+                   if(row[4] not in finished):
+                      ds_a.append(row[4].strip())
+                      finished.append(row[4])
+               elif( str(row[2])==str(ds[1]) and str(row[1])==str(ds[3]) ):
+                   if(row[4] not in finished):
+                      ds_a.append(row[4].strip())
+                      finished.append(row[4])             
+           
+           if(len(ds_a)==2):    
+              ssbond_amber[ds_a[0]]=ds_a[1]
+
+
+                                        
+       if os.path.exists("stdout_nonprot.pdb"):os.remove("stdout_nonprot.pdb")
+       if os.path.exists("stdout_sslink"): os.remove("stdout_sslink")
+       if os.path.exists("stdout_renum.txt"): os.remove("stdout_renum.txt")
+       if os.path.exists("pdb4amber.log"): os.remove("pdb4amber.log")
+
+       return ssbond_amber,pdbo
+
+
+
     def correct_resnames(self):
 
+        amino_acids=['']
         pdbcode=self.inpdb.split('.')[0]
         structure = Bio.PDB.PDBParser().get_structure(pdbcode, self.inpdb)
         residues=[x for x in structure.get_residues()]
-        self.correct_rnames=[]
+        
+        
+        res_tuple_dict=dict()
         
         for j,res in enumerate(residues):
             atoms=[x.name for x in res.get_atoms()]
             rname=res.get_resname().strip()
             for atom in res:
                 a_rno=int(atom.get_full_id()[3][1])
-     
+                ch_id=atom.get_full_id()[2]
                 if(rname=='ASP'):
                    if( ('HD1' in atoms and 'HD2' not in atoms) or 
-                       ('HD2' in atoms and 'HD1' not in atoms)):                   
-                          self.correct_rnames.append('ASH')                                          
-                   elif ('HD1' not in atoms or 'HD2' not in atoms):
-                          self.correct_rnames.append('ASP')                                  
+                       ('HD2' in atoms and 'HD1' not in atoms)):   
+                          key=str(a_rno)+'_'+ch_id
+                          res_tuple_dict[key]='ASH'                                        
+                                                 
                 elif(rname=='GLU'):
                    if( ('HE1' in atoms and 'HE2' not in atoms) or 
                        ('HE2' in atoms and 'HE1' not in atoms)):                   
-                          self.correct_rnames.append('GLH')                      
-                   elif('HE1' not in atoms or 'HE2' not in atoms):
-                          self.correct_rnames.append('GLU')                                                   
+                          key=str(a_rno)+'_'+ch_id
+                          res_tuple_dict[key]='GLH'  
+                                                                    
                 elif(rname=='HIS'):
+                    #print(res)
                     if('HD1' in atoms and 'HE2' in atoms): 
-                       self.correct_rnames.append('HIP')                   
+                          key=str(a_rno)+'_'+ch_id
+                          res_tuple_dict[key]='HIP'           
                     if('HD1' in atoms and 'HE2' not in atoms): 
-                       self.correct_rnames.append('HID')                   
+                          key=str(a_rno)+'_'+ch_id
+                          res_tuple_dict[key]='HID'          
                     if('HD1' not in atoms and 'HE2' in atoms): 
-                       self.correct_rnames.append('HIE')                                    
+                          key=str(a_rno)+'_'+ch_id
+                          res_tuple_dict[key]='HIE'                               
 
                 elif(rname=='CYS'):
+                   
                    if(self.disulfs is not None):
-                       if(a_rno in self.disulfs):
-                          #print(j,a_rno)
-                          self.correct_rnames.append('CYX')  
-                       else:
-                          self.correct_rnames.append('CYS')  
-                   else:
-                       self.correct_rnames.append('CYS')  
-                       
-                else:
-                    self.correct_rnames.append(rname)
-                       
+                       for ds in self.disulfs:
+                          if( (a_rno==int(ds[0]) and ch_id==ds[2]) or 
+                              (a_rno==int(ds[1]) and ch_id==ds[3]) ):
+                               key=str(a_rno)+'_'+ch_id
+                               res_tuple_dict[key]='CYX'  
+
+        return res_tuple_dict
+                            
+                                           
     def read_pdb(self):
 
         type_atm=[]
@@ -95,10 +144,8 @@ class prep_prot_for_amber:
         ligname=None
         f = open(self.inpdb, "r")    
         for lines in f.readlines():
-            #if lines.startswith('ATOM') or lines.startswith('HETATM'):   
-            cline=lines.split()[0].strip() 
-            #if lines.startswith('ATOM'):  
-            if(cline=='ATOM'):
+            if lines.startswith('ATOM') or lines.startswith('HETATM'):   
+
                     
                 line = lines.rstrip('\n')
 
@@ -116,13 +163,7 @@ class prep_prot_for_amber:
                                 
                 positions=np.vstack([positions, coord])
                 symbols.append(line[76:78].strip().upper())  
-                
-                """
-                if(lines.startswith('HETATM') and line[17:20].strip()!='HOH'):
-                   if(self.hetmol is not None): 
-                       if(line[17:20].strip()!=self.hetmol): ligname=line[17:20].strip()
-                   else: ligname=line[17:20].strip()    
-                """
+
                            
         f.close()  
         
@@ -135,10 +176,10 @@ class prep_prot_for_amber:
     def fix_pdb(self):   
 
         
-        pdbformat="{:6s}{:5d} {:>4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}           {:<4s}\n"
-        
+        pdbformat="{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}           {:<4s}\n"
+        #         "{:6s}{:5d} {:^4s}{:1s}{:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}{:6.2f}{:6.2f}          {:>2s}{:2s}"
         if(self.haveH):
-           self.correct_resnames()
+           res_tuple_dict=self.correct_resnames()
            
         _o=self.read_pdb()
         rnames=_o[0]
@@ -150,32 +191,23 @@ class prep_prot_for_amber:
         atype=_o[6]
         aidx=_o[7]
         #ligname=_o[8]
-        
-        for i,r in enumerate(self.correct_rnames):
-            if((r=='HIE' or r=='HID' or r=='HIP') and rnames[i]!='HIS'): 
-               print('problem HIS-%s'%(rno[i]))
-               return
-            elif((r=='ASP' or r=='ASH') and rnames[i]!='ASP'): 
-               print('problem ASP-%s'%(rno[i]))  
-               return        
-            elif((r=='GLU' or r=='GLH') and rnames[i]!='GLU'): 
-               print('problem GLU-%s %s %s %d'%(rno[i],r,rnames[i],i))  
-               return  
-            elif((r=='CYS' or r=='CYX') and rnames[i]!='CYS'): 
-               print('problem CYS-%s %s %s %d'%(rno[i],r,rnames[i],i))  
-               return  
-                       
-        if(self.haveH):       
-           rnames=self.correct_rnames  
+
+        for i in range(len(rnames)):
+            key=str(rno[i])+'_'+str(chain[i])
+            if key in res_tuple_dict.keys():
+               rnames[i]=res_tuple_dict[key]
+
                
         fo = open(self.outpdb, 'w') 
         
-        for i in range(len(rno)): 
-         
-           if((rnames[i]!='ACE' and rnames[i]!='NME') and
-              (aname[i]=='H1' or aname[i]=='H2' or aname[i]!='HXT') 
-              and (atype[i]!='HETATM' or rnames[i]=='HOH')):
+        for i in range(len(rnames)): 
 
+           if((rnames[i]!='ACE' and rnames[i]!='NME' and 
+               rnames[i]!='NMA' and rnames[i]!='HOH') and
+               atype[i]!='HETATM' and
+               asymb[i]!='H' and 
+               (aname[i]=='H1' or aname[i]=='H2' or aname[i]!='HXT')):
+              
              #print(i,rnames[i])                                              
              a=atype[i]        #HETATM/ATOM
              b=int(float(aidx[i]))         #atom no
@@ -198,8 +230,13 @@ class prep_prot_for_amber:
         
         fo.close() 
 
-        #if(ligname=='UNK' or ligname=='UNL'): ligname='LIG'
-        #return self.outpdb
-        #return ligname
+        
+        ss_bonds=None
+        if(self.disulfs is not None):
+           ss_bonds,pdbo=self.get_ssbond_rno(self.outpdb)
+           if(os.path.exists(self.outpdb)): os.remove(self.outpdb)
+           os.rename(pdbo,self.outpdb)
+        
+        return ss_bonds
 
 
