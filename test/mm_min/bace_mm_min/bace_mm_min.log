@@ -24,7 +24,7 @@
 Ligand files                     : ['bace_ligands.sdf']                              
 PDB files                        : ['bace_protein.pdb']                              
 Output directory                 : bace_mm_min                                       
-Atoms forming disulfide bridges  : [216, 420, 278, 443, 330, 380]                    
+Atoms forming disulfide bridges  : [[216, 420, 'A', 'A'], [278, 443, 'A', 'A'], [330, 380, 'A', 'A']]
 Implicit solvent                 : OBC2                                              
 Number of minimization steps     : 1000                                              
 
@@ -33,6 +33,7 @@ Number of minimization steps     : 1000
 
 
 
+self.ss_bonds {'159': '363', '221': '386', '273': '323'}
 Performing calculations for CAT-13n...
 
 Antechamber Settings: 

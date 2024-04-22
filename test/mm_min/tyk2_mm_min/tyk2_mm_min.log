@@ -41,6 +41,7 @@ Number of minimization steps     : 1000
            residue numbers seperated by comma.
               e.g. disulfide_cys: 15,36,48,73
 
+self.ss_bonds None
 Performing calculations for jmc_23...
 
 Antechamber Settings: 

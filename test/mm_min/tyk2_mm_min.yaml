@@ -16,4 +16,5 @@ implicit: OBC2
 savedir: tyk2_mm_min
 nsteps: 1000
 logfile: tyk2_mm_min.log
+clean: True
 

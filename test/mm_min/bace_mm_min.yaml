@@ -9,6 +9,7 @@
 #            in command section > select resn CYS
 #            then show --> sticks
 #            this will show all CYS in sticks so they can be visualized 
+# disulfides are given as [[CYS_1_res_no,CYS_2_res_no,CYS_1_chain,CYS_2_chain],...]
 # GBn2 caused radii error 
 # 
 pdbdir: bace_inputs
@@ -18,6 +19,7 @@ ligdir: bace_inputs
 implicit: OBC2
 savedir: bace_mm_min
 nsteps: 1000
-disulfide_cys: 216,420,278,443,330,380
+disulfide_cys: [[216,420,A,A],[278,443,A,A],[330,380,A,A]]
 logfile: bace_mm_min.log
+clean: True
 

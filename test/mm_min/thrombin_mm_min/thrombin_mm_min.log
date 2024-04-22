@@ -1,0 +1,58 @@
+      
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _ 
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+  
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌┬┐┌┬┐  ┌┬┐┬┌┐┌┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+││││││  ││││││││││││┌─┘├─┤ │ ││ ││││
+┴ ┴┴ ┴  ┴ ┴┴┘└┘┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+
+
+Ligand files                     : ['thrombin_core_ligands.sdf']                     
+PDB files                        : ['thrombin_core_protein.pdb']                     
+Output directory                 : thrombin_mm_min                                   
+Atoms forming disulfide bridges  : [[4, 147, 'L', 'H'], [56, 72, 'H', 'H'], [201, 215, 'H', 'H'], [229, 259, 'H', 'H']]
+Implicit solvent                 : OBC2                                              
+Number of minimization steps     : 1000                                              
+
+
+---------------------------------------------------------------------------------
+
+
+
+self.ss_bonds {'4': '147', '56': '72', '201': '215', '229': '259'}
+Performing calculations for 6a...
+
+Antechamber Settings: 
+Input file   :         thrombin_mm_min/6a.sdf
+Output file  :        thrombin_mm_min/6a.mol2
+Charge type  :                            bcc
+Total charge :                            1.0
+FF type      :                          gaff2
+Ligand name  :                            LIG
+
+
+Setting up system with implicit solvent...
+Adding restraints to backbone atoms (CA,C,N,O)...
+  k=100.0 kJ/(nm**2 mol)
+Minimizing...
+  minimized protein    : thrombin_core_6a_protein.pdb  
+  minimized ligand     : thrombin_core_6a_ligands.sdf  
+
+
+--------------------------------------------------------------------------------
+
+
