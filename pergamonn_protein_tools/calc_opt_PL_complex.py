@@ -58,7 +58,9 @@ class opt_PL_complex:
                              'fmax': fmax,                            
                              'model': model, 
                              'savedir': savedir,                           
-                             'keep_aselogs': keep_aselogs} 
+                             'keep_aselogs': keep_aselogs,
+                             'keep_het': None,
+                             'extra_charge':0} 
                             
                 
      self.protpdb=pocket_min_config['prot_pdb']
@@ -83,6 +85,8 @@ class opt_PL_complex:
      
      self.fmax=pocket_min_config['fmax']
 
+     self.extra_charge=pocket_min_config['extra_charge']
+     self.keep_het=pocket_min_config['keep_het']
      
      if(pocket_min_config['calculator'] is None):
         #FOR CPCM NB MODEL
@@ -262,30 +266,45 @@ class opt_PL_complex:
                                          self.substruct_cutoff,
                                          box_info_dict=self.box_info_dict,
                                          is_sphere=self.is_sphere,
-                                         extract=True)  
-                                                                    
-           newpdb=prot_selector.prot_in_box()
-
+                                         extract=True,
+                                         keep_het=self.keep_het)  
+                                       
+                                                                                                           
+           newpdb,het_in_box=prot_selector.prot_in_box()
+           if(not het_in_box): self.add_chg=0
+           #print('het_in_box:',het_in_box,self.add_chg)
+           
            dest_pdb=os.path.join(self.savedir,newpdb.split('/')[-1])
 
            os.rename(newpdb,dest_pdb)
            self.protpdb=dest_pdb
-      
+           #print('self.protpdb',self.protpdb) 
+           #import shutil
+           #df='SUB.pdb'
+           #shutil.copy(self.protpdb,df)
 
            pname=self.pname.split('_protein')[0]
            self.pname=pname
-           #print('self.prot_charge before',self.prot_charge)
+           
            self.prot_charge=compute_prot_charge(self.protpdb)+int(self.add_chg)
+           
+           #self.prot_charge=compute_prot_charge(self.protpdb)
+           #if(het_in_box): self.prot_charge=self.prot_charge+int(self.add_chg)
+           #else: self.add_chg=0
+           
            #print('self.prot_charge after',self.prot_charge)
         
         print("Finding which atoms will be frozen...", file=sys.stdout , flush=True)
         prot_selector=get_prot_in_box(self.ligsdf,self.protpdb,self.rcut,
                                       box_info_dict=self.box_info_dict,
                                       is_sphere=self.is_sphere,
-                                      extract=False)
+                                      extract=False,
+                                      keep_het=self.keep_het)
                                       
         prot_atoms_in_box,prot_atoms_out_box,newprot,pa_symb,free_res=prot_selector.prot_in_box()
-         
+        #import shutil
+        #df='NEWPROT.pdb'
+        #shutil.copy(newprot,df) 
         #------------------------------------------------------------------------
         #loop through ligands for protein-ligand complex calculations
         
@@ -385,6 +404,6 @@ class opt_PL_complex:
                          
         print("%s\n"%('='*90), file=sys.stdout , flush=True) 
                         
-        return out_pdb_files,out_ligand_files                       
+        return out_pdb_files,out_ligand_files,self.add_chg                       
                         
                         

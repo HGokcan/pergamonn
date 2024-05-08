@@ -202,7 +202,7 @@ class calc_binding_ener:
                                     model_file=self.model_file_names[0],
                                     pad_tensors=True)
       local_dict=local_finder.run()
-
+      
       ligdir=self.settings.batch_config['local_dir']
       
       file_tail='_local_min.sdf'
@@ -213,7 +213,12 @@ class calc_binding_ener:
       ligdir_path=os.path.abspath(os.path.join(ligf, os.pardir))
       ligfiles=ligdir_path+'/'+f
         
-
+      #log files
+      logtail=infile.split('/')[-1].split('.')[0]
+      logf='batchopt_'+logtail+'.log'
+      logdest=ligdir+'/'+logf
+      os.rename(logf,logdest)
+      
       """
       ligfiles=[]
       
@@ -666,9 +671,15 @@ class calc_binding_ener:
              self.settings.pocket_min_config['ligands_sdf']=infile
              self.settings.pocket_min_config['prot_fname']=prot_fname
              self.settings.pocket_min_config['calculator']=self.calculator_solv_nb
+             self.settings.pocket_min_config['extra_charge']=self.settings.add_chg
+             self.settings.pocket_min_config['keep_het']=self.settings.keep_het
+             
+             
              optimizer=opt_PL_complex(pocket_min_config=self.settings.pocket_min_config)
              
-             out_pdb_files,out_ligand_files=optimizer.run()
+             out_pdb_files,out_ligand_files,new_add_chg=optimizer.run()
+             self.settings.add_chg=int(float(new_add_chg))
+             
              nlp=[os.path.join(self.settings.pocket_dir,l.split('/')[-1]) for l in out_ligand_files]
              new_ligand_files.extend(nlp)
 
@@ -696,10 +707,11 @@ class calc_binding_ener:
          print('STEP 1. COMPUTING INTERACTION ENERGY...\n',file=sys.stdout , flush=True)   
          inter_dict,E=self.get_interaction([base_file])
          print('\n',file=sys.stdout , flush=True)
-         
+         #print('pergamonn_key',pergamonn_key)
          if(self.settings.only_inter):
             if(pergamonn_key in pergamonn_binding_dict.keys()):
                for key,val in inter_dict.items():
+                   #print('key:',key)
                    pergamonn_binding_dict[pergamonn_key][key]=val
             else:
                pergamonn_binding_dict[pergamonn_key]=inter_dict 
@@ -721,6 +733,7 @@ class calc_binding_ener:
             
             E_mol_cpcm=dict()
             for mol in out_mols: 
+               #print('mol.title',mol.title)
                E_mol_cpcm[mol.title]=float(mol.data['E_tot'])
 
             E_mol_gas=dict()
@@ -729,6 +742,11 @@ class calc_binding_ener:
             for key,val in inter_dict.items():
                 ekey="L_"+self.model_names[1]+"_gas_hartrees"
                 mykey=key.split(pergamonn_key+'_')[-1]
+                mk2=mykey.split('_')
+                if(mk2[-1]==mk2[-2]):
+                   mk3=mk2[:-1]
+                   mykey='_'.join(mk3)
+                #print('gas key',key,mykey)
                 E_mol_gas[mykey]=float(inter_dict[key][ekey])
 
                 ekey2='E_interaction_'+self.model_names[1]+'_gas_hartrees'
@@ -785,6 +803,11 @@ class calc_binding_ener:
                 for key,val in inter_dict_r.items():
                    ekey="L_"+self.model_names[1]+"_gas_hartrees"
                    mykey=key.split(pergamonn_key+'_')[-1]
+                   mk2=mykey.split('_')
+                   if(mk2[-1]==mk2[-2]):
+                      mk3=mk2[:-1]
+                      mykey='_'.join(mk3)
+                   
                    E_r_mol_gas[mykey]=float(inter_dict_r[key][ekey])
 
                    ekey2='E_interaction_'+self.model_names[1]+'_gas_hartrees'
