@@ -44,6 +44,7 @@ class calculation_settings():
        self.box_atoms_json=None       
        
        self.sphere=True
+       self.hetmol='XXXX'
                            
 
     def read_config(self,config_file):
@@ -128,6 +129,8 @@ class calculation_settings():
          if('substruct_cutoff' in config.keys()): self.cutoff_sub_struct=config['substruct_cutoff']
          if('spherical_selection' in config.keys()): self.sphere=config['spherical_selection']  
 
+         if('hetmol' in config.keys()): self.hetmol=config['hetmol']
+         
          #This is going to be used for step-wise interaction energy calculations
          if('box_atoms' in config.keys()):
              self.box_atoms_json=config['box_atoms']
@@ -210,9 +213,10 @@ class extract_subprot:
          prot_selector=get_prot_in_box(ligsdf,protpdb,self.settings.cutoff_sub_struct,
                                        box_info_dict=self.settings.box_atoms_dict,
                                        is_sphere=self.settings.sphere,
-                                       extract=self.settings.extract)  
+                                       extract=self.settings.extract,
+                                       keep_het=self.settings.hetmol)  
                                                                     
-         newprotpdb=prot_selector.prot_in_box()
+         newprotpdb,het_in_box=prot_selector.prot_in_box()
          
          #move files
          protname=protpdb.split('/')[-1]

@@ -82,7 +82,8 @@ class get_prot_in_box():
     def __init__(self,ligsdf,protpdb,rcut,
                       box_info_dict=dict(),
                       is_sphere=True,
-                      extract=False):
+                      extract=False,
+                      keep_het='XXXX'):
     
        self.ligsdf=ligsdf
        self.protpdb=protpdb
@@ -96,6 +97,7 @@ class get_prot_in_box():
        self.box_info_dict=box_info_dict
        self.is_sphere=is_sphere
        self.extract=extract
+       self.keep_het=keep_het
 
     def box_edge(self):
 
@@ -132,13 +134,17 @@ class get_prot_in_box():
            
         with open(self.new_pdb, "w") as fo: 
            for i,l in enumerate(lines1):  
-               if('ATOM' in l or 'TER' in l or 'END' in l):
+               if('ATOM' in l or self.keep_het in l or 'TER' in l or 'END' in l):
                    if('TER' not in l and 'END' not in l):
                       symbols.append(l.strip('\n').split()[-1])
-
                    fo.write(l)
-                    
+
+        #import shutil
+        #df='CLEAN.pdb' 
+        #shutil.copy(self.new_pdb,df)
+           
         return symbols    
+        
     '''
     #NEW
     '''
@@ -148,16 +154,21 @@ class get_prot_in_box():
            lines1 = f1.readlines()   
          
         os.remove(self.new_pdb)  
-        resinbox=[str(i) for i in self.res_idx_in_box]
+        resinbox=[str(i) for i in self.res_idx_in_box]  
+        chain_in_box=[c.strip() for c in self.chain_idx_in_box]
+
         with open(self.new_pdb, "w") as fo: 
            for i,l in enumerate(lines1):  
                if('TER' not in l and 'END' not in l):
                   rno=l[22:27].strip()
-                  chid=l[21].strip()
+                  chid=str(l[21].strip())
                   #ATOM      1  N   LYS A   0     -26.584  34.946 -29.438  1.00  0.00           N
-                  if(rno in resinbox and chid in self.chain_idx_in_box):   
+                  if(rno in resinbox and chid in chain_in_box):  
                       fo.write(l)
-
+                      
+        #import shutil
+        #df='SUB.pdb' 
+        #shutil.copy(self.new_pdb,df)
                 
     def res_selector(self,res_in_box,ch_in_box,chains,resids):
         
@@ -245,32 +256,32 @@ class get_prot_in_box():
        molatoms=[]
        res=[]
        hanames=['H1','H2','H3']    
-
+           
        #adding H atoms to CH of caps    
        for molecule in pybel.readfile("pdb",pdbin):   
            for i,atom in enumerate(molecule.atoms):
-           
+               
                molatoms.append(str(atom))              
                obres = atom.OBAtom.GetResidue()
-               
-               aindex=atom.OBAtom.GetIndex()
-               a=atom.OBAtom.GetType()
-               b=atom.OBAtom.GetExplicitValence()
-               c=atom.OBAtom.GetTotalValence()
+               if(obres.GetName()!=self.keep_het):
+                 aindex=atom.OBAtom.GetIndex()
+                 a=atom.OBAtom.GetType()
+                 b=atom.OBAtom.GetExplicitValence()
+                 c=atom.OBAtom.GetTotalValence()
 
-               if((a=='C3' or a=='C2')and c==4 and b!=4):
-                 len_0=len(list(molecule.atoms))
-                 molecule.OBMol.AddHydrogens(atom.OBAtom)
-                 len_1=len(list(molecule.atoms))
-                 for ii in range(len_1-len_0):
-                   res.append(obres)
+                 if((a=='C3' or a=='C2') and c==4 and b!=4):
+                   len_0=len(list(molecule.atoms))
+                   molecule.OBMol.AddHydrogens(atom.OBAtom)
+                   len_1=len(list(molecule.atoms))
+                   for ii in range(len_1-len_0):
+                     res.append(obres)
 
-               elif(a=='N3' and c==3 and b!=3):
-                 len_0=len(list(molecule.atoms))
-                 molecule.OBMol.AddHydrogens(atom.OBAtom)
-                 len_1=len(list(molecule.atoms))               
-                 for ii in range(len_1-len_0):
-                   res.append(obres)
+                 elif(a=='N3' and c==3 and b!=3):
+                   len_0=len(list(molecule.atoms))
+                   molecule.OBMol.AddHydrogens(atom.OBAtom)
+                   len_1=len(list(molecule.atoms))               
+                   for ii in range(len_1-len_0):
+                     res.append(obres)
 
            #----------------------------------------------------
            #find new added atoms and create arrays
@@ -288,6 +299,11 @@ class get_prot_in_box():
            output = pybel.Outputfile("pdb", tempf)
            output.write(molecule)
            output.close()
+
+           #import shutil
+           #df='TMP1.pdb' 
+           #shutil.copy(tempf,df)
+        
            mol = next(pybel.readfile('pdb', tempf))
            
            for obres in openbabel.OBResidueIter(mol.OBMol):
@@ -312,7 +328,8 @@ class get_prot_in_box():
            output = pybel.Outputfile("pdb", tempf)
            output.write(mol)
            output.close()       
-                       
+           #df='TMP2.pdb' 
+           #shutil.copy(tempf,df)                       
            #----------------------------------------------------
            #write final pdb file with correct order 
            #we do because new H atoms are at the end of pdb file with babel 
@@ -321,7 +338,7 @@ class get_prot_in_box():
                        
            lines2=[] 
            for l in lines1:
-              if(l[0:6].strip()=='ATOM'):
+              if(l[0:6].strip()=='ATOM' or l[0:6].strip()=='HETATM'):
                  lines2.append(l)
  
            rnum=[] 
@@ -339,10 +356,21 @@ class get_prot_in_box():
            if (os.path.exists(tempf)): os.remove(tempf)
            if (os.path.exists(pdbout)): os.remove(pdbout)    
            
+           """
+           #check if HETATM is in PDB
+           for l in lines2: 
+              if(self.keep_het in l): 
+                 het_in_box=True
+           else:
+              het_in_box=False
+           """
+                   
            with open(pdbout, "w") as fo:
               for i in wrt_idx:    
                   fo.write(lines2[i])
-
+           #df='PDBOUT.pdb' 
+           #shutil.copy(pdbout,df)
+           
        return pdbout
                         
     '''
@@ -398,16 +426,15 @@ class get_prot_in_box():
 
              print("  Selecting atoms within the POCKET BOX\n", file=sys.stdout , flush=True)  
 
-             
+             het_in_box=False
              for i,r in enumerate(resids):
                  if( (self.edges[0]<=xx[i]<=self.edges[1]) and
                      (self.edges[2]<=yy[i]<=self.edges[3]) and 
                      (self.edges[4]<=zz[i]<=self.edges[5])):
                       ressel.append(r)
                       chainsel.append(chains[i])
-                             
-             
-            
+                      if(resnames[i]==self.keep_het): het_in_box=True
+
           else: 
           
              d_corners=math.dist(p1,p2)/2
@@ -422,6 +449,9 @@ class get_prot_in_box():
              ressel=[r for i,r in enumerate(resids) if in_sphere[i]]
              ressel_idx=[i for i,r in enumerate(resids) if in_sphere[i]]
              chainsel=[chains[i] for i,r in enumerate(chains) if in_sphere[i]]
+             het_in_box=False
+             ressel_names=[resnames[i] for i,r in enumerate(resids) if in_sphere[i]]
+             if(self.keep_het in ressel_names): het_in_box=True
              
              
           rinbox=[ressel[0]]
@@ -454,13 +484,13 @@ class get_prot_in_box():
              self.extract_substr()
              
              #cap the backbone C and N with H atom
-             pdbout=self.new_pdb.split('_clean')[0]+"_capped.pdb"
-             pdbout=self.cap_with_H(self.new_pdb,pdbout)
+             pdbout0=self.new_pdb.split('_clean')[0]+"_capped.pdb"
+             pdbout=self.cap_with_H(self.new_pdb,pdbout0)
              if(os.path.exists(self.new_pdb)): os.remove(self.new_pdb)
              self.new_pdb=pdbout
 
 
-             return self.new_pdb
+             return self.new_pdb,het_in_box
              
                        
           else:
@@ -524,6 +554,12 @@ class get_prot_in_box():
           self.atom_idx_in_box=self.box_info_dict[dkey]['free_atoms']
           self.res_idx_in_box=self.box_info_dict[dkey]['free_residues']
 
+          prot = next(pybel.readfile('pdb', self.new_pdb))
+          coord,resnames,resids,anames,chains = prot2lists(prot)
+          het_in_box=False
+          if(self.keep_het in resnames): het_in_box=True
+          
+           
           print("      Free atoms       : %10d"%(len(self.atom_idx_in_box)), file=sys.stdout , flush=True) 
           print("      Constrained atoms: %10d\n"%(len(self.atom_idx_out_box)), file=sys.stdout , flush=True)    
    
