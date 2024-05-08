@@ -40,8 +40,9 @@ class calculation_settings():
        
        
        self.keep_het=None
-       self.keep_wat=None
+       self.keep_wat=False
        self.add_chg=0
+       self.ion='ion'
        
        self.logger_f=None
        self.parentdir=''
@@ -165,6 +166,10 @@ class calculation_settings():
          if('keep_wat' in config.keys()): 
             self.keep_wat=config['keep_wat']  
 
+         if('ion' in config.keys()): 
+            ion=str(config['ion'])
+            self.ion=ion.lower() 
+            
          if('disulfide_cys' in config.keys()): 
              cyx=config['disulfide_cys'] #.split(',')
              self.disulf=[c for c in cyx]
@@ -174,23 +179,33 @@ class calculation_settings():
          if('implicit' in config.keys()): self.implicit=config['implicit']
          if('nsteps' in config.keys()): self.nsteps=int(float(config['nsteps']))
 
-                                        
+                          
          if(self.keep_het is not None):
             if('hetpdbdir' in config.keys()): 
                self.hetpdbdir=config['hetpdbdir']
             if(self.hetpdbdir is None):
+                """
                 print("@ ERROR: Please provide directory", file=sys.stdout , flush=True)
                 print("         where organic molecule in keep_het is located", file=sys.stdout , flush=True)
                 print("         hetpdbdir: pdb_directory_path", file=sys.stdout , flush=True)
-                sys.exit(-1)       
+                sys.exit(-1)  
+                """
+                self.hetpdbdir=self.pdbdir
+
             if('hetpdb' in config.keys()): 
-               self.hetpdb=config['hetpdb']
+               hetpdb=config['hetpdb']
+               if( len(self.hetpdb.split())!=1 ):
+                   self.hetpdb=os.path.join(self.hetpdbdir,hetpdb)
+               else:
+                   self.hetpdb=hetpdb    
+            """   
             if(self.hetpdb is None):
                 print("@ ERROR: Please provide pdb file of", file=sys.stdout , flush=True)
                 print("         the organic molecule in keep_het", file=sys.stdout , flush=True)
                 print("         hetpdb: keep_het.pdb", file=sys.stdout , flush=True)
                 sys.exit(-1)
-
+            """ 
+         
          if(self.disulf is None):
 
                 wtxt='\n'
@@ -199,8 +214,8 @@ class calculation_settings():
                 wtxt=wtxt+"           no information is provided. If the protein has\n"
                 wtxt=wtxt+"           CYS residues involved in disulfide bridges\n"
                 wtxt=wtxt+"           this information should be provided with\n"
-                wtxt=wtxt+"           residue numbers seperated by comma.\n"
-                wtxt=wtxt+"              e.g. disulfide_cys: 15,36,48,73\n"
+                wtxt=wtxt+"           residue numbers and chain ids in a list such as\n"
+                wtxt=wtxt+"              [[216,420,A,A],[278,443,A,A],[330,380,A,A]]\n"
                 
                 self.warnings.append(wtxt)
 
@@ -211,7 +226,7 @@ class perform_mm_min:
     def __init__(self,ligsdf,pl_pair=None,ligdir=None,pdbdir=None,savedir=None,
                       disulfides=None,
                       hetfiles=None,ff='gaff2',
-                      chg_type='bcc',ligname=None,hetmol=None,
+                      chg_type='bcc',ligname=None,hetmol=None,keep_wat=False,keep_ion='ion',
                       opttol=4.184,relax='sc',nsteps=None,restrain=True,
                       implicit=None,silent=True,clean=True):
     
@@ -223,6 +238,8 @@ class perform_mm_min:
         self.ligname = ligname
         self.hetmol = hetmol
         self.hetfiles= hetfiles
+        self.keep_wat=keep_wat
+        self.keep_ion=keep_ion
         self.disulfides=disulfides
         self.clean=clean
         self.min_out=None
@@ -325,11 +342,14 @@ class perform_mm_min:
                #compatible with their protonation states     
                #and get the name of ligand          
                #print(protf,prot_out) 
-               fixer=prep_prot_for_amber(protf,outpdb=prot_out,hetmol=self.hetmol,
-                                         disulfs=self.disulfides,haveH=True)
+               fixer=prep_prot_for_amber(protf,outpdb=prot_out,disulfs=self.disulfides,
+                                         haveH=True,
+                                         hetmol=self.hetmol,
+                                         keep_wat=self.keep_wat,
+                                         keep_ion=self.keep_ion)
                 
                self.ss_bonds=fixer.fix_pdb()
-               print('self.ss_bonds',self.ss_bonds)
+               #print('self.ss_bonds',self.ss_bonds)
 
                #now prepare ligands and protein-ligand complexes                                         
                mols = list(pybel.readfile('sdf', lig))
@@ -352,6 +372,7 @@ class perform_mm_min:
                   lfrcmod,llib,lmolf=self.handle_ligand(molf,'LIG')
                  
                   #now prepare complex
+                  #print('prot_out:',prot_out)
                   PL_prepper=complex_amber_params(prot_out,
                                                   lfrcmod,llib,lmolf,
                                                   ssbonds=self.ss_bonds,
@@ -381,7 +402,7 @@ class perform_mm_min:
                   '''
                   #get only protein
                   with open(min_complex,'r') as f:
-                       filedata = [line for line in f if 'ATOM' in line or 'END' in line] 
+                       filedata = [line for line in f if ('ATOM' in line or self.hetmol in line or 'END' in line)] 
                   
                   if(self.pl_pair is None):
                      pdbout=prot_out.split('_protein')[0]+'_'+new_mol_title+'_protein.pdb'
@@ -431,12 +452,77 @@ class perform_mm_min:
 
                                                 
         if(self.hetfiles is not None and self.clean):
-           os.remove(self.hetfiles[0])
-           os.remove(self.hetfiles[1])
-           os.remove(self.hetfiles[2])
+           for hetfiles in self.hetfiles:
+               os.remove(hetfiles[0])
+               os.remove(hetfiles[1])
+               os.remove(hetfiles[2])
         
        
+def split_prot_het(pdbin,inp_het,savedir=None):
+
+    hetmol=''
+    prot=''
+    prev_resno=''
+    hetmols=[]
+    resnums=[]
     
+    f = open(pdbin, "r")
+    for i,lines in enumerate(f.readlines()):
+        if lines.startswith('ATOM') or lines.startswith('HETATM'):
+           line = lines.rstrip('\n')
+           resname=line[17:20].strip()
+           resno=line[22:26].strip()
+           
+           if(resname!=inp_het):  
+              prot=prot+lines
+           
+           else:
+        
+              if(resno not in resnums):
+                 resnums.append(resno)
+                 if(i!=0 and hetmol!=''):
+                    hetmols.append(hetmol)
+
+                 hetmol=lines
+                 
+              else:
+                 hetmol=hetmol+lines   
+                        
+           
+    f.close() 
+    hetmols.append(hetmol)
+
+    if(len(hetmols)==0): 
+       resnums=['']
+
+    #write out hetmols   
+    hetouts=[]
+    if(savedir is None):
+       wrtdir=os.path.dirname(pdbin)
+    else:
+       wrtdir=savedir
+          
+    for i,het in enumerate(hetmols):
+        heto=wrtdir+'/'+inp_het+resnums[i]+'.pdb'
+        hetouts.append(heto)
+        
+        het=het+'END'
+        with open(heto,'w') as ofile:
+            ofile.write(het)
+          
+    #write out protein pdb file
+    #destf=pdbin.split('.')[0]+'_original.pdb'
+    #os.rename(pdbin,destf)
+    pdbname=pdbin.split('/')[-1]
+    
+    pdbout=os.path.join(wrtdir,pdbname)
+    prot=prot+'END'
+         
+    with open(pdbout, 'w') as pfile:
+         pfile.write(prot)                
+
+    return pdbout,hetouts       
+        
     
 def run_mm_minimizer(config=None,wrtheader=True):
 
@@ -461,13 +547,16 @@ def run_mm_minimizer(config=None,wrtheader=True):
          pr_config['PDB files']=[f.split('/')[-1] for f in settings.pdbfiles]
  
          pr_config['Output directory']=settings.savedir
-         
-         if(int(settings.add_chg)!=0):
-            pr_config['Extra charge']=settings.add_chg
+
          if(settings.keep_het is not None):
-            pr_config['Heteroatoms']=settings.keep_het
-         if(settings.keep_wat is not None):
-            pr_config['Waters']=settings.keep_wat
+            pr_config['Heteroatoms']=settings.keep_het         
+         if(int(settings.add_chg)!=0):
+            pr_config['Extra charge for heteroatoms']=settings.add_chg
+         if(settings.keep_wat):
+            pr_config['Keep waters']=settings.keep_wat
+         if(settings.ion!='ion'):
+            pr_config['Keep ion']=settings.ion
+            
          if(settings.disulf is not None):
             pr_config['Atoms forming disulfide bridges']=settings.disulf            
          if(settings.implicit is not None):
@@ -488,17 +577,56 @@ def run_mm_minimizer(config=None,wrtheader=True):
           
       #first check if we have hetatm
       #so we can prepare paramters for it
-      hetparams=None
+      hetparams=[]
+      prot_outs=[]
+      het_outs=[]
+      
       if settings.keep_het is not None:
-         hetin=os.path.join(settings.hetpdbdir,settings.hetpdb)  
-         prepper = lig_amber_params(hetin,chg=settings.add_chg,
+         
+         if(settings.hetpdb is None):
+           settings.hetpdb=[]
+           
+           for i,lig in enumerate(settings.ligfiles):
+             protf_name=lig.split('/')[-1].split('_ligands')[0]+'_protein.pdb'
+             protf=os.path.join(settings.pdbdir,protf_name)
+             pout,hetout=split_prot_het(protf,settings.keep_het,
+                                        savedir=settings.savedir)
+             prot_outs.append(pout)
+             het_outs.extend(hetout)
+             settings.hetpdb.append(hetout)
+             settings.pdbdir=settings.savedir
+
+             for i,hetpdb in enumerate(hetout):
+               if(i==0): conv=False
+               else: conv=True
+               
+               prepper = lig_amber_params(hetpdb,chg=settings.add_chg,
+                                          ff='gaff2',chg_type='bcc',
+                                          ligname=settings.keep_het,clean=settings.clean,
+                                          cofactor=True,pdb2mol=conv)
+
+               if(not conv):
+                  Hfrcmod,Hlib,Hmolfile=prepper.get_lig_params()
+                  params=[Hfrcmod,Hlib,Hmolfile] 
+                  hetparams.append(params)                
+               else:
+                  Hmolfile=prepper.get_lig_params()
+                  params=[hetparams[0][0],hetparams[0][1],Hmolfile] 
+                  hetparams.append(params)
+         
+         else:
+
+            #hetin=os.path.join(settings.hetpdbdir,settings.hetpdb)  
+            prepper = lig_amber_params(settings.hetpdb,chg=settings.add_chg,
                                     ff='gaff2',chg_type='bcc',
                                     ligname=settings.keep_het,clean=settings.clean)
                                     
-         Hfrcmod,Hlib,Hmolfile=prepper.get_lig_params()
-         hetparams=[Hfrcmod,Hlib,Hmolfile]
+            Hfrcmod,Hlib,Hmolfile=prepper.get_lig_params()
+            hetparams=[Hfrcmod,Hlib,Hmolfile]
+            
+       
 
-      
+
       mm_min=perform_mm_min(settings.ligfiles,
                             pl_pair=settings.pl_file_pair,
                             ligdir=settings.ligdir,
@@ -507,6 +635,8 @@ def run_mm_minimizer(config=None,wrtheader=True):
                             disulfides=settings.disulf,
                             hetfiles=hetparams,
                             hetmol=settings.keep_het,
+                            keep_wat=settings.keep_wat,
+                            keep_ion=settings.ion,
                             opttol=4.184,
                             relax='sc',
                             nsteps=settings.nsteps,
@@ -516,7 +646,7 @@ def run_mm_minimizer(config=None,wrtheader=True):
                             clean=settings.clean)
                             
       mm_min.run_min() 
-   
+
           
       if(settings.logger_f is not None):
          sys.stdout = old_stdout
@@ -527,7 +657,15 @@ def run_mm_minimizer(config=None,wrtheader=True):
             dest=settings.savedir+"/"+srcf.split('/')[-1]
             shutil.move(srcf, dest) 
             
-                    
+      if (settings.keep_het is not None and settings.clean):
+         for p in prot_outs: 
+            if(os.path.exists(p)):
+               os.remove(p)
+         for h in het_outs: 
+            if(os.path.exists(h)):
+              os.remove(h)
+          
+                        
     
     
     

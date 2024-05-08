@@ -20,7 +20,9 @@ Lfrcmod,Llib,Lmolfile=prepper.get_lig_params()
 class lig_amber_params:
 
     def __init__(self,ligsdf,chg=None,ff='gaff2',chg_type='bcc',
-                 ligname=None,silent=True,clean=False):
+                 ligname=None,silent=True,clean=False,cofactor=False,
+                 pdb2mol=False):
+                 
         self.ligsdf = ligsdf
         self.lig_chg = chg  
         self.ligname = ligname
@@ -34,7 +36,8 @@ class lig_amber_params:
         self.amber=False
         self.silent=silent
         self.clean=clean
-
+        self.cofactor=cofactor
+        self.pdb2mol=pdb2mol
 
     #compute total charge
     def get_chg(self):
@@ -123,7 +126,11 @@ class lig_amber_params:
     def run_antechamber(self):
 
         logger="antechamber.logger"
-        cmd="antechamber -i "+self.ligsdf+" -fi sdf "
+        if(not self.cofactor):
+           cmd="antechamber -i "+self.ligsdf+" -fi sdf "
+        else:
+           cmd="antechamber -i "+self.ligsdf+" -fi pdb "
+              
         cmd=cmd+"-o "+self.molfile+" -fo mol2 "
         cmd=cmd+"-c "+self.chtype+" -nc "+str(self.lig_chg)
         
@@ -199,37 +206,49 @@ class lig_amber_params:
         self.check_ambertools()
         
         if(self.amber): 
-           #make sure input is sdf
-           itype=self.ligsdf.split('.')[1]
-           if(itype=='pdb'): self.pdb2sdf()
+           if(not self.cofactor):
+              #make sure input is sdf
+              itype=self.ligsdf.split('.')[1]
+              if(itype=='pdb'): self.pdb2sdf()
            
-           if(self.lig_chg is None):
-              #compute charge
-              self.get_chg()
-              
-           self.write_settings()
+              if(self.lig_chg is None):
+                 #compute charge
+                 self.get_chg()
+            
+           if(not self.pdb2mol):   
+               self.write_settings()
+
+           if(not self.silent and not self.pdb2mol): print("%s\n"%('-'*50)) 
         
-           if(not self.silent): print("%s\n"%('-'*50)) 
-        
-           ante=self.run_antechamber()
+           if(not self.pdb2mol):
+              ante=self.run_antechamber()
            
-           if(ante):
-              self.leaping()
+              if(ante):
+                 self.leaping()
         
-           if(not self.silent):
-             print("\n")
-             print('Outputs... ')  
-             print('   run settings : %30s'%(self.logger)) 
-             print('   frcmod       : %30s'%(self.frcmod)) 
-             print('   lib          : %30s'%(self.liglib))
-             print('   molfile      : %30s'%(self.molfile))
-             print("\n")
-             print("%s\n"%('-'*50))
+              if(not self.silent):
+                print("\n")
+                print('Outputs... ')  
+                print('   run settings : %30s'%(self.logger)) 
+                print('   frcmod       : %30s'%(self.frcmod)) 
+                print('   lib          : %30s'%(self.liglib))
+                print('   molfile      : %30s'%(self.molfile))
+                print("\n")
+                print("%s\n"%('-'*50))
+
+           else:
+               #convert only to mol2 format
+               self.molfile=self.ligsdf.split('.')[0]+'.mol2'
+               cmd='cpptraj -p '+ self.ligsdf + ' -y ' + self.ligsdf +' -x '+ self.molfile   
+               os.system(cmd)
+                    
+        if(not self.cofactor):
+           if(itype=='pdb'): os.remove(self.ligsdf)
         
-      
-        if(itype=='pdb'): os.remove(self.ligsdf)
-        
-        return self.frcmod,self.liglib,self.molfile
+        if(not self.pdb2mol):
+           return self.frcmod,self.liglib,self.molfile
+        else:
+           return self.molfile   
     
 
 

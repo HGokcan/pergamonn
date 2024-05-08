@@ -4,11 +4,11 @@ source leaprc.gaff2
 
 protein = loadpdb PROTEINPDB
 
-loadamberparams HETFRCMOD
-loadoff HETLIB
-hetmol = loadmol2 HETMOLFILE
+loadamberparams HETFRCMOD1
+loadoff HETLIB1
+hetmol1 = loadmol2 HETMOLFILE1
 
-P_hetmol = combine {protein hetmol}
+P_hetmol = combine {protein hetmol1}
 check P_hetmol
 
 loadamberparams LIGFRCMOD
@@ -22,5 +22,7 @@ check complex
 saveamberparm complex COMPLEXTOP COMPLEXRST
 
 quit
+
+
 
 

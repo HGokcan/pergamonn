@@ -108,14 +108,21 @@ class complex_amber_params:
         
         if(self.pff=='ff14SB') : 
            if(self.hetfiles is not None):
-              srcf=os.path.join(os.path.dirname(__file__),'tleap_ff14sb_het.leap') 
-               
+              if(len(self.hetfiles)==1):
+                 srcf=os.path.join(os.path.dirname(__file__),'tleap_ff14sb_het.leap') 
+              elif(len(self.hetfiles)==2):
+                 srcf=os.path.join(os.path.dirname(__file__),'tleap_ff14sb_2het.leap') 
+                                
            else:
               srcf=os.path.join(os.path.dirname(__file__),'tleap_ff14sb.leap')              
 
         elif(self.pff=='ff19SB') : 
            if(self.hetfiles is not None):
-              srcf=os.path.join(os.path.dirname(__file__),'tleap_ff19sb_het.leap') 
+              if(len(self.hetfiles)==1):
+                 srcf=os.path.join(os.path.dirname(__file__),'tleap_ff19sb_het.leap') 
+              elif(len(self.hetfiles)==2):
+                 srcf=os.path.join(os.path.dirname(__file__),'tleap_ff19sb_2het.leap')  
+                 
            else:
               srcf=os.path.join(os.path.dirname(__file__),'tleap_ff19sb.leap')    
                                   
@@ -134,9 +141,16 @@ class complex_amber_params:
 
         
         if(self.hetfiles is not None):
-           tdata = tdata.replace('HETFRCMOD', self.hetfiles[0])
-           tdata = tdata.replace('HETLIB', self.hetfiles[1])
-           tdata = tdata.replace('HETMOLFILE', self.hetfiles[2])       
+           hetfiles=self.hetfiles[0]
+           tdata = tdata.replace('HETFRCMOD1', hetfiles[0])
+           tdata = tdata.replace('HETLIB1', hetfiles[1])
+           tdata = tdata.replace('HETMOLFILE1', hetfiles[2])
+           if(len(self.hetfiles)==2):
+             hetfiles=self.hetfiles[1]
+             tdata = tdata.replace('HETFRCMOD2', hetfiles[0])
+             tdata = tdata.replace('HETLIB2', hetfiles[1])
+             tdata = tdata.replace('HETMOLFILE2', hetfiles[2])
+                                
          
         # Write tleapin file
         with open(tleapin, 'w') as tfile:

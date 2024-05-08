@@ -19,13 +19,16 @@ pdbout=fixer.fix_pdb()
 
 class prep_prot_for_amber:
 
-    def __init__(self,inpdb,outpdb=None,disulfs=None,haveH=True,hetmol=None,waters=None):
+    def __init__(self,inpdb,outpdb=None,disulfs=None,haveH=True,
+                      hetmol=None,keep_wat=False,keep_ion='ion'):
+                      
         self.inpdb = inpdb
         self.outpdb = outpdb
         self.haveH = haveH
+        self.keep_ion=keep_ion
         
         self.hetmol=hetmol
-        self.waters=waters
+        self.keep_wat=keep_wat
            
         if(outpdb is None):
            self.outpdb=inpdb.split('.')[0]+"_fixed.pdb"
@@ -202,12 +205,21 @@ class prep_prot_for_amber:
         
         for i in range(len(rnames)): 
 
-           if((rnames[i]!='ACE' and rnames[i]!='NME' and 
-               rnames[i]!='NMA' and rnames[i]!='HOH') and
-               atype[i]!='HETATM' and
+           if((rnames[i]!='ACE' and rnames[i]!='NME' and rnames[i]!='NMA') and
                asymb[i]!='H' and 
                (aname[i]=='H1' or aname[i]=='H2' or aname[i]!='HXT')):
-              
+             
+             #if(atype[i]=='HETATM' and (rnames[i]!='HOH' or rnames[i]!=self.keep_ion)):
+             #   continue
+
+             if(atype[i]=='HETATM' and self.hetmol is None and 
+               (rnames[i]!='HOH' or rnames[i]!=self.keep_ion)):
+                continue
+                              
+             if(rnames[i]=='HOH' and not self.keep_wat):
+                continue
+             
+             
              #print(i,rnames[i])                                              
              a=atype[i]        #HETATM/ATOM
              b=int(float(aidx[i]))         #atom no
