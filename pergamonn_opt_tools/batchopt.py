@@ -404,8 +404,15 @@ class optimizing(object):
           if('batchsize_atoms' in self.config.keys()): self.batchsize_atoms=self.config['batchsize_atoms']
           if('optimizing_engine' in self.config.keys()): self.in_model=self.config['optimizing_engine']
                                  
-      ####if(self.config is not None):              
-                    
+      ####if(self.config is not None):   
+      
+      #logfile           
+      old_stdout = sys.stdout
+      logtail=self.in_f.split('/')[-1].split('.')[0]
+      logf='batchopt_'+logtail+'.log'
+      log_file = open(logf,"w")
+      sys.stdout = log_file
+                             
       # load model
       #device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
       device = self.device
@@ -548,7 +555,10 @@ class optimizing(object):
       else:
           finished=False
           optconfs=mols
-        
+ 
+      sys.stdout = old_stdout
+      log_file.close() 
+                
       return optconfs,finished 
       
       
