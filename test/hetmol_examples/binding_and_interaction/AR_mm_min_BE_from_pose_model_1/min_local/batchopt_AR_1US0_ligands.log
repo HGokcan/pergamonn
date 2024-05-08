@@ -1,0 +1,78 @@
+MODEL:  b973c_cpcm_ens_f.jpt
+Not performing pre_convergence_purge
+FIREBALL. Fast batch conformer optimization with FIRE.
+
+Starting batch optimization for 1 molecules of 35 atoms at 01:25:46.
+Convergence criteria:
+  f_max: 0.004 eV/A
+  f_rms: 0.002 eV/A
+Checking if any molecules are already optimized.
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553488.05
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  2.97160 2.97160 2.97160
+Go for 10000 steps!
+#### Step    50 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553502.18
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.06292 0.06292 0.06292
+50 steps for 1 molecules took 3.59 sec
+#### Step   100 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553502.69
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.02873 0.02873 0.02873
+50 steps for 1 molecules took 3.55 sec
+#### Step   150 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553503.43
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.04668 0.04668 0.04668
+50 steps for 1 molecules took 3.54 sec
+#### Step   200 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553504.99
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.02482 0.02482 0.02482
+50 steps for 1 molecules took 3.58 sec
+#### Step   250 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553505.72
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01502 0.01502 0.01502
+50 steps for 1 molecules took 3.57 sec
+#### Step   300 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553506.13
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01403 0.01403 0.01403
+50 steps for 1 molecules took 3.87 sec
+#### Step   350 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553506.41
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.01180 0.01180 0.01180
+50 steps for 1 molecules took 3.58 sec
+#### Step   400 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553506.57
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.00988 0.00988 0.00988
+50 steps for 1 molecules took 3.72 sec
+#### Step   450 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553506.69
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.00670 0.00670 0.00670
+50 steps for 1 molecules took 3.85 sec
+#### Step   500 ####
+Converged: 0 (0.0%)   Purged: 0 (0.0%)   Active: 1 (100.0%).
+Minimum energy: -2553506.79
+For active molecules, max, RMS and mean relative energy: 0.0 0.0 0.0
+                      max, RMS and mean maximum forces:  0.00550 0.00550 0.00550
+50 steps for 1 molecules took 3.54 sec
+#### Step   550 ####
+Converged: 1 (100.0%)   Purged: 0 (0.0%)   Active: 0 (0.0%).
+50 steps for 1 molecules took 3.53 sec
+Finished batch optimization for 1 molecules of 35 atoms at 01:26:26.

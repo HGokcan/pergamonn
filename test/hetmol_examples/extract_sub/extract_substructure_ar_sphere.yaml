@@ -1,0 +1,12 @@
+pdbdir: AR_inputs
+ligdir: AR_inputs
+savedir: AR_substruct_8A_sphere
+logfile: AR_substruct_8A_sphere.log
+#pdbdir: AR_mm_min
+#ligdir: AR_mm_min
+#savedir: AR_mm_min_substruct_8A_sphere
+#logfile: AR_mm_min_substruct_8A_sphere.log
+spherical_selection: True
+substruct_cutoff: 8.0
+hetmol: NAP
+

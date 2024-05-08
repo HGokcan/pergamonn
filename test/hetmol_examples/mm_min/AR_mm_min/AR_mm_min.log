@@ -1,0 +1,98 @@
+      
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _ 
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+  
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌┬┐┌┬┐  ┌┬┐┬┌┐┌┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+││││││  ││││││││││││┌─┘├─┤ │ ││ ││││
+┴ ┴┴ ┴  ┴ ┴┴┘└┘┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+
+
+Ligand files                     : ['AR_ligands.sdf']                                
+PDB files                        : ['AR_protein.pdb']                                
+Output directory                 : AR_mm_min                                         
+Heteroatoms                      : NAP                                               
+Extra charge for heteroatoms     : -3.0                                              
+Implicit solvent                 : OBC2                                              
+Number of minimization steps     : 1000                                              
+
+
+---------------------------------------------------------------------------------
+
+
+
+
+@ WARNING: Assuming that there is no CYS residue
+           involved in disulfide bridges since
+           no information is provided. If the protein has
+           CYS residues involved in disulfide bridges
+           this information should be provided with
+           residue numbers and chain ids in a list such as
+              [[216,420,A,A],[278,443,A,A],[330,380,A,A]]
+
+Antechamber Settings: 
+Input file   :           AR_mm_min/NAP316.pdb
+Output file  :          AR_mm_min/NAP316.mol2
+Charge type  :                            bcc
+Total charge :                           -3.0
+FF type      :                          gaff2
+Ligand name  :                            NAP
+
+
+Performing calculations for 1US0...
+
+Antechamber Settings: 
+Input file   :             AR_mm_min/1US0.sdf
+Output file  :            AR_mm_min/1US0.mol2
+Charge type  :                            bcc
+Total charge :                           -1.0
+FF type      :                          gaff2
+Ligand name  :                            LIG
+
+
+Setting up system with implicit solvent...
+Adding restraints to backbone atoms (CA,C,N,O)...
+  k=100.0 kJ/(nm**2 mol)
+Minimizing...
+  minimized protein    : AR_1US0_protein.pdb           
+  minimized ligand     : AR_1US0_ligands.sdf           
+
+
+--------------------------------------------------------------------------------
+
+
+Performing calculations for 2IKG...
+
+Antechamber Settings: 
+Input file   :             AR_mm_min/2IKG.sdf
+Output file  :            AR_mm_min/2IKG.mol2
+Charge type  :                            bcc
+Total charge :                           -1.0
+FF type      :                          gaff2
+Ligand name  :                            LIG
+
+
+Setting up system with implicit solvent...
+Adding restraints to backbone atoms (CA,C,N,O)...
+  k=100.0 kJ/(nm**2 mol)
+Minimizing...
+  minimized protein    : AR_2IKG_protein.pdb           
+  minimized ligand     : AR_2IKG_ligands.sdf           
+
+
+--------------------------------------------------------------------------------
+
+
