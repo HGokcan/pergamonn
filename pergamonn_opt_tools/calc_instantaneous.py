@@ -238,7 +238,7 @@ class calc_instantaneous:
                                    
 
       _calc,self.model_file_names=get_models.run()
-      
+      #print('self.model_file_names = ',self.model_file_names,file=sys.stdout , flush=True)
       
       if(self.settings.do_qbc):
          qbc_models=self.model_file_names[-4:]

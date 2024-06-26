@@ -60,7 +60,9 @@ class get_calculator:
             calculator_gas=None
 
          return calculator_gas,model_file_names
-                 
+
+         
+                          
   def qbc_models(self,model_file_names):   
 
       calculators=None
@@ -124,11 +126,13 @@ class get_calculator:
                aimnet_opt_model_name=self.sol_model_name+"_ens_nb_f.jpt"
                model=os.path.join(os.path.dirname(__file__),aimnet_opt_model_name)
                model_file_names.append(aimnet_opt_model_name.split('/')[-1])
+               #print('model names in get_calculator:',model_file_names,file=sys.stdout , flush=True)
             else:   
                #aimnet_opt_model_name=self.sol_model_name+"_"+str(self.model_no)+"_nb.jpt"
-               aimnet_opt_model_name=self.sol_model_name+"_0_nb.jpt"
-               model=os.path.join(os.path.dirname(__file__),aimnet_opt_model_name)
-               model_file_names.append(aimnet_opt_model_name.split('/')[-1])
+               if(self.sol_model_name=='b973c_cpcm'):
+                  aimnet_opt_model_name=self.sol_model_name+"_0_nb.jpt"
+                  model=os.path.join(os.path.dirname(__file__),aimnet_opt_model_name)
+                  model_file_names.append(aimnet_opt_model_name.split('/')[-1])
             
             if(not self.only_names):
                aimnet = torch.jit.load(model)   
@@ -141,9 +145,15 @@ class get_calculator:
             
          else:
 
-            model=os.path.join(os.path.dirname(__file__),'b973c_cpcm_ens_f.jpt')
-            model_file_names.append(model.split('/')[-1])
-            
+            if(self.sol_model_name=='b973c_cpcm'):
+               model=os.path.join(os.path.dirname(__file__),'b973c_cpcm_ens_f.jpt')
+               model_file_names.append(model.split('/')[-1])
+
+            elif(self.sol_model_name=='wb97m_cpcm'):
+               model=os.path.join(os.path.dirname(__file__),'wb97m_cpcm_ens_f.jpt')
+               model_file_names.append(model.split('/')[-1])
+               
+                           
             if(not self.only_names):
                aimnet = torch.jit.load(model)   
                for p in aimnet.parameters():
