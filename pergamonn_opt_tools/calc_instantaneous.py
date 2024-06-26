@@ -320,9 +320,11 @@ class calc_instantaneous:
                  cdict['Egas_std_kcal']=model_e_std*self.h2kcal   
               
               if(self.settings.compute_solvation):
-                 cdict['E_solvation_hartrees']=energas-enersol
-                 cdict['E_solvation_kcal']=(energas-enersol)*self.h2kcal
-                 
+                 #cdict['E_solvation_hartrees']=energas-enersol
+                 #cdict['E_solvation_kcal']=(energas-enersol)*self.h2kcal
+                 cdict['E_solvation_hartrees']=enersol-energas
+                 cdict['E_solvation_kcal']=(enersol-energas)*self.h2kcal
+                                  
               result_dict[molkey]=cdict
 
           #pr=json.dumps(result_dict,indent=2)
