@@ -211,7 +211,7 @@ class calc_instantaneous:
       print_config['output directory']=self.settings.savedir
       print_config['output json']=self.settings.jsonfile.split('/')[-1]
       
-      print_header(print_config) 
+       
       
       calc_config=dict()
       calc_config['is_NB']=False          
@@ -239,6 +239,17 @@ class calc_instantaneous:
 
       _calc,self.model_file_names=get_models.run()
       #print('self.model_file_names = ',self.model_file_names,file=sys.stdout , flush=True)
+      #print('self.model_names = ',self.model_names,file=sys.stdout , flush=True)
+      
+      if(self.settings.compute_solvation and not self.settings.do_qbc):
+         print_config['solvent model']=self.model_names[0]
+         print_config['gas model']=self.model_names[1]
+         
+      if(not self.settings.compute_solvation):
+         print_config['gas model']=self.model_names[0]   
+         
+      print_header(print_config)
+      
       
       if(self.settings.do_qbc):
          qbc_models=self.model_file_names[-4:]
