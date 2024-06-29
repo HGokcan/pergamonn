@@ -3,7 +3,7 @@ python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametriz
 python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config chalcone_double_indiv.yaml
 python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config chalcone_all.yaml
 
-cp chalcone_param_*/*.png fitting_png/
+cp chalcone_param_all/*.png fitting_png/
 
 
 #python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config 3nitrotyrosine_single.yaml
