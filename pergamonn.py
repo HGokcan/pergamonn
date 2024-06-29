@@ -192,6 +192,19 @@ if __name__ == "__main__":
         run_mm_minimizer(config=args.config)
 
         
+    elif(args.calc=='parametrize'):
+
+        '''
+        ############################################################
+        PERFORM MINIMIZATION WITH MM FORCE FIELD
+        ############################################################
+        '''    
+         
+        from pergamonn_parametrize.pergamonn_parametrize import parametrizer
+        param_calculator=parametrizer(config=args.config)
+        param_calculator.run()
         
+        
+                
       
       
