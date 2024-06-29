@@ -1,0 +1,153 @@
+      
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _ 
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+  
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┬─┐┌─┐┌┬┐┌─┐┌┬┐┬─┐┬┌─┐┌─┐
+├─┘├─┤├┬┘├─┤│││├┤  │ ├┬┘│┌─┘├┤ 
+┴  ┴ ┴┴└─┴ ┴┴ ┴└─┘ ┴ ┴└─┴└─┘└─┘
+    
+Acknowledgments: 
+  This tool is based on ParametrizANI by Pablo R. Arantes
+  (github.com/pablo-arantes/ParametrizANI).
+---------------------------------------------------------------------------------
+
+
+
+Input directory                : scan_torsion_rowley_subset                        
+Output directory               : scan_33                                           
+Input file                     : scan_33.sdf                                       
+Model                          : aimnet                                            
+Model name                     : wb97m                                             
+MM force field                 : gaff-2.11                                         
+Torsions                       : None                                              
+Degree steps                   : 15                                                
+Optimize                       : True                                              
+Model fmax                     : 0.005                                             
+MM fmax                        : 0.001                                             
+MM force constant              : 1000.0                                            
+Nfunctions                     : 5                                                 
+Ensemble                       : True                                              
+QBC                            : False                                             
+
+
+---------------------------------------------------------------------------------
+
+
+
+GENERATING CONFORMERS AND MINIMIZING
+
+Torsion = [1,2,11,13]
+
+ dihedral value =  -180.0 | Eaimnet = -479.680456 | Emm = -0.029660
+ dihedral value =  -165.0 | Eaimnet = -479.681682 | Emm = -0.032403
+ dihedral value =  -150.0 | Eaimnet = -479.683458 | Emm = -0.035360
+ dihedral value =  -135.0 | Eaimnet = -479.683875 | Emm = -0.037226
+ dihedral value =  -120.0 | Eaimnet = -479.682443 | Emm = -0.038239
+ dihedral value =  -105.0 | Eaimnet = -479.680663 | Emm = -0.038715
+ dihedral value =   -90.0 | Eaimnet = -479.679923 | Emm = -0.038853
+ dihedral value =   -75.0 | Eaimnet = -479.680666 | Emm = -0.038716
+ dihedral value =   -60.0 | Eaimnet = -479.682419 | Emm = -0.038238
+ dihedral value =   -45.0 | Eaimnet = -479.683875 | Emm = -0.037222
+ dihedral value =   -30.0 | Eaimnet = -479.683456 | Emm = -0.035353
+ dihedral value =   -15.0 | Eaimnet = -479.681688 | Emm = -0.032433
+ dihedral value =     0.0 | Eaimnet = -479.680456 | Emm = -0.029660
+ dihedral value =    15.0 | Eaimnet = -479.681685 | Emm = -0.032433
+ dihedral value =    30.0 | Eaimnet = -479.683452 | Emm = -0.035353
+ dihedral value =    45.0 | Eaimnet = -479.683875 | Emm = -0.037222
+ dihedral value =    60.0 | Eaimnet = -479.682421 | Emm = -0.038238
+ dihedral value =    75.0 | Eaimnet = -479.680663 | Emm = -0.038715
+ dihedral value =    90.0 | Eaimnet = -479.679923 | Emm = -0.038853
+ dihedral value =   105.0 | Eaimnet = -479.680664 | Emm = -0.038715
+ dihedral value =   120.0 | Eaimnet = -479.682443 | Emm = -0.038239
+ dihedral value =   135.0 | Eaimnet = -479.683875 | Emm = -0.037226
+ dihedral value =   150.0 | Eaimnet = -479.683458 | Emm = -0.035360
+ dihedral value =   165.0 | Eaimnet = -479.681682 | Emm = -0.032403
+ dihedral value =   180.0 | Eaimnet = -479.680455 | Emm = -0.029660
+
+
+********************************************************************************
+
+FITTING MM TO AIMNET
+
+  Fitting for torsion: [1,2,11,13]
+
+
+  nfuctions is requested as 5
+  but nfunctions=7 gives min RMSE.
+  Replacing nfunctions with 7
+
+
+  Running MM with fitted values
+
+  Emm = -0.039084
+  Emm = -0.040748
+  Emm = -0.041827
+  Emm = -0.041894
+  Emm = -0.041088
+  Emm = -0.039648
+  Emm = -0.038840
+  Emm = -0.039649
+  Emm = -0.041085
+  Emm = -0.041880
+  Emm = -0.041804
+  Emm = -0.040758
+  Emm = -0.039056
+  Emm = -0.040758
+  Emm = -0.041805
+  Emm = -0.041881
+  Emm = -0.041085
+  Emm = -0.039649
+  Emm = -0.038839
+  Emm = -0.039647
+  Emm = -0.041087
+  Emm = -0.041892
+  Emm = -0.041826
+  Emm = -0.040747
+  Emm = -0.039084
+
+
+  Final relative energies
+
+    Dih   |  Eaim   |   Emm   | Emm_fit
+   -180.0 |    2.15 |    5.77 |    1.76
+   -165.0 |    1.38 |    4.05 |    0.72
+   -150.0 |    0.26 |    2.19 |    0.04
+   -135.0 |    0.00 |    1.02 |    0.00
+   -120.0 |    0.90 |    0.39 |    0.51
+   -105.0 |    2.02 |    0.09 |    1.41
+    -90.0 |    2.48 |    0.00 |    1.92
+    -75.0 |    2.01 |    0.09 |    1.41
+    -60.0 |    0.91 |    0.39 |    0.51
+    -45.0 |    0.00 |    1.02 |    0.01
+    -30.0 |    0.26 |    2.20 |    0.06
+    -15.0 |    1.37 |    4.03 |    0.71
+      0.0 |    2.15 |    5.77 |    1.78
+     15.0 |    1.37 |    4.03 |    0.71
+     30.0 |    0.27 |    2.20 |    0.06
+     45.0 |    0.00 |    1.02 |    0.01
+     60.0 |    0.91 |    0.39 |    0.51
+     75.0 |    2.02 |    0.09 |    1.41
+     90.0 |    2.48 |    0.00 |    1.92
+    105.0 |    2.01 |    0.09 |    1.41
+    120.0 |    0.90 |    0.39 |    0.51
+    135.0 |    0.00 |    1.02 |    0.00
+    150.0 |    0.26 |    2.19 |    0.04
+    165.0 |    1.38 |    4.05 |    0.72
+    180.0 |    2.15 |    5.77 |    1.76
+
+
+
+
+********************************************************************************
+

@@ -1,0 +1,153 @@
+      
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _ 
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+  
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┬─┐┌─┐┌┬┐┌─┐┌┬┐┬─┐┬┌─┐┌─┐
+├─┘├─┤├┬┘├─┤│││├┤  │ ├┬┘│┌─┘├┤ 
+┴  ┴ ┴┴└─┴ ┴┴ ┴└─┘ ┴ ┴└─┴└─┘└─┘
+    
+Acknowledgments: 
+  This tool is based on ParametrizANI by Pablo R. Arantes
+  (github.com/pablo-arantes/ParametrizANI).
+---------------------------------------------------------------------------------
+
+
+
+Input directory                : parametrize                                       
+Output directory               : 3nitrotyrosine_param_3_6_12_10                    
+Input file                     : 3nitrotyrosine.sdf                                
+Model                          : aimnet                                            
+Model name                     : wb97m                                             
+MM force field                 : gaff-2.11                                         
+Torsions                       : [[3, 6, 12, 10]]                                  
+Degree steps                   : 15                                                
+Optimize                       : True                                              
+Model fmax                     : 0.005                                             
+MM fmax                        : 0.001                                             
+MM force constant              : 1000.0                                            
+Nfunctions                     : 5                                                 
+Ensemble                       : True                                              
+QBC                            : False                                             
+
+
+---------------------------------------------------------------------------------
+
+
+
+GENERATING CONFORMERS AND MINIMIZING
+
+Torsion = [3,6,12,10]
+
+ dihedral value =  -180.0 | Eaimnet = -835.106924 | Emm = 0.016011
+ dihedral value =  -165.0 | Eaimnet = -835.107209 | Emm = 0.014794
+ dihedral value =  -150.0 | Eaimnet = -835.108025 | Emm = 0.012290
+ dihedral value =  -135.0 | Eaimnet = -835.108382 | Emm = 0.009990
+ dihedral value =  -120.0 | Eaimnet = -835.108026 | Emm = 0.008401
+ dihedral value =  -105.0 | Eaimnet = -835.107396 | Emm = 0.007514
+ dihedral value =   -90.0 | Eaimnet = -835.106997 | Emm = 0.007159
+ dihedral value =   -75.0 | Eaimnet = -835.107393 | Emm = 0.007222
+ dihedral value =   -60.0 | Eaimnet = -835.108091 | Emm = 0.007719
+ dihedral value =   -45.0 | Eaimnet = -835.108557 | Emm = 0.008815
+ dihedral value =   -30.0 | Eaimnet = -835.108336 | Emm = 0.010678
+ dihedral value =   -15.0 | Eaimnet = -835.107517 | Emm = 0.013270
+ dihedral value =     0.0 | Eaimnet = -835.106927 | Emm = 0.015913
+ dihedral value =    15.0 | Eaimnet = -835.107255 | Emm = 0.013387
+ dihedral value =    30.0 | Eaimnet = -835.108077 | Emm = 0.010846
+ dihedral value =    45.0 | Eaimnet = -835.108382 | Emm = 0.008980
+ dihedral value =    60.0 | Eaimnet = -835.107975 | Emm = 0.007839
+ dihedral value =    75.0 | Eaimnet = -835.107364 | Emm = 0.007274
+ dihedral value =    90.0 | Eaimnet = -835.106997 | Emm = 0.007145
+ dihedral value =   105.0 | Eaimnet = -835.107423 | Emm = 0.007423
+ dihedral value =   120.0 | Eaimnet = -835.108151 | Emm = 0.008247
+ dihedral value =   135.0 | Eaimnet = -835.108582 | Emm = 0.009788
+ dihedral value =   150.0 | Eaimnet = -835.108288 | Emm = 0.012055
+ dihedral value =   165.0 | Eaimnet = -835.107483 | Emm = 0.014587
+ dihedral value =   180.0 | Eaimnet = -835.106923 | Emm = 0.016011
+
+
+********************************************************************************
+
+FITTING MM TO AIMNET
+
+  Fitting for torsion: [3,6,12,10]
+
+
+  nfuctions is requested as 5
+  but nfunctions=7 gives min RMSE.
+  Replacing nfunctions with 7
+
+
+  Running MM with fitted values
+
+  Emm = 0.007505
+  Emm = 0.007175
+  Emm = 0.006442
+  Emm = 0.005839
+  Emm = 0.005995
+  Emm = 0.006981
+  Emm = 0.007675
+  Emm = 0.007115
+  Emm = 0.006067
+  Emm = 0.005616
+  Emm = 0.005882
+  Emm = 0.006765
+  Emm = 0.008467
+  Emm = 0.006871
+  Emm = 0.006037
+  Emm = 0.005776
+  Emm = 0.006190
+  Emm = 0.007183
+  Emm = 0.007678
+  Emm = 0.006923
+  Emm = 0.005879
+  Emm = 0.005673
+  Emm = 0.006239
+  Emm = 0.006993
+  Emm = 0.007504
+
+
+  Final relative energies
+
+    Dih   |  Eaim   |   Emm   | Emm_fit
+   -180.0 |    1.04 |    5.56 |    1.18
+   -165.0 |    0.86 |    4.80 |    0.98
+   -150.0 |    0.35 |    3.23 |    0.52
+   -135.0 |    0.13 |    1.79 |    0.14
+   -120.0 |    0.35 |    0.79 |    0.24
+   -105.0 |    0.74 |    0.23 |    0.86
+    -90.0 |    0.99 |    0.01 |    1.29
+    -75.0 |    0.75 |    0.05 |    0.94
+    -60.0 |    0.31 |    0.36 |    0.28
+    -45.0 |    0.02 |    1.05 |    0.00
+    -30.0 |    0.15 |    2.22 |    0.17
+    -15.0 |    0.67 |    3.84 |    0.72
+      0.0 |    1.04 |    5.50 |    1.79
+     15.0 |    0.83 |    3.92 |    0.79
+     30.0 |    0.32 |    2.32 |    0.26
+     45.0 |    0.13 |    1.15 |    0.10
+     60.0 |    0.38 |    0.44 |    0.36
+     75.0 |    0.76 |    0.08 |    0.98
+     90.0 |    0.99 |    0.00 |    1.29
+    105.0 |    0.73 |    0.17 |    0.82
+    120.0 |    0.27 |    0.69 |    0.16
+    135.0 |    0.00 |    1.66 |    0.04
+    150.0 |    0.18 |    3.08 |    0.39
+    165.0 |    0.69 |    4.67 |    0.86
+    180.0 |    1.04 |    5.56 |    1.18
+
+
+
+
+********************************************************************************
+

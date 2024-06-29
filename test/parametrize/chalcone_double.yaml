@@ -1,0 +1,19 @@
+insdf: chalcone.sdf
+degree_step: 30
+torsion: [[6,7,8,9],[7,8,10,11]]
+optimize: True
+fmax: 0.005
+model: 'aimnet'
+model_name: 'wb97m'
+isensemble: True
+is_qbc: False
+mm_ff: "gaff-2.11"
+mm_opt_tol: 0.001
+dihedral_potE: "0"
+force_const: 1000
+nfunctions: 5
+plot: True
+savedir: "chalcone_param_double"
+json_out: 'chalcone_param_double.json'
+logfile: 'chalcone_param_double.log'
+

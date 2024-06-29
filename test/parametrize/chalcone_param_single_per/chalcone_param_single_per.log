@@ -1,0 +1,117 @@
+      
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _ 
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+  
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┬─┐┌─┐┌┬┐┌─┐┌┬┐┬─┐┬┌─┐┌─┐
+├─┘├─┤├┬┘├─┤│││├┤  │ ├┬┘│┌─┘├┤ 
+┴  ┴ ┴┴└─┴ ┴┴ ┴└─┘ ┴ ┴└─┴└─┘└─┘
+    
+Acknowledgments: 
+  This tool is based on ParametrizANI by Pablo R. Arantes
+  (github.com/pablo-arantes/ParametrizANI).
+---------------------------------------------------------------------------------
+
+
+
+Input directory                : parametrize                                       
+Output directory               : chalcone_param_single_per                         
+Input file                     : chalcone.sdf                                      
+Model                          : aimnet                                            
+Model name                     : wb97m                                             
+MM force field                 : gaff-2.11                                         
+Torsions                       : [[6, 7, 8, 9]]                                    
+Degree steps                   : 30                                                
+Optimize                       : True                                              
+Model fmax                     : 0.005                                             
+MM fmax                        : 0.001                                             
+MM force constant              : 1000.0                                            
+Nfunctions                     : 5                                                 
+Ensemble                       : True                                              
+QBC                            : False                                             
+
+
+---------------------------------------------------------------------------------
+
+
+
+GENERATING CONFORMERS AND MINIMIZING
+
+Torsion = [6,7,8,9]
+
+ dihedral value =  -180.0 | Eaimnet = -654.497104 | Emm = 0.021561
+ dihedral value =  -150.0 | Eaimnet = -654.498680 | Emm = 0.017600
+ dihedral value =  -120.0 | Eaimnet = -654.495707 | Emm = 0.015463
+ dihedral value =   -90.0 | Eaimnet = -654.492314 | Emm = 0.015083
+ dihedral value =   -60.0 | Eaimnet = -654.496374 | Emm = 0.015328
+ dihedral value =   -30.0 | Eaimnet = -654.500339 | Emm = 0.016322
+ dihedral value =     0.0 | Eaimnet = -654.501263 | Emm = 0.018268
+ dihedral value =    30.0 | Eaimnet = -654.500352 | Emm = 0.016329
+ dihedral value =    60.0 | Eaimnet = -654.496381 | Emm = 0.015389
+ dihedral value =    90.0 | Eaimnet = -654.492317 | Emm = 0.015084
+ dihedral value =   120.0 | Eaimnet = -654.495702 | Emm = 0.015465
+ dihedral value =   150.0 | Eaimnet = -654.498679 | Emm = 0.017634
+ dihedral value =   180.0 | Eaimnet = -654.497115 | Emm = 0.021449
+
+
+********************************************************************************
+
+FITTING MM TO AIMNET
+
+  Fitting for torsion: [6,7,8,9]
+
+
+  nfuctions is requested as 5
+  but nfunctions=7 gives min RMSE.
+  Replacing nfunctions with 7
+
+
+  Running MM with fitted values
+
+  Emm = 0.010071
+  Emm = 0.009306
+  Emm = 0.011922
+  Emm = 0.014644
+  Emm = 0.011367
+  Emm = 0.007200
+  Emm = 0.005886
+  Emm = 0.007202
+  Emm = 0.011411
+  Emm = 0.014703
+  Emm = 0.011883
+  Emm = 0.009308
+  Emm = 0.009959
+
+
+  Final relative energies
+
+    Dih   |  Eaim   |   Emm   | Emm_fit
+   -180.0 |    2.61 |    4.06 |    2.63
+   -150.0 |    1.62 |    1.58 |    2.15
+   -120.0 |    3.49 |    0.24 |    3.79
+    -90.0 |    5.62 |    0.00 |    5.50
+    -60.0 |    3.07 |    0.15 |    3.44
+    -30.0 |    0.58 |    0.78 |    0.82
+      0.0 |    0.00 |    2.00 |    0.00
+     30.0 |    0.57 |    0.78 |    0.83
+     60.0 |    3.06 |    0.19 |    3.47
+     90.0 |    5.61 |    0.00 |    5.53
+    120.0 |    3.49 |    0.24 |    3.76
+    150.0 |    1.62 |    1.60 |    2.15
+    180.0 |    2.60 |    3.99 |    2.56
+
+
+
+
+********************************************************************************
+

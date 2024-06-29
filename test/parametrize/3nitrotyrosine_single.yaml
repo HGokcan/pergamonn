@@ -1,0 +1,18 @@
+insdf: 3nitrotyrosine.sdf
+degree_step: 15
+torsion: [[3, 6, 12, 10]] #[[3, 6, 12, 10], [9, 7, 8, 5], [8, 7, 9, 10], [5, 8, 15, 1]]
+optimize: True
+fmax: 0.005
+model: 'aimnet'
+model_name: 'wb97m'
+isensemble: True
+is_qbc: False
+mm_ff: "gaff-2.11"
+mm_opt_tol: 0.001
+dihedral_potE: "0"
+force_const: 1000
+nfunctions: 5
+plot: True
+savedir: "3nitrotyrosine_param_3_6_12_10"
+json_out: '3nitrotyrosine_param_3_6_12_10.json'
+logfile: '3nitrotyrosine_param_3_6_12_10.log'

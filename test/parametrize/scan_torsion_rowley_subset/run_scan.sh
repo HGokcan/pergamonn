@@ -1,0 +1,10 @@
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_19.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_25.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_31.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_30.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_24.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_18.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_32.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_26.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_27.yaml
+python /Users/gokcan/Documents/GitRepos/pergamonn/pergamonn.py --calc parametrize --config scan_33.yaml
