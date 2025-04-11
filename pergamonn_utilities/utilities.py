@@ -101,7 +101,11 @@ def start_dict(in_fnames,add_chg=0,calc_gas=False,
             ligname=str(i)   
            
          #complex name   
-         cname=protname+"_"+ligname
+         #print('_'.join(protname.split('_')[1:]))
+         if('_'.join(protname.split('_')[1:])==ligname) : 
+            cname= protname#.split('_')[0]#protname
+         else: 
+            cname=protname+"_"+ligname
             
          lig_chg=float(mol.charge)
          #compute protein charge

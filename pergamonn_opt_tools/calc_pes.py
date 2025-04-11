@@ -8,7 +8,7 @@ import torch
 import psutil
 import numpy as np
 import shutil
-
+import copy
 
 from rdkit import Chem
 from rdkit.Chem import AllChem
@@ -203,12 +203,17 @@ class calc_pes:
                  
               AllChem.OptimizeMolecule(ff, maxIters=200)
               ff.Minimize(maxIts=1000)
-              #AllChem.MolToMolFile(rdkitmol, (os.path.join(workDir, "mol_files/" + str(deg) + ".mol")))       
-              conf = Chem.Mol(rdkitmol,confId=0)
-              #print('dihedral',rdMolTransforms.GetDihedralDeg(conf.GetConformer(0), a0, a1, a2, a3))
 
-              out_mol=(deg,conf)     
+       
+              #conf = Chem.Mol(rdkitmol,confId=0)
+              #out_mol=(deg,conf)  
+              
+              #from parametrize
+              new_mol = copy.deepcopy(rdkitmol)
+              out_mol=(deg,new_mol)
+
               out_mols.append(out_mol)  
+              
           
       elif(mylen==2):
 
@@ -399,6 +404,14 @@ class calc_pes:
             #if 2D conformers[0]=(deg1,deg2,mol)
             '''
             molname=rdkitmol.GetProp('_Name')
+            
+            #From parametrize
+            #optimize molecule with FF first
+            mp = rdForceFieldHelpers.MMFFGetMoleculeProperties(rdkitmol)
+            ff = rdForceFieldHelpers.MMFFGetMoleculeForceField(rdkitmol, mp)
+            AllChem.OptimizeMolecule(ff, maxIters=200)
+            ff.Minimize()
+                      
             conformers=self.generate_conformers(rdkitmol) #[]
             for i,tor_mol_pair in enumerate(conformers):
               

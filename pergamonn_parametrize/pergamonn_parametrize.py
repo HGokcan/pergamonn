@@ -157,6 +157,7 @@ class parametrize:
        self.registered_ff=None
        self.same_torsions=None
        self.torsion_with_symbols=None
+       self.pdbfiles=[]
        
 
        self.fit_results_dir=os.path.join(self.savedir,"fit_results")
@@ -228,7 +229,7 @@ class parametrize:
                                      mm_opt_tol=self.mm_opt_tol,
                                      savedir=self.savedir)
                               
-       outs,self.small_ff_options,self.registered_ff,self.torsion_with_symbols=generator.run()
+       outs,self.small_ff_options,self.registered_ff,self.torsion_with_symbols,self.pdbfiles=generator.run()
        
        if(self.optimize):
           self.get_ener_values(outs)
@@ -278,6 +279,8 @@ class parametrize:
             multiplicity,phase_offset,fitted_coefficients,min_err_id=fitter.run()
 
             min_nfunctions=self.nfunctions
+            
+
             if(int(self.nfunctions)!=int(min_err_id)):
                print('\n', file=sys.stdout , flush=True) 
                print('  nfuctions is requested as %d'%(int(self.nfunctions)), file=sys.stdout , flush=True)
@@ -286,6 +289,7 @@ class parametrize:
                
                min_nfunctions=int(min_err_id)
 
+            
             fit_fname=str('_'.join(tid2fit))
             best_fit_file=new_fitdir+'/'+fit_fname+'_fitted_coefficients_'+str(min_err_id)+'.dat'
             cp_best_fit_file=self.savedir+'/'+fit_fname+'_fitted_coefficients_'+str(min_err_id)+'.dat'
@@ -413,6 +417,7 @@ class parametrize:
     def build_top_crd(self): 
           
        top_builder=new_topology(self.insdf,
+                                self.pdbfiles,
                                 self.savedir,
                                 self.dict_params_list,
                                 self.torsion_list,
@@ -464,6 +469,7 @@ class parametrize:
         
     
         #build topology and crd files
+        #I have problem in frcmod generation
         #self.build_top_crd()
         
         

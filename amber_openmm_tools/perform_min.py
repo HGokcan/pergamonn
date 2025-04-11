@@ -341,7 +341,7 @@ class perform_mm_min:
                #1st make sure protein residue names are 
                #compatible with their protonation states     
                #and get the name of ligand          
-               #print(protf,prot_out) 
+
                fixer=prep_prot_for_amber(protf,outpdb=prot_out,disulfs=self.disulfides,
                                          haveH=True,
                                          hetmol=self.hetmol,
@@ -349,7 +349,6 @@ class perform_mm_min:
                                          keep_ion=self.keep_ion)
                 
                self.ss_bonds=fixer.fix_pdb()
-               #print('self.ss_bonds',self.ss_bonds)
 
                #now prepare ligands and protein-ligand complexes                                         
                mols = list(pybel.readfile('sdf', lig))
@@ -357,6 +356,7 @@ class perform_mm_min:
                   
                   print('Performing calculations for %s...\n'%(mol.title), file=sys.stdout , flush=True)
                   
+                  """
                   moltitles=mol.title.split(' ')
                   if( len(moltitles)!=1 ):
                       new_mol_title='_'.join(moltitles)
@@ -367,12 +367,22 @@ class perform_mm_min:
                   
                   with open(molf, 'w') as f_out:
                         f_out.write(mol.write('sdf'))
+                  """
+                  molf=lig
+                  new_mol_title='' #mol.title
                         
                   #1st handle ligand
                   lfrcmod,llib,lmolf=self.handle_ligand(molf,'LIG')
                  
                   #now prepare complex
-                  #print('prot_out:',prot_out)
+                  '''
+                  print('prot_out:',prot_out,file=sys.stdout)
+                  print('lfrcmod,llib,lmolf',lfrcmod,llib,lmolf,file=sys.stdout)
+                  print('self.ss_bonds',self.ss_bonds,file=sys.stdout)
+                  print('self.hetfiles',self.hetfiles,file=sys.stdout)
+                  print('new_mol_title',new_mol_title,file=sys.stdout)
+                  '''
+                  
                   PL_prepper=complex_amber_params(prot_out,
                                                   lfrcmod,llib,lmolf,
                                                   ssbonds=self.ss_bonds,
@@ -383,9 +393,14 @@ class perform_mm_min:
                                                   
                   Ctop,Crst=PL_prepper.get_complex_top_rst()
                   
-
+                 
                   #now perform min
+
                   fhead=prot_out.split('.')[0] #plf.split('.')[0]
+                  '''
+                  print('fhead',fhead,file=sys.stdout)
+                  print('Ctop,Crst',Ctop,Crst,file=sys.stdout)
+                  '''
                   minimizer=perform_openmm_min(fhead,Ctop,Crst,ligname='LIG',
                                                opttol=self.opttol,
                                                nsteps=self.nsteps,
@@ -396,18 +411,23 @@ class perform_mm_min:
                                                clean=self.clean)
                                                
                   min_complex,mm_coord=minimizer.run()
-                  
+                  #print('min_complex: ',min_complex,file=sys.stdout)
                   '''
                   #GET PROTEIN AND LIGAND MINIMIZED STRUCTURES
                   '''
                   #get only protein
                   with open(min_complex,'r') as f:
-                       filedata = [line for line in f if ('ATOM' in line or self.hetmol in line or 'END' in line)] 
-                  
+                       if(self.hetmol is not None):
+                          filedata = [line for line in f if ('ATOM' in line or self.hetmol in line or 'END' in line)] 
+                       else:
+                          filedata = [line for line in f if ('ATOM' in line or 'END' in line)] 
+                          
+                          
+                  #print('prot_out',prot_out,file=sys.stdout)
                   if(self.pl_pair is None):
-                     pdbout=prot_out.split('_protein')[0]+'_'+new_mol_title+'_protein.pdb'
+                     pdbout=prot_out.split('_protein')[0]+'_'+new_mol_title+'protein.pdb'
                   else:
-                     pdbout=prot_out.split('.')[0]+'_'+new_mol_title+'_protein.pdb'
+                     pdbout=prot_out.split('.')[0]+'_'+new_mol_title+'protein.pdb'
                         
                   with open(pdbout, 'w') as f:
                        for l in filedata:
@@ -419,14 +439,20 @@ class perform_mm_min:
                   for a, c in zip(mol.atoms, mm_coord):
                       a.OBAtom.SetVector(*c)
                   
+                  """
                   if(self.pl_pair is None):
                      ligout=prot_out.split('_protein')[0]+'_'+new_mol_title+'_ligands.sdf'
                   else:
-                     ligout=prot_out.split('.')[0]+'_'+new_mol_title+'_ligand.sdf' 
-                        
+                     ligout=prot_out.split('.')[0]+'_'+new_mol_title+'_ligands.sdf' 
+                  """      
+                  if(self.pl_pair is None):
+                     ligout=prot_out.split('_protein')[0]+'_'+new_mol_title+'ligands.sdf'
+                  else:
+                     ligout=prot_out.split('.')[0]+'_'+new_mol_title+'ligands.sdf'
+                     
                   with open(ligout, 'w') as f_out:
                        f_out.write(mol.write('sdf'))
-                  os.remove(molf)           
+                  #os.remove(molf)           
                   
                   print('  %-20s : %-30s'%('minimized protein',pdbout.split('/')[-1]), file=sys.stdout , flush=True)
                   print('  %-20s : %-30s'%('minimized ligand',ligout.split('/')[-1]), file=sys.stdout , flush=True)
@@ -447,7 +473,7 @@ class perform_mm_min:
                   print("%s"%('-'*80), file=sys.stdout , flush=True) 
                   print("\n", file=sys.stdout , flush=True)
         
-               if(self.clean):
+               if(self.clean and prot_out!=pdbout):
                   os.remove(prot_out)
 
                                                 
@@ -575,6 +601,37 @@ def run_mm_minimizer(config=None,wrtheader=True):
       if not os.path.exists(settings.savedir): 
           os.mkdir(settings.savedir)
           
+       
+      newligs=[] 
+      for lf in settings.ligfiles:
+         mols = list(pybel.readfile('sdf', lf))
+         
+         if(len(mols)>1):
+            mymolfiles=[]
+            molnames=[m.title for m in mols]
+            for i,m in enumerate(mols):
+                fbase=lf.split('_ligands')[0].split('/')[-1]
+                newmolf=os.path.join(settings.ligdir,fbase+'_'+molnames[i]+'_ligands.sdf')
+                newprotf=os.path.join(settings.ligdir,fbase+'_'+molnames[i]+'_protein.pdb')
+                with open(newmolf, 'w') as f_out:
+                   f_out.write(m.write('sdf'))
+                   
+                oldpdb=lf.split('_ligands')[0]+'_protein.pdb'   
+                shutil.copy(oldpdb,newprotf)
+                mymolfiles.append(newmolf)
+            
+            newligs.extend(mymolfiles)                
+       
+      #print('settings.ligfiles',settings.ligfiles,file=sys.stdout) 
+      #print('newligs',newligs,file=sys.stdout)
+      
+      updated_list=False
+      if(len(newligs)!=0):
+         settings.ligfiles= newligs 
+         updated_list=True     
+         
+      #print('new settings.ligfiles',settings.ligfiles,file=sys.stdout) 
+   
       #first check if we have hetatm
       #so we can prepare paramters for it
       hetparams=[]
@@ -624,10 +681,14 @@ def run_mm_minimizer(config=None,wrtheader=True):
             Hfrcmod,Hlib,Hmolfile=prepper.get_lig_params()
             hetparams=[Hfrcmod,Hlib,Hmolfile]
             
-       
 
-
-      mm_min=perform_mm_min(settings.ligfiles,
+      else: hetparams=None
+      #print('hetparams',hetparams,file=sys.stdout)
+      
+      for ligf in settings.ligfiles:
+          ligsdf=[ligf]
+          #print('ligsdf',ligsdf,file=sys.stdout)
+          mm_min=perform_mm_min(ligsdf,
                             pl_pair=settings.pl_file_pair,
                             ligdir=settings.ligdir,
                             pdbdir=settings.pdbdir,
@@ -645,9 +706,15 @@ def run_mm_minimizer(config=None,wrtheader=True):
                             silent=True,
                             clean=settings.clean)
                             
-      mm_min.run_min() 
+          mm_min.run_min() 
 
-          
+
+      if(updated_list):
+         for f in  settings.ligfiles:
+             pf=f.split('_ligands')[0]+'_protein.pdb'
+             os.remove(f)
+             os.remove(pf)
+     
       if(settings.logger_f is not None):
          sys.stdout = old_stdout
          log_file.close() 
@@ -667,5 +734,5 @@ def run_mm_minimizer(config=None,wrtheader=True):
           
                         
     
-    
+         
     

@@ -124,6 +124,8 @@ class perform_openmm_min:
 
        simulation.minimizeEnergy(maxIterations=self.nsteps)
       
+       #print('output_min: ', output_min, file=sys.stdout , flush=True)
+       
        # Write out the minimised PDB.
        with open(output_min, 'w') as outfile:
             app.PDBFile.writeFile(prmtop.topology, 

@@ -368,13 +368,17 @@ class calc_binding_ener:
           pfile=os.path.join(self.settings.pdbdir, pfname)
           in_fnames.append([pfname,pfile,ligsdf])
 
+      #print('in_fnames',in_fnames,file=sys.stdout)
       inter_dict=start_dict(in_fnames,
                               add_chg=self.settings.add_chg,
                               calc_gas=self.settings.egas,
                               model_names=self.model_names,
                               do_qbc=self.settings.do_qbc)
 
-       
+      #for kk,vv in  inter_dict.items():
+      #    print(kk,vv,file=sys.stdout)
+          
+          
       prev_pdb=''    
       for i,pl in enumerate(in_fnames):
           pname=pl[0].split('_protein')[0]
@@ -393,7 +397,13 @@ class calc_binding_ener:
             else:
                ligname=str(i)  
            
-            dict_key=pname+"_"+ligname
+            #dict_key=pname+"_"+ligname #previous
+            if('_'.join(pname.split('_')[1:])==ligname) : 
+               dict_key= pname#.split('_')[0]#protname
+            else: 
+               dict_key=pname+"_"+ligname
+            
+            
             print("  Ligand: %15s"%(ligname),file=sys.stdout , flush=True)
             p_chg=float(inter_dict[dict_key]["protein_charge"])
             l_chg=float(inter_dict[dict_key]["ligand_charge"])         
@@ -739,13 +749,22 @@ class calc_binding_ener:
             E_mol_gas=dict()
             E_int_gas=dict()
             other_info_dict=dict()
+            for kk,vv in inter_dict.items():
+                print('inter_dict',kk,vv,file=sys.stdout)
+                
             for key,val in inter_dict.items():
                 ekey="L_"+self.model_names[1]+"_gas_hartrees"
                 mykey=key.split(pergamonn_key+'_')[-1]
                 mk2=mykey.split('_')
-                if(mk2[-1]==mk2[-2]):
-                   mk3=mk2[:-1]
-                   mykey='_'.join(mk3)
+                print('key',key,file=sys.stdout)
+                print('ekey',ekey,file=sys.stdout)
+                print('pergamonn_key',pergamonn_key,file=sys.stdout)
+                print('mykey',mykey,file=sys.stdout)
+                print('mk2',mk2,file=sys.stdout)
+                if(len(mk2)>1):
+                   if(mk2[-1]==mk2[-2]):
+                      mk3=mk2[:-1]
+                      mykey='_'.join(mk3)
                 #print('gas key',key,mykey)
                 E_mol_gas[mykey]=float(inter_dict[key][ekey])
 
@@ -776,55 +795,60 @@ class calc_binding_ener:
             3. COMPUTE RESTRAINED MIN
             
             """
-            print('STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS',file=sys.stdout , flush=True)
-            print('        IN AQUEOUS ENVIRONMENT...\n',file=sys.stdout , flush=True)
-            
-            print('   Input file: %-s'%(base_file.split('/')[-1]),file=sys.stdout , flush=True) 
-            if(not os.path.exists(self.settings.restrain_config['bound_dir'])): 
-                 os.mkdir(self.settings.restrain_config['bound_dir']) 
-             
-             
-            self.settings.restrain_config['in_sdf']=base_file   
-            new_ligfile,bound_dict,no_error=self.bound_computer()
-            
-            Erestrained_sol=dict()
-            for k,v in bound_dict.items():
-                Erestrained_sol[k]=float(bound_dict[k]['bound_energy_hartree'])
- 
-            print('\n',file=sys.stdout , flush=True)  
-
             if(self.settings.inter_from_restrain):
-                print('  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...\n',file=sys.stdout , flush=True)   
-                inter_dict_r,E=self.get_interaction([new_ligfile])
+               print('STEP 3. PERFORMIN MINIMIZATION WITH ROTATIONAL CONSTRAINS',file=sys.stdout , flush=True)
+               print('        IN AQUEOUS ENVIRONMENT...\n',file=sys.stdout , flush=True)
+            
+               print('   Input file: %-s'%(base_file.split('/')[-1]),file=sys.stdout , flush=True) 
+               if(not os.path.exists(self.settings.restrain_config['bound_dir'])): 
+                    os.mkdir(self.settings.restrain_config['bound_dir']) 
+             
+             
+               self.settings.restrain_config['in_sdf']=base_file   
+               new_ligfile,bound_dict,no_error=self.bound_computer()
+            
+               Erestrained_sol=dict()
+               for k,v in bound_dict.items():
+                   Erestrained_sol[k]=float(bound_dict[k]['bound_energy_hartree'])
+ 
+               print('\n',file=sys.stdout , flush=True)  
 
-                E_r_mol_gas=dict()
-                E_r_int_gas=dict()
+               if(self.settings.inter_from_restrain):
+                   print('  Step 3.1. Computing Interaction & Solvation Energy From Restrained Minimization...\n',file=sys.stdout , flush=True)   
+                   inter_dict_r,E=self.get_interaction([new_ligfile])
 
-                for key,val in inter_dict_r.items():
-                   ekey="L_"+self.model_names[1]+"_gas_hartrees"
-                   mykey=key.split(pergamonn_key+'_')[-1]
-                   mk2=mykey.split('_')
-                   if(mk2[-1]==mk2[-2]):
-                      mk3=mk2[:-1]
-                      mykey='_'.join(mk3)
+                   E_r_mol_gas=dict()
+                   E_r_int_gas=dict()
+
+                   for key,val in inter_dict_r.items():
+                      ekey="L_"+self.model_names[1]+"_gas_hartrees"
+                      mykey=key.split(pergamonn_key+'_')[-1]
+                      mk2=mykey.split('_')
+                      if(mk2[-1]==mk2[-2]):
+                         mk3=mk2[:-1]
+                         mykey='_'.join(mk3)
                    
-                   E_r_mol_gas[mykey]=float(inter_dict_r[key][ekey])
+                      E_r_mol_gas[mykey]=float(inter_dict_r[key][ekey])
 
-                   ekey2='E_interaction_'+self.model_names[1]+'_gas_hartrees'
-                   E_r_int_gas[mykey]=float(inter_dict_r[key][ekey2])
+                      ekey2='E_interaction_'+self.model_names[1]+'_gas_hartrees'
+                      E_r_int_gas[mykey]=float(inter_dict_r[key][ekey2])
                
-                Esolvation_r=dict()
-                for k,v in E_r_mol_gas.items():
-                    Esolvation_r[k]=E_r_mol_gas[k]-Erestrained_sol[k] 
-                print('\n',file=sys.stdout , flush=True)
+                   Esolvation_r=dict()
+                   for k,v in E_r_mol_gas.items():
+                       Esolvation_r[k]=E_r_mol_gas[k]-Erestrained_sol[k] 
+                   print('\n',file=sys.stdout , flush=True)
                 
                                                           
             """
             4. PERFORM LOCAL MINIMIZATION FOR FILES UPDATED AT STEP 1
             """
-            print('STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT',file=sys.stdout , flush=True)
-            print('        FOR STARTING CONFORMATIONS OF LIGANDS...\n',file=sys.stdout , flush=True)
-           
+            if(self.settings.inter_from_restrain):
+               print('STEP 4. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT',file=sys.stdout , flush=True)
+               print('        FOR STARTING CONFORMATIONS OF LIGANDS...\n',file=sys.stdout , flush=True)
+            else:
+               print('STEP 3. PERFORMING LOCAL MINIMIZATION IN AQUEOUS ENVIRONMENT',file=sys.stdout , flush=True)
+               print('        FOR STARTING CONFORMATIONS OF LIGANDS...\n',file=sys.stdout , flush=True)
+                   
             #self.batch_config['local_dir']=self.batch_config['work_dir']+'/min_local'
             if(not os.path.exists(self.settings.batch_config['local_dir'])): 
                  os.mkdir(self.settings.batch_config['local_dir']) 
@@ -833,15 +857,18 @@ class calc_binding_ener:
 
             Elocal_sol=dict()
             E_pose_conf_local=dict()
-            E_restrain_conf_local=dict()
+            if(self.settings.inter_from_restrain):
+               E_restrain_conf_local=dict()
+               
             for k,val in local_dict.items(): 
                 
                 Elocal_sol[k]=float(local_dict[k]['local_energy_hartree'])
                 E_pose_conf_local[k]=E_mol_cpcm[k]-Elocal_sol[k]
-                if(k in Erestrained_sol.keys()):
-                   E_restrain_conf_local[k]=Erestrained_sol[k]-Elocal_sol[k]
-                else:
-                   E_restrain_conf_local[k]=np.nan
+                if(self.settings.inter_from_restrain):
+                   if(k in Erestrained_sol.keys()):
+                      E_restrain_conf_local[k]=Erestrained_sol[k]-Elocal_sol[k]
+                   else:
+                      E_restrain_conf_local[k]=np.nan
                    
             print('\n',file=sys.stdout , flush=True)
              
@@ -865,10 +892,11 @@ class calc_binding_ener:
                 
                 cdict['E_gas']=E_mol_gas[k]
                 cdict['E_cpcm']=E_mol_cpcm[k]
-                if(k in Erestrained_sol.keys()):
-                   cdict['E_restrained_min_cpcm']=Erestrained_sol[k]
-                else:
-                   cdict['E_restrained_min_cpcm']=np.nan
+                if(self.settings.inter_from_restrain):
+                   if(k in Erestrained_sol.keys()):
+                      cdict['E_restrained_min_cpcm']=Erestrained_sol[k]
+                   else:
+                      cdict['E_restrained_min_cpcm']=np.nan
                                       
                 cdict['E_local_min_cpcm']=Elocal_sol[k]
                 
@@ -891,25 +919,28 @@ class calc_binding_ener:
                 else:
                    key='E_conformation_from_pose' 
                 """                     
-                cdict['E_conformation_from_pose']=E_pose_conf_local[k]              
-                cdict['E_conformation_from_restrained']=E_restrain_conf_local[k]
+                cdict['E_conformation_from_pose']=E_pose_conf_local[k]  
+                if(self.settings.inter_from_restrain):               
+                   cdict['E_conformation_from_restrained']=E_restrain_conf_local[k]
 
                 cdict['E_interaction_kcal']=E_int_gas[k]*self.Eh2kcal
                 cdict['E_solvation_kcal']=Esolvation[k]*self.Eh2kcal
                 
-                if(k in Erestrained_sol.keys()):
-                   cdict['E_interaction_from_restrained_kcal']=E_r_int_gas[k]*self.Eh2kcal
-                   cdict['E_solvation_from_restrained_kcal']=Esolvation_r[k]*self.Eh2kcal
-                else:
-                   cdict['E_interaction_from_restrained_kcal']=np.nan
-                   cdict['E_solvation_from_restrained_kcal']=np.nan
+                if(self.settings.inter_from_restrain):
+                   if(k in Erestrained_sol.keys()):
+                      cdict['E_interaction_from_restrained_kcal']=E_r_int_gas[k]*self.Eh2kcal
+                      cdict['E_solvation_from_restrained_kcal']=Esolvation_r[k]*self.Eh2kcal
+                   else:
+                      cdict['E_interaction_from_restrained_kcal']=np.nan
+                      cdict['E_solvation_from_restrained_kcal']=np.nan
                    
                                                    
                 cdict['E_conformation_from_pose_kcal']=E_pose_conf_local[k]*self.Eh2kcal
-                if(k in Erestrained_sol.keys()):
-                   cdict['E_conformation_from_restrained_kcal']=E_restrain_conf_local[k]*self.Eh2kcal
-                else:
-                   cdict['E_conformation_from_restrained_kcal']=np.nan
+                if(self.settings.inter_from_restrain):
+                   if(k in Erestrained_sol.keys()):
+                      cdict['E_conformation_from_restrained_kcal']=E_restrain_conf_local[k]*self.Eh2kcal
+                   else:
+                      cdict['E_conformation_from_restrained_kcal']=np.nan
                                    
                 cdict['E_entropy_change']=np.nan
                 cdict['E_entropy_change_kcal']=np.nan

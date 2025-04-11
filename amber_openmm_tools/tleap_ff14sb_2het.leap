@@ -1,0 +1,37 @@
+source leaprc.protein.ff14SB
+source leaprc.water.tip3p
+source leaprc.gaff2
+
+protein = loadpdb PROTEINPDB
+
+loadamberparams HETFRCMOD1
+loadoff HETLIB1
+hetmol1 = loadmol2 HETMOLFILE1
+
+P_hetmol0 = combine {protein hetmol1}
+check P_hetmol0
+
+
+loadamberparams HETFRCMOD2
+loadoff HETLIB2
+hetmol2 = loadmol2 HETMOLFILE2
+
+P_hetmol = combine {P_hetmol0 hetmol2}
+check P_hetmol
+
+
+loadamberparams LIGFRCMOD
+loadoff LIGLIB
+ligand = loadmol2 LIGMOLFILE
+
+complex = combine {P_hetmol ligand}
+
+check complex
+
+saveamberparm complex COMPLEXTOP COMPLEXRST
+
+quit
+
+
+
+

@@ -29,6 +29,9 @@ import parmed
 from mdtraj.geometry import dihedral
 import xml.etree.ElementTree as ET
 
+from pergamonn_parametrize.get_aimnet_charges import get_aimnet_charges
+import os,sys
+import numpy as np
 
 def ff_options(force_field):
      small_ff_options = ['gaff-1.4', 'gaff-1.8', 'gaff-1.81', 'gaff-2.1', 'gaff-2.11', 'smirnoff99Frosst-1.1.0', 'smirnoff99Frosst-1.0.0', 'smirnoff99Frosst-1.0.9', 'smirnoff99Frosst-1.0.1', 
@@ -50,26 +53,44 @@ def ff_options(force_field):
     
      return type_generator, small_ff, type_generator_options
      
-def register_lig(sdffile,type_generator,small_ff): 
+def register_lig(inputf,type_generator,small_ff,intype='pdb'): 
 
-    #molecule=Molecule.from_file(sdffile,file_format='sdf')
-    molecule = Molecule.from_smiles(sdffile)
     
+    if(intype=='smi'):
+       molecule = Molecule.from_smiles(inputf)
+       #need to convert to PDB for aimnet charges
+    elif (intype=='sdf'):
+       molecule=Molecule.from_file(inputf,file_format='sdf')
+
+    elif (intype=='pdb'):
+       molecule=Molecule.from_file(inputf,file_format='pdb')
+    
+    """   
+    #UPDATE FMAX ETC   
+    chrg_method=get_aimnet_charges(inputf,fmax=0.003,frms=0.002)
+    partial_charges=chrg_method.run()
+    molchg=np.asarray(partial_charges[0]) * unit.elementary_charge
+    
+    molecule.partial_charges = molchg         
+    """
+        
     # Teach OpenMM about the ligand molecule and force field
     ligand_generator = type_generator + "TemplateGenerator(forcefield=" + small_ff + ", molecules=[molecule])"
-
+    #ligand_generator = type_generator + "TemplateGenerator(forcefield=" + small_ff + ", molecules=molecule)"
+    #print(ligand_generator)
     
     type_generator_options = eval(ligand_generator)
 
     # Create an OpenMM ForceField object with AMBER ff14SB and TIP3P with compatible ions
-    forcefield = ForceField('amber99sb.xml')
-    #forcefield = ForceField('amber14-all.xml')
+    forcefield = ForceField('amber/protein.ff14SB.xml', 'amber/tip3p_standard.xml', 'amber/tip3p_HFE_multivalent.xml')
 
     # Register the  template generator
     forcefield.registerTemplateGenerator(type_generator_options.generator)
 
                   
-    return forcefield
+    return forcefield 
+
+
              
 def get_smiles(molfile):
     suppl=Chem.SDMolSupplier(molfile,removeHs=False)
@@ -181,6 +202,7 @@ class perform_mm:
         system = self.registered_ff[i].createSystem(modeller.topology, 
                                          nonbondedCutoff=1*nanometer, 
                                          constraints=HBonds)
+
         
         if(self.dict_params is not None):
            
@@ -202,7 +224,8 @@ class perform_mm:
         xml = openmm.XmlSerializer.serialize(system)
         root = ET.fromstring(xml)            
         
-        
+
+             
         for i, f in enumerate(system.getForces()):
            f.setForceGroup(i)
 
@@ -219,7 +242,9 @@ class perform_mm:
            dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
            count = 0
            for k,v in self.dict_params.items():
+               
                PK_IDIVF, PHASE, PN = v
+               #print("k,v",k,v,PK_IDIVF, PHASE, PN)
                dih.addTorsion(int(datoms[0]), int(datoms[1]), int(datoms[2]), int(datoms[3]), PN, math.radians(PHASE)*radians, PK_IDIVF*kilojoules_per_mole*4.184)
                count += 1        
 

@@ -52,12 +52,17 @@ class complex_amber_params:
         #fhead=complex_pdb.split('.')[0]
         fhead=Ppdb.split('.')[0]
                 
-        self.ctop=fhead+'_'+lname+'_complex.top'
-        self.crst=fhead+'_'+lname+'_complex.inpcrd'  
-        self.cpdb=fhead+'_'+lname+'_complex.pdb'        
+        if(lname!=''):
+           midname=lname+'_'   
+        else:
+          midname=lname
+                   
+        self.ctop=fhead+'_'+midname+'complex.top'
+        self.crst=fhead+'_'+midname+'complex.inpcrd'  
+        self.cpdb=fhead+'_'+lname+'complex.pdb'        
         
-        self.leaplog=fhead+'_'+lname+'_complex.leaplog' 
-        self.logger=fhead+'_'+lname+'_complex.logger'      
+        self.leaplog=fhead+'_'+midname+'complex.leaplog' 
+        self.logger=fhead+'_'+midname+'complex.logger'      
         
         self.amber=False
         self.silent=silent

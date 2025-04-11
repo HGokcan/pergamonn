@@ -68,6 +68,7 @@ class conformer_generator:
      
      self.calculator=calculator
      self.registered_ff=[]
+     self.partial_charges=[]
 
   def rdkit2ase(self,molecule):
     rdkitcoord=np.empty((0,3),float)
@@ -364,7 +365,7 @@ class conformer_generator:
          small_ff_options=[type_generator, small_ff,type_generator_options]
              
       molecules=self.read_inp()
-      
+      pdbfiles=[]
       outs=[]
       same_tors=[]
       for i,mol in enumerate(molecules):
@@ -376,18 +377,38 @@ class conformer_generator:
           ff.Minimize()
           
           if(self.optimize):
+             smiles=Chem.MolToSmiles(mol)
              
+
              if(len(molecules)>1):
                 with Chem.SDWriter('foo.sdf') as w:
                      w.write(mol)
-                self.registered_ff=[register_lig('foo.sdf',type_generator,small_ff)]
+                self.registered_ff=[register_lig('foo.sdf',type_generator,small_ff,intype='sdf')]
                 os.remove('foo.sdf')
+                """
+                mname=mol.GetProp("_Name")
+                mtitle=mname.replace(" ","_")
+                _pout=mname+'.pdb'
+                pdbfiles.append(_pout)
+                AllChem.MolToPDBFile(mol,_pout)
+                forcefield=register_lig(_pout,type_generator,small_ff,intype='pdb')
+                self.registered_ff.append(forcefield)
+                """
                 
              else:
-                smiles=Chem.MolToSmiles(mol)
-                self.registered_ff=[register_lig(smiles,type_generator,small_ff)]
-                #self.registered_ff=[register_lig(self.insdf,type_generator,small_ff)]
-
+                """        
+                mname=mol.GetProp("_Name")
+                mtitle=mname.replace(" ","_")
+                _pout=mname+'.pdb'
+                pdbfiles.append(_pout)
+                AllChem.MolToPDBFile(mol,_pout)     
+                self.registered_ff=[register_lig(_pout,type_generator,small_ff,intype='pdb')]
+                """ 
+                #self.registered_ff=[register_lig(smiles,type_generator,small_ff,intype='smi')]
+                self.registered_ff=[register_lig(self.insdf,type_generator,small_ff,intype='sdf')]
+                
+             #os.remove('foo.pdb')
+             
           if(len(mol.GetProp("_Name"))!=0):
              self.molnames.append(mol.GetProp("_Name"))
           else:
@@ -415,7 +436,7 @@ class conformer_generator:
           outs.append(_o)
 
      
-      return outs,small_ff_options,out_registered_ff,torsion_with_symbols
+      return outs,small_ff_options,out_registered_ff,torsion_with_symbols,pdbfiles
       
              
           
