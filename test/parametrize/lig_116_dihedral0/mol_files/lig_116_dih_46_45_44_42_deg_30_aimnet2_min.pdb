@@ -1,0 +1,129 @@
+REMARK   1 CREATED WITH OPENMM 8.2, 2025-05-01
+HETATM    1  C1x UNK A   1       3.585   0.028   0.139  1.00  0.00           C  
+HETATM    2  H1x UNK A   1       3.056   0.970   0.091  1.00  0.00           H  
+HETATM    3  C2x UNK A   1       4.827  -0.070  -0.480  1.00  0.00           C  
+HETATM    4  O1x UNK A   1       5.286   1.059  -1.084  1.00  0.00           O  
+HETATM    5  C3x UNK A   1       5.973   0.944  -2.329  1.00  0.00           C  
+HETATM    6  H2x UNK A   1       5.545   0.150  -2.941  1.00  0.00           H  
+HETATM    7  H3x UNK A   1       5.841   1.902  -2.820  1.00  0.00           H  
+HETATM    8  H4x UNK A   1       7.030   0.746  -2.181  1.00  0.00           H  
+HETATM    9  C4x UNK A   1       5.556  -1.258  -0.388  1.00  0.00           C  
+HETATM   10  O2x UNK A   1       6.777  -1.387  -0.991  1.00  0.00           O  
+HETATM   11  C5x UNK A   1       7.882  -1.257  -0.094  1.00  0.00           C  
+HETATM   12  H5x UNK A   1       7.874  -0.270   0.365  1.00  0.00           H  
+HETATM   13  H6x UNK A   1       8.784  -1.378  -0.689  1.00  0.00           H  
+HETATM   14  H7x UNK A   1       7.850  -2.020   0.679  1.00  0.00           H  
+HETATM   15  C6x UNK A   1       4.997  -2.361   0.280  1.00  0.00           C  
+HETATM   16  O3x UNK A   1       5.760  -3.479   0.298  1.00  0.00           O  
+HETATM   17  C7x UNK A   1       5.171  -4.672   0.784  1.00  0.00           C  
+HETATM   18  H8x UNK A   1       5.911  -5.450   0.626  1.00  0.00           H  
+HETATM   19  H9x UNK A   1       4.946  -4.601   1.850  1.00  0.00           H  
+HETATM   20 H10x UNK A   1       4.261  -4.917   0.233  1.00  0.00           H  
+HETATM   21  C8x UNK A   1       3.755  -2.254   0.884  1.00  0.00           C  
+HETATM   22 H11x UNK A   1       3.320  -3.089   1.410  1.00  0.00           H  
+HETATM   23  C9x UNK A   1       3.052  -1.051   0.823  1.00  0.00           C  
+HETATM   24 C10x UNK A   1       1.744  -0.933   1.518  1.00  0.00           C  
+HETATM   25 C11x UNK A   1       0.551  -0.796   0.804  1.00  0.00           C  
+HETATM   26 C12x UNK A   1       0.560  -0.902  -0.701  1.00  0.00           C  
+HETATM   27 H12x UNK A   1       1.254  -1.681  -1.012  1.00  0.00           H  
+HETATM   28 H13x UNK A   1      -0.427  -1.123  -1.094  1.00  0.00           H  
+HETATM   29 H14x UNK A   1       0.906   0.028  -1.152  1.00  0.00           H  
+HETATM   30 C13x UNK A   1       1.694  -0.953   2.905  1.00  0.00           C  
+HETATM   31 H15x UNK A   1       2.616  -1.085   3.460  1.00  0.00           H  
+HETATM   32  N1x UNK A   1       0.579  -0.811   3.619  1.00  0.00           N  
+HETATM   33 C14x UNK A   1      -0.542  -0.647   2.929  1.00  0.00           C  
+HETATM   34 H16x UNK A   1      -1.449  -0.526   3.513  1.00  0.00           H  
+HETATM   35 C15x UNK A   1      -0.624  -0.615   1.539  1.00  0.00           C  
+HETATM   36 C16x UNK A   1      -1.953  -0.403   0.910  1.00  0.00           C  
+HETATM   37 C17x UNK A   1      -2.292   0.798   0.285  1.00  0.00           C  
+HETATM   38 C18x UNK A   1      -3.542   0.996  -0.271  1.00  0.00           C  
+HETATM   39 H17x UNK A   1      -3.790   1.918  -0.777  1.00  0.00           H  
+HETATM   40 H18x UNK A   1      -1.563   1.595   0.252  1.00  0.00           H  
+HETATM   41 C19x UNK A   1      -2.923  -1.399   0.970  1.00  0.00           C  
+HETATM   42 H19x UNK A   1      -2.687  -2.336   1.453  1.00  0.00           H  
+HETATM   43 C20x UNK A   1      -4.183  -1.216   0.421  1.00  0.00           C  
+HETATM   44 H20x UNK A   1      -4.907  -2.010   0.498  1.00  0.00           H  
+HETATM   45 C21x UNK A   1      -4.491  -0.018  -0.202  1.00  0.00           C  
+HETATM   46  O4x UNK A   1      -5.693   0.218  -0.836  1.00  0.00           O  
+HETATM   47 C22x UNK A   1      -6.845  -0.452  -0.361  1.00  0.00           C  
+HETATM   48 H21x UNK A   1      -6.675  -1.522  -0.314  1.00  0.00           H  
+HETATM   49 C23x UNK A   1      -7.267   0.073   1.009  1.00  0.00           C  
+HETATM   50 H22x UNK A   1      -8.147  -0.471   1.358  1.00  0.00           H  
+HETATM   51 H23x UNK A   1      -6.471  -0.088   1.732  1.00  0.00           H  
+HETATM   52 C24x UNK A   1      -7.565   1.560   0.947  1.00  0.00           C  
+HETATM   53 H24x UNK A   1      -7.943   1.947   1.889  1.00  0.00           H  
+HETATM   54 H25x UNK A   1      -6.689   2.126   0.650  1.00  0.00           H  
+HETATM   55  N2x UNK A   1      -8.616   1.828  -0.106  1.00  0.00           N  
+HETATM   56 H26x UNK A   1      -8.807   2.826  -0.151  1.00  0.00           H  
+HETATM   57 H27x UNK A   1      -9.489   1.381   0.170  1.00  0.00           H  
+HETATM   58 C25x UNK A   1      -8.208   1.322  -1.469  1.00  0.00           C  
+HETATM   59 H28x UNK A   1      -9.008   1.567  -2.162  1.00  0.00           H  
+HETATM   60 H29x UNK A   1      -7.309   1.866  -1.736  1.00  0.00           H  
+HETATM   61 C26x UNK A   1      -7.929  -0.166  -1.389  1.00  0.00           C  
+HETATM   62 H30x UNK A   1      -8.839  -0.713  -1.139  1.00  0.00           H  
+HETATM   63 H31x UNK A   1      -7.601  -0.510  -2.365  1.00  0.00           H  
+TER      64      UNK A   1
+CONECT    1    2    3   23
+CONECT    2    1
+CONECT    3    1    4    9
+CONECT    4    3    5
+CONECT    5    4    7    6    8
+CONECT    6    5
+CONECT    7    5
+CONECT    8    5
+CONECT    9    3   10   15
+CONECT   10    9   11
+CONECT   11   10   12   14   13
+CONECT   12   11
+CONECT   13   11
+CONECT   14   11
+CONECT   15    9   21   16
+CONECT   16   15   17
+CONECT   17   16   19   18   20
+CONECT   18   17
+CONECT   19   17
+CONECT   20   17
+CONECT   21   15   23   22
+CONECT   22   21
+CONECT   23   21    1   24
+CONECT   24   23   30   25
+CONECT   25   24   35   26
+CONECT   26   25   29   27   28
+CONECT   27   26
+CONECT   28   26
+CONECT   29   26
+CONECT   30   24   31   32
+CONECT   31   30
+CONECT   32   30   33
+CONECT   33   32   34   35
+CONECT   34   33
+CONECT   35   25   33   36
+CONECT   36   35   37   41
+CONECT   37   36   40   38
+CONECT   38   37   39   45
+CONECT   39   38
+CONECT   40   37
+CONECT   41   36   42   43
+CONECT   42   41
+CONECT   43   41   45   44
+CONECT   44   43
+CONECT   45   43   38   46
+CONECT   46   45   47
+CONECT   47   46   48   49   61
+CONECT   48   47
+CONECT   49   47   50   51   52
+CONECT   50   49
+CONECT   51   49
+CONECT   52   49   53   54   55
+CONECT   53   52
+CONECT   54   52
+CONECT   55   52   57   56   58
+CONECT   56   55
+CONECT   57   55
+CONECT   58   55   61   59   60
+CONECT   59   58
+CONECT   60   58
+CONECT   61   58   47   62   63
+CONECT   62   61
+CONECT   63   61
+END
