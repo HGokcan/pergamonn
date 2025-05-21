@@ -8,8 +8,7 @@ from rdkit import Chem
 
 import openff.toolkit
 from openff.toolkit.topology import Molecule, Topology
-from openff.toolkit.typing.engines.smirnoff import ForceField
-from openff.toolkit.utils import get_data_file_path
+
 
 import openmm as mm
 from openmm import *
@@ -19,7 +18,7 @@ from openmm.unit import *
 from openmm import app, unit
 from openmm.app import HBonds, NoCutoff, PDBFile
 from openmm.app import PDBFile
-from openmmforcefields.generators import SMIRNOFFTemplateGenerator
+
 from openmmforcefields.generators import GAFFTemplateGenerator
 
 from openmm.app import ForceField
@@ -33,286 +32,142 @@ from pergamonn_parametrize.get_aimnet_charges import get_aimnet_charges
 import os,sys
 import numpy as np
 
-def ff_options(force_field):
-     small_ff_options = ['gaff-1.4', 'gaff-1.8', 'gaff-1.81', 'gaff-2.1', 'gaff-2.11', 'smirnoff99Frosst-1.1.0', 'smirnoff99Frosst-1.0.0', 'smirnoff99Frosst-1.0.9', 'smirnoff99Frosst-1.0.1', 
-                         'smirnoff99Frosst-1.0.6', 'smirnoff99Frosst-1.0.5', 'smirnoff99Frosst-1.0.7', 'smirnoff99Frosst-1.0.8', 'smirnoff99Frosst-1.0.2', 'smirnoff99Frosst-1.0.4', 
-                         'smirnoff99Frosst-1.0.3', 'openff-1.0.0-RC1', 'openff-1.0.1', 'openff-1.3.1-alpha.1', 'openff-1.0.0', 'openff-1.2.0', 'openff-2.0.0-rc.2', 'openff-2.0.0-rc.1', 
-                         'openff-2.0.0', 'openff-1.1.0', 'openff-1.3.1', 'openff-1.1.1', 'openff-1.0.0-RC2', 'openff-1.3.0', 'openff-1.2.1']
-
-     type_generator_options = ('GAFF', 'GAFF', 'GAFF', 'GAFF', 'GAFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF',
-                            'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF', 'SMIRNOFF')
-
-     small_ff_include = ["'gaff-1.4'", "'gaff-1.8'", "'gaff-1.81'", "'gaff-2.1'", "'gaff-2.11'", "'smirnoff99Frosst-1.1.0'", "'smirnoff99Frosst-1.0.0'", "'smirnoff99Frosst-1.0.9'", "'smirnoff99Frosst-1.0.1'", 
-                         "'smirnoff99Frosst-1.0.6'", "'smirnoff99Frosst-1.0.5'", "'smirnoff99Frosst-1.0.7'", "'smirnoff99Frosst-1.0.8'", "'smirnoff99Frosst-1.0.2'", "'smirnoff99Frosst-1.0.4'", 
-                         "'smirnoff99Frosst-1.0.3'", "'openff-1.0.0-RC1'", "'openff-1.0.1'", "'openff-1.3.1-alpha.1'", "'openff-1.0.0'", "'openff-1.2.0'", "'openff-2.0.0-rc.2'", "'openff-2.0.0-rc.1'", 
-                         "'openff-2.0.0'", "'openff-1.1.0'", "'openff-1.3.1'", "'openff-1.1.1'", "'openff-1.0.0-RC2'", "'openff-1.3.0'", "'openff-1.2.1'"]
-
-     small_ff_id = small_ff_options.index(force_field)
-     type_generator = type_generator_options[small_ff_id]
-     small_ff = small_ff_include[small_ff_id]
-    
-     return type_generator, small_ff, type_generator_options
-     
-def register_lig(inputf,type_generator,small_ff,intype='pdb'): 
-
-    
-    if(intype=='smi'):
-       molecule = Molecule.from_smiles(inputf)
-       #need to convert to PDB for aimnet charges
-    elif (intype=='sdf'):
-       molecule=Molecule.from_file(inputf,file_format='sdf')
-
-    elif (intype=='pdb'):
-       molecule=Molecule.from_file(inputf,file_format='pdb')
-    
-    """   
-    #UPDATE FMAX ETC   
-    chrg_method=get_aimnet_charges(inputf,fmax=0.003,frms=0.002)
-    partial_charges=chrg_method.run()
-    molchg=np.asarray(partial_charges[0]) * unit.elementary_charge
-    
-    molecule.partial_charges = molchg         
-    """
-        
-    # Teach OpenMM about the ligand molecule and force field
-    ligand_generator = type_generator + "TemplateGenerator(forcefield=" + small_ff + ", molecules=[molecule])"
-    #ligand_generator = type_generator + "TemplateGenerator(forcefield=" + small_ff + ", molecules=molecule)"
-    #print(ligand_generator)
-    
-    type_generator_options = eval(ligand_generator)
-
-    # Create an OpenMM ForceField object with AMBER ff14SB and TIP3P with compatible ions
-    forcefield = ForceField('amber/protein.ff14SB.xml', 'amber/tip3p_standard.xml', 'amber/tip3p_HFE_multivalent.xml')
-
-    # Register the  template generator
-    forcefield.registerTemplateGenerator(type_generator_options.generator)
-
-                  
-    return forcefield 
-
-
-             
-def get_smiles(molfile):
-    suppl=Chem.SDMolSupplier(molfile,removeHs=False)
-    mol = [x for x in suppl][0] 
-    smi=None
-    if mol is not None:
-       smi=Chem.MolToSmiles(mol)
        
-    return smi   
+class get_mm_ener:
 
-       
-class perform_mm:
-
-  def __init__(self,molfiles=None,
-                    moldir='conformers/',
-                    force_field="gaff-2.11",
+  def __init__(self,position,
+                    topology,
+                    torsions,
+                    lig_ff,
                     dihedral_potE="0",
-                    force_const=1000,
-                    opt_tol=0.001,                    
-                    outdir='mm_min',
-                    small_ff_options=[None,None,None],
-                    registered_ff=[],
-                    dict_params=None):
-
-    self.force_field=force_field
+                    dict_params=None,
+                    force_const=1000):
+                    
+    #self.inpdb=inpdb
+    self.positions=position
+    self.topology=topology
+    self.torsions=torsions
+    self.lig_ff=lig_ff
     self.dihedral_potE=dihedral_potE
-    self.force_const=force_const
-    self.opt_tol=opt_tol
-
-    
-    self.outdir=os.path.join(os.getcwd(),outdir)
-    self.moldir=moldir
-    
-    
-    if(molfiles is None):
-       molfiles=[]
-       for f in glob.glob1(self.moldir,"*.sdf"):
-          if(f.split('.')[0].split('_')[-1]!='aim'):
-              molfiles.append(f)
-        
-    self.molfiles=[os.path.join(moldir,f) for f in molfiles]
-   
-    self.potential_energy=[]
-    self.torsions=[]    
-
-    if(small_ff_options[0] is None):
-        type_generator, small_ff,type_generator_options=ff_options(self.force_field)
-        small_ff_options=[type_generator, small_ff,type_generator_options]
-
-    self.type_generator=small_ff_options[0] 
-    self.small_ff=small_ff_options[1]
-    self.type_generator_options=small_ff_options[2]
-    
-
-    if len(registered_ff)==0:  
-       for i,molf in enumerate(self.molfiles):
-           smile=get_smiles(molf)
-           registered_ff.append(register_lig(smile,self.type_generator,self.small_ff))
-           
-    self.registered_ff=registered_ff         
-
     self.dict_params=dict_params
-
-  
-  def get_mm_torlist(self):
-  
-    torlist=[]
-
-    for i,molfile in enumerate(self.molfiles):
-
-        mol_torlist=[]
-        
-        molecule=Molecule.from_file(molfile,file_format='sdf')
-            
-        molfname=molfile.split('/')[-1].split('.sdf')[0]
-        mol_top = molecule.to_topology()
-        modeller = Modeller(mol_top.to_openmm(), mol_top.get_positions().to_openmm())
-            
-        system = self.registered_ff[i].createSystem(modeller.topology, 
-                                         nonbondedCutoff=1*nanometer, 
-                                         constraints=HBonds)
-        
-
-        dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
-        for i in range(dih.getNumTorsions()):
-           particle1, particle2, particle3, particle4, periodicity, phase, k = dih.getTorsionParameters(i)
-           mol_torlist.append([particle1, particle2, particle3, particle4])
-           
-        torlist.append(mol_torlist)   
-
-    return torlist        
-             
+    self.force_const=force_const      
+      
   def run(self):
 
+
+    modeller = Modeller(self.topology, self.positions)
+    system = self.lig_ff.createSystem(modeller.topology, 
+                                      nonbondedCutoff=1*nanometer, 
+                                      constraints=HBonds)
+
     
-    for i,molfile in enumerate(self.molfiles):
-        
-        molecule=Molecule.from_file(molfile,file_format='sdf')
-
-        molfname=molfile.split('/')[-1].split('.sdf')[0]
-        
-        tatoms=molfname.split('dih_')[-1].split('_deg')[0].split('_')
-        datoms=[int(float(t)) for t in tatoms]      
-        deg=float(molfname.split('_')[-1])
-
-        mol_top = molecule.to_topology()
-        modeller = Modeller(mol_top.to_openmm(), mol_top.get_positions().to_openmm())
-            
-        system = self.registered_ff[i].createSystem(modeller.topology, 
-                                         nonbondedCutoff=1*nanometer, 
-                                         constraints=HBonds)
-
-        
-        if(self.dict_params is not None):
-           
-           dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0] 
-           for i in range(dih.getNumTorsions()):
-              particle1, particle2, particle3, particle4, periodicity, phase, k = dih.getTorsionParameters(i)
-              #not in original:
-              if ( (particle2 == int(datoms[1]) and particle3 == int(datoms[2])) or 
-                   (particle3 == int(datoms[1]) and particle2 == int(datoms[2]))):
+    #enters only after fitting
+    #this is to make sure of the input torsion and torsion in the FF is same
+    #so basically we are making sure of atom order
+    if(self.dict_params is not None):
+       dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0] 
+       for i in range(dih.getNumTorsions()):
+           particle1, particle2, particle3, particle4, periodicity, phase, k = dih.getTorsionParameters(i)
+           #not in original:
+           if ( (particle2 == int(self.torsions[1]) and particle3 == int(self.torsions[2])) or 
+                (particle3 == int(self.torsions[1]) and particle2 == int(self.torsions[2]))):
                 
-                   if((particle1==int(datoms[0]) and particle4==int(datoms[3])) or
-                      (particle1==int(datoms[3]) and particle4==int(datoms[0]))): 
+                if((particle1==int(self.torsions[0]) and particle4==int(self.torsions[3])) or
+                   (particle1==int(self.torsions[3]) and particle4==int(self.torsions[0]))): 
                          
-                       particle2update=[particle1, particle2, particle3, particle4]  
-                       datoms=particle2update
+                    particle2update=[particle1, particle2, particle3, particle4]  
+                    torsions=particle2update
+                       
 
-              
-            
-        xml = openmm.XmlSerializer.serialize(system)
-        root = ET.fromstring(xml)            
-        
+    xml = openmm.XmlSerializer.serialize(system)
+    root = ET.fromstring(xml)  
 
-             
-        for i, f in enumerate(system.getForces()):
+    """
+    #define custom torsion force 
+    for i, f in enumerate(system.getForces()):
            f.setForceGroup(i)
 
-        energy_expression = "k*(1-cos(periodicity*theta-theta0))"
-        custom_torsion_force = CustomTorsionForce(energy_expression)
-        custom_torsion_force.addGlobalParameter("k", int(self.force_const))
-        custom_torsion_force.addGlobalParameter("periodicity", 1)
-        custom_torsion_force.addGlobalParameter("theta0", math.radians(deg))
-        custom_torsion_force.addTorsion(int(datoms[0]), int(datoms[1]), int(datoms[2]), int(datoms[3]))     
-        system.addForce(custom_torsion_force)
 
-
-        if(self.dict_params is not None):
-           dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
-           count = 0
-           for k,v in self.dict_params.items():
-               
-               PK_IDIVF, PHASE, PN = v
-               #print("k,v",k,v,PK_IDIVF, PHASE, PN)
-               dih.addTorsion(int(datoms[0]), int(datoms[1]), int(datoms[2]), int(datoms[3]), PN, math.radians(PHASE)*radians, PK_IDIVF*kilojoules_per_mole*4.184)
-               count += 1        
-
-        integrator = LangevinIntegrator(300*kelvin, 1/picosecond, 0.002*picoseconds)
-        simulation = Simulation(modeller.topology, system, integrator)
-        simulation.context.setPositions(modeller.positions)
-
-        if self.dihedral_potE == "0":
+    energy_expression = "k*(1-cos(periodicity*theta-theta0))"
+    custom_torsion_force = CustomTorsionForce(energy_expression)
+    custom_torsion_force.addGlobalParameter("k", int(self.force_const))
+    custom_torsion_force.addGlobalParameter("periodicity", 1)
+    custom_torsion_force.addGlobalParameter("theta0", math.radians(deg))
+    custom_torsion_force.addTorsion(int(self.torsions[0]), int(self.torsions[1]), int(self.torsions[2]), int(self.torsions[3]))     
+    system.addForce(custom_torsion_force)
+    """
         
-          dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
+    #enters only after fitting
+    #we basically define new dihedral parameter set
+    #this actually doesnt care what the values as since we will update them later on
+    #it basically makes sure our FF has these dihedrals
+    if(self.dict_params is not None):
+        dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
+        count = 0
+        for k,v in self.dict_params.items():
+               
+            PK_IDIVF, PHASE, PN = v
+            #print("k,v",k,v,PK_IDIVF, PHASE, PN)
+            dih.addTorsion(int(self.torsions[0]), int(self.torsions[1]), int(self.torsions[2]), int(self.torsions[3]), PN, math.radians(PHASE)*radians, PK_IDIVF*kilojoules_per_mole*4.184)
+            count += 1        
+
+    #define systems
+    integrator = LangevinIntegrator(300*kelvin, 1/picosecond, 0.002*picoseconds)
+    #simulation = Simulation(modeller.topology, system, integrator)
+    #simulation.context.setPositions(modeller.positions)
+    simulation = Simulation(modeller.topology, system, integrator)
+    simulation.context.setPositions(modeller.positions)
+    
+    
+    #we defined custom torsion FF set  
+    #now we need to update the simulation context, 
+    #put these new torsion into it, 
+    #and set the any parameter to zero 
+    if self.dihedral_potE == "0":
+        
+        dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
           
-          for i in range(dih.getNumTorsions()):
+        for i in range(dih.getNumTorsions()):
             
             particle1, particle2, particle3, particle4, periodicity, phase, k = dih.getTorsionParameters(i)
             ##############################
             #GET ORIGINAL PARAMETERS HERE
             ##############################
                                
-            if particle2 == int(datoms[1]) and particle3 == int(datoms[2]):                         
-                 dih.setTorsionParameters(i, particle1, particle2, particle3, particle4, 1, 0, 0)
-                 dih.updateParametersInContext(simulation.context)
+        if particle2 == int(self.torsions[1]) and particle3 == int(self.torsions[2]):                         
+            dih.setTorsionParameters(i, particle1, particle2, particle3, particle4, 1, 0, 0)
+            dih.updateParametersInContext(simulation.context)
                  
-            elif particle2 == int(datoms[2]) and particle3 == int(datoms[1]):                              
-                 dih.setTorsionParameters(i, particle1, particle2, particle3, particle4, 1, 0, 0)
-                 dih.updateParametersInContext(simulation.context)
-                
-              
-            else:
-              pass
-        else:
-          pass
-
-        o_tstr="_mm.pdb"
-        if(self.dict_params is not None):
-          o_tstr="_mm_fit.pdb" 
-          dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
-          a = (dih.getNumTorsions() - 1) - count
-          b = 0
-          for k,v in self.dict_params.items():
-            PK_IDIVF, PHASE, PN = v
-            b += 1
-
-            dih.setTorsionParameters(a+b, particle1, particle2, particle3, particle4, PN, math.radians(PHASE)*radians, PK_IDIVF*kilojoules_per_mole*4.184)
+        elif particle2 == int(self.torsions[2]) and particle3 == int(self.torsions[1]):                              
+            dih.setTorsionParameters(i, particle1, particle2, particle3, particle4, 1, 0, 0)
             dih.updateParametersInContext(simulation.context)
           
-          dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
-                            
-        simulation.minimizeEnergy(tolerance=float(self.opt_tol)*kilojoule/(nanometer*mole), maxIterations=int(1000000))
-        energy_kcal =  (simulation.context.getState(getEnergy=True).getPotentialEnergy()) / kilocalories_per_mole
+        else:
+            pass
+    else:
+        pass
 
-        self.potential_energy.append(energy_kcal)
-        self.torsions.append(molfname.split('dih_')[-1].split('_deg')[0])
+    #after we set all to zero, and updating the context
+    #we can now use fitted values we computed 
+    if(self.dict_params is not None):
+       dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
+       a = (dih.getNumTorsions() - 1) - count
+       b = 0
+       for k,v in self.dict_params.items():
+          PK_IDIVF, PHASE, PN = v
+          b += 1
 
-        
-        minpositions = simulation.context.getState(getPositions=True).getPositions()
-        ofile=os.path.join(self.outdir, molfile.split('/')[-1].split('.')[0]+o_tstr)
-        app.PDBFile.writeFile(modeller.topology, minpositions, open(ofile, 'w'))
-        
-
-        minposition=np.array(minpositions)
-        minpos=np.zeros_like(minpositions,dtype=float)
-        for ii,cq in enumerate(minpositions):
-            xyz=np.array([float(str(crd).split(' ')[0]) for crd in np.array(cq)])
-            minpos[ii]=xyz
+          dih.setTorsionParameters(a+b, particle1, particle2, particle3, particle4, PN, math.radians(PHASE)*radians, PK_IDIVF*kilojoules_per_mole*4.184)
+          dih.updateParametersInContext(simulation.context)
+          
+       dih = [f for f in system.getForces() if isinstance(f, PeriodicTorsionForce)][0]
 
 
-  
-    return  self.potential_energy, self.torsions, minpos
+    energy_kcal =  (simulation.context.getState(getEnergy=True).getPotentialEnergy()) / kilocalories_per_mole
+
+    
+    return energy_kcal
+    
   
   
   

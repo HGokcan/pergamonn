@@ -12,7 +12,7 @@ import io
 from pergamonn_parametrize.conformer_generator_aimnet import conformer_generator
 from pergamonn_parametrize.fit_to_aimnet import fit2aimnet
 from pergamonn_parametrize.get_dict_params import get_dict_params
-from pergamonn_parametrize.perform_param_mm import perform_mm
+from pergamonn_parametrize.perform_param_mm import get_mm_ener
 from pergamonn_parametrize.build_topology import new_topology
 from pergamonn_parametrize.param_utils import plot_all
 from pergamonn_parametrize.param_utils import create_dir
@@ -70,6 +70,8 @@ class calculation_settings():
        self.json_out='pergamonn_parametrize.json'
        self.final_ener_dict=dict()
        
+       self.modelpath=None
+       
     def read_config(self,config_file):
          config = yaml.load(open(config_file).read(), Loader=yaml.SafeLoader)
         
@@ -118,6 +120,12 @@ class calculation_settings():
          
          if('json_out' in config.keys()):  self.json_out=config['json_out']
          
+         cdir = os.path.dirname(os.path.abspath(__file__))
+         root=os.path.abspath(os.path.join(cdir, os.pardir))
+         aimdir=os.path.join(root,'aimnet_models')
+         modelfile='aimnet2_'+self.model_name+'-d3_'+str(self.model_no)+'.jpt' #aimnet2_wb97m-d3_0.jpt
+         self.modelpath=os.path.join(aimdir,modelfile)
+         
 class parametrize:
 
     def __init__(self,settings):
@@ -132,6 +140,8 @@ class parametrize:
        
        self.fmax=float(settings.fmax)
        self.model=settings.model
+       self.model_name=settings.model_name
+       
        self.isensemble=settings.isensemble
        self.model_no=settings.model_no #0,
        self.calculator=settings.calculator
@@ -169,8 +179,13 @@ class parametrize:
        self.plot=settings.plot
        self.model_name=settings.model_name
        self.json_out=settings.json_out
+       self.modelpath=settings.modelpath
+       
+       self.min_positions=None
+       self.min_topologies=None
+       self.ener_dict=dict()
           
-    def get_ener_values(self,outs):
+    def get_ener_values0(self,outs):
     
         #self.aim_energies=np.array(outs[0][2])
         #self.Emm=np.array(outs[0][3])
@@ -211,28 +226,41 @@ class parametrize:
         self.registered_ff_list=None
         self.torsion_list=None
         
-        
-         
+    def get_ener_values(self,ener_dict):    
+    
+        self.Erel_mm=[]
+        self.Erel_aimnet=[]
+        self.degrees=[]
+        self.tor_ids=[]
+
+        for sdf,v1 in ener_dict.items():
+            for tor,v2 in v1.items():
+                degrees=list(v2.keys())
+                Eaimnet=[v2[x]['Eaimnet'] for x in degrees]
+                Emm=[v2[x]['Emm'] for x in degrees]   
+                
+                self.Erel_mm.append(Emm)
+                self.Erel_aimnet.append(Eaimnet)
+                self.degrees.append(degrees)
+                self.tor_ids.append(tor)
+          
     def generate_conformers(self):       
 
-       generator=conformer_generator(self.insdf,
+       generator=conformer_generator(self.insdf,self.modelpath,
                                      degree_step=self.degree_step,
                                      in_torsion=self.torsion_inputs,
                                      optimize=self.optimize,
                                      fmax=self.fmax,
-                                     model=self.model,
-                                     calculator=self.calculator,
-                                     isensemble=self.isensemble,
-                                     model_no=self.model_no,
-                                     is_qbc=self.is_qbc,
                                      mm_ff=self.mm_ff,
                                      mm_opt_tol=self.mm_opt_tol,
                                      savedir=self.savedir)
-                              
-       outs,self.small_ff_options,self.registered_ff,self.torsion_with_symbols,self.pdbfiles=generator.run()
+
+       minpdbs,energies_aim,energies_mm,self.ener_dict,self.registered_ff,pos,top=generator.run()
        
        if(self.optimize):
-          self.get_ener_values(outs)
+          #self.get_ener_values(ener_dict)
+          self.min_positions=pos
+          self.min_topologies=top
 
 
     def fit_mm2aim(self):
@@ -243,177 +271,42 @@ class parametrize:
         tordirlist=[]
 
         json_dict=dict()
-        #for i in range(0,self.Emm.shape[0],1):
-        for i in range(0,len(self.Emm),1):
-        
-            emm2fit=[float(e) for e in self.Erel_mm[i]]
-            eaim2fit=[float(e) for e in self.Erel_aimnet[i]]
-            dih2fit=[float(d) for d in self.degrees[i]]
-            tid2fit=[t for t in self.tor_ids[i]][0].split('_')
-            
-            tid=str(','.join(tid2fit))
 
-            newtordir=str('_'.join(tid2fit))
-            print('  Fitting for torsion: [%s,%s,%s,%s]'%(tid2fit[0],tid2fit[1],tid2fit[2],tid2fit[3]), file=sys.stdout , flush=True)
-            
-            if(newtordir not in tordirlist): tordirlist.append(newtordir)
-            
-            
-            figname=self.insdf.split('/')[-1].split('.')[0]+'_'+str('_'.join(tid2fit))
-            
-            figtitle=os.path.join(self.savedir,figname)
-
-            if(tid2fit not in torsion_list): torsion_list.append(tid2fit)
-    
-            new_fitdir=os.path.join(self.fit_results_dir,str('_'.join(tid2fit)))
-            if(not os.path.exists(new_fitdir)): os.mkdir(new_fitdir)
-            
-            
-            paramout=new_fitdir+'/'+str('_'.join(tid2fit)) #figtitle
-
-            fitter=fit2aimnet(self.savedir,paramout,
-                              eaim2fit,
-                              dih2fit,
-                              emm2fit)  
-                               
-            multiplicity,phase_offset,fitted_coefficients,min_err_id=fitter.run()
-
-            min_nfunctions=self.nfunctions
-            
-
-            if(int(self.nfunctions)!=int(min_err_id)):
-               print('\n', file=sys.stdout , flush=True) 
-               print('  nfuctions is requested as %d'%(int(self.nfunctions)), file=sys.stdout , flush=True)
-               print('  but nfunctions=%s gives min RMSE.'%(int(min_err_id)), file=sys.stdout , flush=True)
-               print('  Replacing nfunctions with %d'%(int(min_err_id)), file=sys.stdout , flush=True)
-               
-               min_nfunctions=int(min_err_id)
-
-            
-            fit_fname=str('_'.join(tid2fit))
-            best_fit_file=new_fitdir+'/'+fit_fname+'_fitted_coefficients_'+str(min_err_id)+'.dat'
-            cp_best_fit_file=self.savedir+'/'+fit_fname+'_fitted_coefficients_'+str(min_err_id)+'.dat'
-            shutil.copy(best_fit_file,cp_best_fit_file)
-            
-            getparam=get_dict_params(fitted_coefficients,
-                                     phase_offset,
-                                     multiplicity,
-                                     dih2fit,
-                                     emm2fit,
-                                     nfunctions=min_nfunctions)
-
-            dict_params,enervals=getparam.run()
-
-            dict_params_list.append(dict_params)
-    
-
-            infiles=self.ofiles[i]
-            reg_ff=list(np.array(self.registered_ff[i]).flatten())
-            registered_ff_list.append(reg_ff[0])
-
-            print('\n', file=sys.stdout , flush=True)
-            print('  %12s\n'%('Running MM with fitted values'), file=sys.stdout , flush=True)
-            mm_minimizer=perform_mm(molfiles=infiles,
-                                    moldir=self.savedir,
-                                    force_field=self.mm_ff,
-                                    dihedral_potE=self.dihedral_potE,
-                                    force_const=self.force_const,
-                                    opt_tol=self.mm_opt_tol,
-                                    outdir=self.savedir,
-                                    small_ff_options=self.small_ff_options,
-                                    registered_ff=reg_ff,
-                                    dict_params=dict_params)
-
-
-            mmener_kcal_fit,mm_torsions_fit,mm_pos_fit=mm_minimizer.run()
-            mmener_fit=[(float(str(e).split(' ')[0]))/627.51 for e in np.array(mmener_kcal_fit)]
-            
-            for mme in mmener_fit:
-                print('  %-3s = %8.6f'%('Emm',float(mme)), file=sys.stdout , flush=True)
+        for sdf,v1 in self.ener_dict.items():
+            for tor,v2 in v1.items():
+                dih2fit=list(v2.keys())
                 
-            Erel_mm_fit=[]
-            for i,ener in enumerate(mmener_fit):
-                enermm=ener
-                mine_mm=min(mmener_fit)
-                rel_mm=(enermm-mine_mm)*627.51
-                Erel_mm_fit.append(rel_mm)
+                eaim2fit=[v2[x]['Eaimnet'] for x in dih2fit]
+                emm2fit=[v2[x]['Emm'] for x in dih2fit]
+                tid2fit=tor.split('_')
+                print('  Fitting for torsion: [%s,%s,%s,%s]'%(tid2fit[0],tid2fit[1],tid2fit[2],tid2fit[3]), file=sys.stdout , flush=True)
 
-            Erel_mm_fit=np.array(Erel_mm_fit)
+                figname=sdf.split('/')[-1].split('.')[0]+'_'+tor
+                figtitle=os.path.join(self.savedir,figname)
+                new_fitdir=os.path.join(self.fit_results_dir,tor)
+                if(not os.path.exists(new_fitdir)): os.mkdir(new_fitdir)
+                paramout=new_fitdir+'/'+tor 
 
 
-            new_tid=tid
-            for twsym in self.torsion_with_symbols:
-                tsym=twsym.split('-')
-                twsym_dih=''
-                for _i, ts in enumerate(tsym): 
-                    tdigits=''.join(_x for _x in ts if _x.isdigit())
-                    twsym_dih=twsym_dih+tdigits
-                    if(_i!=len(tsym)-1): twsym_dih=twsym_dih+','               
-                if(tid==twsym_dih) :  new_tid=twsym  
-                                   
-            final_dict=dict()
-            
-            print('\n', file=sys.stdout , flush=True)
-            print('  %12s\n'%('Final relative energies'), file=sys.stdout , flush=True)
-            print('  %5s %3s %5s %3s %5s %3s %7s'%('Dih','|','Eaim','|','Emm','|','Emm_fit'), file=sys.stdout , flush=True)
-            for i,dv in enumerate(dih2fit):
-                e0=eaim2fit[i]
-                e1=emm2fit[i]
-                e2=Erel_mm_fit[i]
-                #aimnet: eaim2fit
-                #mm: emm2fit
-                #mm fitted: Erel_mm_fit
-                wrtstr='  '+'{:>7.1f}'.format(dv)+' | '+'{:>7.2f}'.format(e0)+' | '+'{:>7.2f}'.format(e1)+' | '+'{:>7.2f}'.format(e2)
-                print(wrtstr, file=sys.stdout , flush=True)
+                fitter=fit2aimnet(self.savedir,paramout,
+                                  eaim2fit,
+                                  [float(d) for d in dih2fit],
+                                  emm2fit)  
+                              
+                multiplicity,phase_offset,fitted_coefficients,min_err_id,fit_curve_dict=fitter.run()
+                min_nfunctions=self.nfunctions
                 
-                current_dict=dict()
-                #current_dict['dihedral']=dv
-                current_dict['E'+self.model+'_'+self.model_name]=e0
-                current_dict['Emm_'+self.mm_ff]=e1
-                current_dict['Emm_'+self.mm_ff+'_new']=e2
-                final_dict[str(dv)]=current_dict
-            
-            final_dict['coefficient file']=fit_fname+'_fitted_coefficients_'+str(min_err_id)+'.dat'
                 
-            if(self.plot):
-                  
-               plot_all(dih2fit,eaim2fit,emm2fit,enervals,Erel_mm_fit,new_tid,figtitle)
-               final_dict['fitting results']=str(figtitle+"_fitting.png").split('/')[-1]
-               
+                plot_all([float(d) for d in dih2fit],
+                          eaim2fit,
+                          emm2fit,
+                          fit_curve_dict,
+                          tor,
+                          figtitle,
+                          self.mm_ff)
 
-            json_dict[new_tid]=final_dict
-            
-            #move file
-            
-            for f in infiles:
-              fname=f.split("/")[-1].split(".sdf")[0]
-              tordest=fname.split("dih_")[-1].split("_deg")[0]
-              tordir=os.path.join(self.savedir,tordest)
-
-              srcf=os.path.join(self.savedir,fname+".sdf")
-              destf=os.path.join(tordir,fname+".sdf")
-              os.rename(srcf,destf)
-
-              srcf=os.path.join(self.savedir,fname+"_mm_fit.pdb")
-              destf=os.path.join(tordir,fname+"_mm_fit.pdb")
-              os.rename(srcf,destf)
-
-            
-            print('\n', file=sys.stdout , flush=True)
-            if(i<len(self.Emm)): print('%s\n'%("-"*80), file=sys.stdout , flush=True) 
-            
-        #move directories
-        for tdir in tordirlist:
-            srcd=os.path.join(self.savedir,tdir)
-            desd=os.path.join(self.molfiles_dir,tdir)
-            shutil.move(srcd,desd)
-                    
-        self.dict_params_list=dict_params_list
-        self.registered_ff_list=registered_ff_list
-        self.torsion_list=torsion_list
         
-        return json_dict
-        
+                
     def build_top_crd(self): 
           
        top_builder=new_topology(self.insdf,
@@ -432,17 +325,19 @@ class parametrize:
         #generate conformers and minimize them with aimnet and MM
         print('GENERATING CONFORMERS AND MINIMIZING\n', file=sys.stdout , flush=True)
         self.generate_conformers()
+        
+       
         print('\n', file=sys.stdout , flush=True)
         print('%s\n'%("*"*80), file=sys.stdout , flush=True)
 
         print('FITTING MM TO AIMNET\n', file=sys.stdout , flush=True)
         #perform fitting
-        final_dict=self.fit_mm2aim()
+        self.fit_mm2aim()
 
         print('\n', file=sys.stdout , flush=True)
         print('%s\n'%("*"*80), file=sys.stdout , flush=True)
         
-        
+        """
         try:
            to_unicode = unicode
         except NameError:
@@ -472,7 +367,8 @@ class parametrize:
         #I have problem in frcmod generation
         #self.build_top_crd()
         
-        
+        """
+                
 class parametrizer:
 
   def __init__(self,config=None, 
@@ -531,22 +427,8 @@ class parametrizer:
       calc_config['is_qbc']=self.settings.is_qbc 
       
       self.model_names=[self.settings.model_name]
-            
-      get_models=get_calculator(self.settings.model,
-                                sol_model_name=None,
-                                gas_model_name=self.settings.model_name,
-                                esol=False,
-                                egas=True,
-                                isensemble=self.settings.isensemble,
-                                model_no=self.settings.model_no,
-                                is_qbc=self.settings.is_qbc,
-                                is_NB=False)  
-                                   
-
-      _calc,self.model_file_names=get_models.run()
-
-      self.settings.calculator=_calc[0]
-            
+ 
+                  
       print_header(print_config)
       
      

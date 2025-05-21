@@ -246,6 +246,8 @@ class fit2aimnet:
                  
       all_rmse=[]   
       all_rmse_index=[] 
+         
+      fit_curve_dict=dict()
            
       for run_index, sequence in enumerate(run_sequences, start=1):
           # Select elements based on the current sequence
@@ -274,7 +276,10 @@ class fit2aimnet:
           # Save fitted_curve and fitted_coeff to files
           curve_file_name = f"{self.coeff_file_name}_fitted_curve_{run_index}.dat"
           coeff_file_name = f"{self.coeff_file_name}_fitted_coefficients_{run_index}.dat"
-
+          #fit_curve_files.append(curve_file_name)
+          
+          fit_curve_dict[run_index]=[self.ref_phis,fitted_curve,rmse]
+          
           #save rmse
           with open(rmse_file_name, 'a') as f_rmse:   
                f_rmse.write(f"{run_index}\t{rmse}\n")  
@@ -282,8 +287,9 @@ class fit2aimnet:
           # Save fitted curve
           with open(curve_file_name, 'w') as f_curve:
               for phi, energy in zip(self.ref_phis, fitted_curve):  # Assuming first fitted curve
-                  f_curve.write(f"{phi} {energy}\n")
-
+                  f_curve.write(f"{phi} {energy}\n")    
+                  
+         
           # Save fitted coefficients
           with open(coeff_file_name, 'w') as f_coeff:
               # Write header line
@@ -305,7 +311,7 @@ class fit2aimnet:
       min_err_id=all_rmse_index[mini]
 
        
-      return multiplicity_list,phase_offset_list,fitted_coefficients_list,min_err_id
+      return multiplicity_list,phase_offset_list,fitted_coefficients_list,min_err_id,fit_curve_dict
     
     
           
