@@ -2,21 +2,32 @@
 
 `--calc binding` estimates how strongly a ligand binds to a protein, from NNP energies:
 
+The energy is a **proxy** to the binding energy, not a binding free energy: it is the sum of electronic energy terms of interaction, desolvation of ligand, and ligand's conformational change upon binding .
+
 **E_binding_proxy = E_interaction + E_desolvation + E_conformation**
 
-It is a **proxy**, not a binding free energy: it is a sum of electronic energy terms, with
-**no entropy**, no explicit solvent and no sampling. Use it to rank poses and ligands of the
-same system, not as an absolute ΔG.
+There is no explicit solvent, no sampling, and **no entropy** term. 
 
-One run takes a protein and its ligands (several protein–ligand pairs are allowed) and does
-everything in one go, in memory: MM minimization, the pocket, the bound conformation of the
-ligand, the three energy terms. Nothing is written until the end.
+It can be used to rank poses and ligands of the same system after molecular docking, and should not be confused with an absolute ΔG.  
+
+One run takes a protein and its poses/ligands (several protein–ligand pairs are allowed) and does
+everything in one go in memory:
+   * Identifying residues within the cutoff using all bound ligands
+   * MM minimization (to ensure no steric clash exists),
+   * Extraction of the pocket (residues within a cutoff),
+   * Calculations of the bound conformation (all torsions are restrained to ensure proper bound conformer)
+   * Local ligand conformational strain energy
+   * Desolvation energy (electronic)
+
+Nothing is written until the end.
+
+**Energy Terms:**
 
 | term | what it is | model |
 |---|---|---|
 | `E_interaction` | E(PL) − E(P) − E(L) in the gas phase, at the bound geometry | `model_name` (default `aimnet2-2025`) |
-| `E_desolvation` | E_gas(L) − E_CPCM(L) of the bound ligand: the price of taking it out of water | gas model and `b973c_cpcm` |
-| `E_conformation` | E_CPCM(bound) − E_CPCM(local minimum): the strain of the bound conformer | `b973c_cpcm` |
+| `E_desolvation` | E_gas(L) − E_CPCM(L) of the bound ligand: penalty, the price of taking it out of water | gas model and `b973c_cpcm` |
+| `E_conformation` | E_CPCM(bound) − E_CPCM(local minimum): penalty, the strain of the bound conformer | `b973c_cpcm` |
 
 `E_desolvation` is positive (desolvating costs energy) and `E_conformation` is positive (the
 bound conformer sits above its own minimum); `E_interaction` is negative for a ligand that
@@ -28,7 +39,7 @@ binds. The cofactor, when there is one, is part of **P**.
 inpdir: pairs                # <name>_protein.pdb + <name>_ligands.sdf [+ <name>_cofactor.sdf]
 model_name: aimnet2-2025     # the gas model; CPCM is always b973c_cpcm (water)
 device: cpu                  # cpu | gpu | cuda:N
-rcut: 8.0                    # pocket: sphere radius = rcut + half the ligand-box diagonal
+rcut: 8.0                    # pocket: sphere radius = rcut + half the ligand(s) bounding box diagonal
 opt_in_pocket: False         # the default route: the ligand alone, torsions held
 savedir: binding_run
 logfile: binding_run.log
@@ -40,11 +51,13 @@ pergamonn --calc binding --config binding.yaml
 
 ## Input
 
-The protein is used **as it is**: its hydrogens decide the protonation states, and its chain
-ends must be NH₃⁺ / COO⁻ (or ACE / NME caps), otherwise the run stops. Ligands come with
-explicit hydrogens.
+* The pipeline does not handle unprotonated species. It is the user's responsibility to provide protonated protein/cofactor/ligand.
+* If the ends of the protein is not NH₃⁺ / COO⁻ (or ACE / NME caps), the run stops since the classical forcefields can identify only the zwitterion or ACE/NME caps. 
+* If cofactor exists, the SDF file of it should also be provided, which means that the pdb file should contain pure protein, not protein+cofactor.  
+* Ligands should be in SDF files, and come with explicit hydrogens.
+* Protein PDB files should be named as ***_protein.pdb**, and ligand files should be ***_ligands.sdf** to ensure the protein-ligand matching. If cofactor exists it should be named as ***cofactor.sdf**.
 
-Three ways to say what to compute, in this order of precedence:
+Three ways to provide input files, in this order of precedence:
 
 | keys | what it reads |
 |---|---|
@@ -56,32 +69,37 @@ Paths are relative to `parentdir` (default: the folder you run from). The protei
 must be unique: they name the outputs, with a trailing `_protein` removed
 (`tyk2_protein.pdb` → `tyk2`).
 
-**Cofactors.** Any hetero group in the PDB that is not a ligand, a water or an ion must be
-given as an SDF (`cofactor_sdf`, or `<name>_cofactor.sdf`): PERGAMONN takes its bonds,
-charge and protonation from that file. A hetero group without one stops the run, so a
-cofactor can never be guessed wrongly. Crystal waters are removed (`keep_water: True` keeps
-them) and ions are kept.
+**Cofactors.** Any hetero group in the PDB that is not a ligand must be
+given as an SDF (`cofactor_sdf`, or `<name>_cofactor.sdf`): PergamoNN takes its bonds,
+charge and protonation from that file. A hetero group without this SDF file stops the run, so a
+cofactor can never be guessed wrongly. 
+
+* NEEDS CHECKING: Crystal waters are removed (`keep_water: True` keeps them) and ions are kept.
 
 ## How it is computed
 
 ### 1. The pocket, once per pair
 
 The box over **all** ligands of the SDF is built first, and the pocket sphere is its centre
-with radius **R = `rcut` + d**, where d is half the box diagonal. So `rcut` is the distance
+with radius **R = `rcut` + d**, where d is half the bounding box diagonal. So `rcut` is the distance
 kept around the ligand region, not the radius itself. The more the poses are spread out, the
 larger d and the larger the pocket.
+
+<p align="center">
+  <img src="binding_sphere.png" alt="Identifying the bounding sphere" width="900">
+</p>
 
 The residues whose atoms fall inside the sphere are only the starting set; two repairs along
 the chain follow:
 
 | step | setting | what it does |
 |---|---|---|
-| direct hits | — | every residue with at least one atom inside the sphere |
-| extension | `pocket_extend` (1) | adds that many residues on **each** side of every selected residue |
-| gap filling | `pocket_fill_gap` (3) | fills a gap of at most that many residues between two selected stretches |
+| direct hits | — | Every residue with at least one atom inside the sphere |
+| extension | `pocket_extend` (1) | Adds that many residues on **each** side of every selected residue to capture peptide bonds and short range interactions. |
+| gap filling | `pocket_fill_gap` (3) | Fills a gap of at most that many residues between two selected stretches. This ensures the continuity of the residues within the sphere. |
 
 Without them the cut often falls right next to a selected side chain, leaving one-residue
-islands, more cut bonds and more cap hydrogens. The results report both counts:
+islands, more cutted bonds and more cap hydrogens instead of peptide bonds. The results report both counts:
 `n_residues_in_sphere` (direct hits) and `n_residues` (what is actually cut out). Setting
 both to 0 makes them equal.
 
@@ -91,9 +109,10 @@ protein atoms in the same order, which is what makes the energies comparable.
 
 ### 2. MM minimization (OpenMM)
 
-Each protein–ligand(–cofactor) complex is minimized before the pocket is cut:
+Each protein–ligand(–cofactor) complex is minimized before the pocket is cut to ensure there is no steric clashes:
 
-- **Protein**: Amber `ff14sb`. **Ligand and cofactor**: GAFF 2.11 (`ligand_ff: openff-2.x`
+- **Protein**: Amber `ff14sb`.
+- **Ligand and cofactor**: GAFF 2.11 (`ligand_ff: openff-2.x`
     selectable), with **NAGL** charges (`openff-gnn-am1bcc-1.0.0.pt`); AM1-BCC through
     sqm/antechamber only if NAGL fails.
 - **Implicit solvent**: OBC2 (`implicit: none` for vacuum).
@@ -114,14 +133,12 @@ The pocket charge is the sum of the MM residue charges.
 
 ### 4. The bound conformation
 
+After the minimization with classical force field, we still need to optimize the poses/ligands. It can be done in two different ways; (1) optimizing ligand along with the pocket, and (2) optimizing only the pose/ligand while preserving torsional profile. The first option is a time consuming process (pocket+ligand, large number of atoms), which can become a bottleneck in calculations. Instead, we can perform minimization on poses/ligands while torsional restraints are applied to all rotatable bonds. This will ensure we will have correct bounding pose while bonds and angles are relaxed. Both options are implemented and can be controlled as explained below.
+
 | `opt_in_pocket` | what is optimized | model |
 |---|---|---|
-| `False` (default) | the ligand alone in CPCM, with **all rotatable heavy-atom torsions held** at their MM values. Bonds, angles and the hydrogen torsions relax to the NNP | `b973c_cpcm` |
-| `True` | the **pocket + ligand together**: the ligand and the side chains (everything but CA, C, N, O) of the amino acids within a sphere of `free_cutoff` + d are free, all else is frozen. The optimized ligand is the bound conformation | `b973c_cpcm_nb` |
-
-`opt_in_pocket: True` relaxes the pose inside the pocket, which is more realistic and much
-more expensive (a pocket is thousands of atoms). It needs the neighbour-list CPCM model
-`b973c_cpcm_nb`, whose file is not in the public release and has to be copied in by hand.
+| `False` (default) | the ligand alone in CPCM, with **all rotatable heavy-atom torsions held** at their MM values (restraints on torsions). Bonds, angles and the hydrogen torsions relax to the NNP | `b973c_cpcm` |
+| `True` | the **pocket + ligand together**: the ligand and the side chains (everything but CA, C, N, O) of the amino acids within a sphere of `free_cutoff` + d are free, all else is frozen. The optimized ligand is the bound conformation | `b973c_cpcm` |
 
 ### 5–7. The energies
 
@@ -129,23 +146,22 @@ more expensive (a pocket is thousands of atoms). It needs the neighbour-list CPC
 the pocket with the bound ligand (PL), the pocket alone (P), and the bound ligand alone (L).
 Because P and PL share one geometry, the large absolute energies cancel.
 
-`E_desolvation` and `E_conformation` then come from the CPCM model, on the bound ligand and on
-its local minimum (an unrestrained CPCM minimization started from the bound conformer).
+`E_desolvation` and `E_conformation` then come from the gas and CPCM models, on the bound ligand and on
+its local minimum (an unrestrained CPCM minimization found us the bound conformer as explained at 4 above).
 
 `only_inter: True` stops after `E_interaction`: no desolvation, no conformation, no proxy.
 
 ## Engines and devices
 
-`engine: batched` (default) optimizes every ligand of a file at once, on the CPU or a GPU.
-`engine: ase` runs ASE LBFGS, one molecule at a time, on the CPU.
+`engine: batched` (default) optimizes every pose/ligand in a file at once (batched), on the CPU or a GPU.
 
-**Use the default `batched`.** The batched engine holds the restraints exactly; ASE's
-`FixInternals` has to loosen its `epsilon` on a flexible ligand (the torsions of one rotatable
-bond come as several dihedrals, which makes the constraint set nearly linearly dependent), so
-it holds them about four orders of magnitude less tightly. PERGAMONN retries with `epsilon`
-×10 up to seven times and reports the value that worked as `bound.ase_epsilon`; a note appears
-if the deviation exceeds `restrain_tol_deg`. `engine: ase` is there to cross-check the batched
-engine and for small molecules.
+`engine: ase` runs ASE LBFGS, one molecule at a time, on the CPU. 
+
+For practical purposes, the use of `batched` engine is strongly suggested over `ase` engine.
+If restrained minimization fails with ASE, PergamoNN retries with `epsilon`×10 up to seven times.
+This result in the reduction of `epsilon` of ASE's `FixInternals`. 
+PergamoNN reports the value that worked as `bound.ase_epsilon`; a note appears
+if the deviation exceeds `restrain_tol_deg`. 
 
 `device` (and `gpuid`) set the device of the NNP; `mm_device` is the OpenMM platform. They are independent: the
 MM step can run on the CPU while the NNP runs on a GPU.
@@ -154,13 +170,13 @@ MM step can run on the CPU while the NNP runs on a GPU.
 
 | key | meaning | default |
 |---|---|---|
-| `inpdir` / `protein_pdb` + `in_sdf` + `cofactor_sdf` / `pairs`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PERGAMONN](usage.md)) | |
+| `inpdir` / `protein_pdb` + `in_sdf` + `cofactor_sdf` / `pairs`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PergamoNN](docs/usage.md)) | |
 | `pickle_out` | file name | `pergamonn_binding_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
 | `structures_dir` | folder of the output structures (in `savedir`) | `binding_structures` |
-| `model` / `model_name` | `aimnet` / the **gas** model; CPCM is always `b973c_cpcm` | `aimnet` / `aimnet2-2025` |
+| `model` / `model_name` | `aimnet` / the **gas** model; CPCM is always `b973c_cpcm`. Both models should be at b97-3c level of theory. | `aimnet-b973c` / `aimnet2-2025 (default)` |
 | `ensemble`, `model_no` | gas model: the ensemble, or one member | `True`, `0` |
-| `device`, `gpuid`, `batchsize_atoms` | the NNP ([Running PERGAMONN](usage.md#device-and-batch-size)) | `cpu` |
+| `device`, `gpuid`, `batchsize_atoms` | the NNP ([Running PergamoNN](docs/usage.md#device-and-batch-size)) | `cpu` |
 | `rcut` | pocket: R = `rcut` + half the ligand-box diagonal (Å) | `8.0` |
 | `pocket_extend`, `pocket_fill_gap` | chain repairs of the selection (residues) | `1`, `3` |
 | `opt_in_pocket` | optimize the pocket + ligand instead of the ligand alone | `False` |
@@ -173,7 +189,7 @@ MM step can run on the CPU while the NNP runs on a GPU.
 | `epsilon` | `engine: ase`: FixInternals projection threshold | `1.0e-7` |
 | `only_inter` | stop after `E_interaction` | `False` |
 | `protein_ff`, `ligand_ff` | MM force fields (`gaff-2.11` or `openff-2.x`) | `ff14sb`, `gaff-2.11` |
-| `charge_methods` | charge methods, in order | `[nagl, am1bcc]` |
+| `charge_methods` | charge methods in MM parametrization of ligand/cofactor, in order | `[nagl, am1bcc]` |
 | `implicit` | implicit solvent of the MM step (`obc2` or `none`) | `obc2` |
 | `mm_restrain`, `mm_k_restraint` | MM positional restraints (`backbone`, `heavy`, `none`; kJ/mol/nm²) | `backbone`, `100` |
 | `mm_nsteps`, `mm_tolerance` | MM minimization steps and tolerance (kJ/mol/nm) | `1000`, `10` |
@@ -233,7 +249,7 @@ cofactor.
 ### The file itself
 
 The results file is a pickle of plain python objects only — dicts, lists, floats, ints,
-strings, bools and `None` — so it is read back anywhere, without PERGAMONN, numpy or RDKit:
+strings, bools and `None` — so it is read back anywhere, without PergamoNN, numpy or RDKit:
 
 ```python
 import pickle
@@ -243,7 +259,7 @@ with open('binding_out/pergamonn_binding_results.pkl', 'rb') as fh:
 ```
 
 Beside the input blocks the file has one reserved key, `timings`, with the stages and parts of
-the run and the machine it ran on ([Timings](usage.md#timings)). Everything else at the top
+the run and the machine it ran on ([Timings](docs/usage.md#timings)). Everything else at the top
 level is a protein name, so a reader that walks the results skips that one key:
 
 ```python
@@ -254,23 +270,13 @@ A rerun merges into the file: the blocks of the input files it computed are repl
 others are kept, and `timings` describes the last run. `overwrite_pickle: True` rewrites the
 file instead.
 
-
-**Structures** in `structures_dir`, with XXX the protein name and Y the ligand:
-
-| file | content |
-|---|---|
-| `XXX_Y_pocket_min.pdb` (`_pocket_opt.pdb` with `opt_in_pocket`) | the pocket, protein residues only, with its cap hydrogens |
-| `XXX_Y_cofactor_min.sdf` (`_opt.sdf`) | the cofactor, when the pair has one |
-| `XXX_Y_ligand_bound.sdf` | the bound conformation |
-| `XXX_Y_ligand_local_min.sdf` | its local minimum in CPCM |
-
 ## What to watch
 
 - **No entropy, no sampling.** One pose in, one number out. Compare ligands of the same
     protein; do not read the value as a ΔG.
 - **Mixed levels of theory.** `E_desolvation` is a difference of a gas model and the B97-3c
     CPCM model. With `model_name: aimnet2-2025` (B97-3c) they match; with another gas model
-    PERGAMONN warns.
+    PergamoNN warns.
 - **Charges.** The pocket charge comes from the MM residue charges and the ligand charge from
     the SDF. An odd electron count means they do not add up: the run stops for that ligand
     with a message naming both charges, since the models are closed-shell.
