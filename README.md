@@ -46,9 +46,10 @@ spin multiplicity) and the licences.
 ## Quick start
 
 ```bash
-# install (see Installation for details)
-mamba env create -f environment.yml
-mamba activate pergamonn
+#
+#mamba env create -f environment.yml
+#mamba activate pergamonn
+bash install.sh #this should be installing depending on the machine (mac/linux)
 
 # check the installation
 pergamonn --test --quick
