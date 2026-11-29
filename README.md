@@ -1,6 +1,10 @@
-# PERGAMONN
-
+# PergamoNN
 **Molecular structure calculations with neural network potentials.**
+
+> [!WARNING]
+> **THIS REPO IS CURRENTLY UNDER DEVELOPMENT.**
+> APIs, file formats and results may change without notice, and parts of the code have not yet been fully tested or validated. Use it at your own discretion, and check results carefully before relying on them in production or published work.
+
 
 PERGAMONN runs energies, geometry optimizations, potential energy surface scans and ligand
 strain energies on small and drug-like molecules with machine-learned interatomic potentials
@@ -87,6 +91,26 @@ the log `water_out/water.log`.
 - [YAML reference](yaml_docs/reference.md): every key of every calculation type
 - [Changes from the original code](docs/changes.md)
 
-## Author
+## Citation
 
-Hatice Gokcan
+If you use PergamoNN in your work, please cite it:
+
+> Gokcan, H. *PergamoNN: Molecular structure calculations with neural network potentials* (2026). https://github.com/HGokcan/pergamonn
+
+BibTeX:
+
+```bibtex
+@software{gokcan_pergamonn_2026,
+  author  = {Gokcan, H.},
+  title   = {{PergamoNN}: Molecular structure calculations with neural network potentials},
+  year    = {2026},
+  url     = {https://github.com/HGokcan/pergamonn},
+  note    = {Software under active development}
+}
+```
+
+GitHub also shows a "Cite this repository" button generated from [`CITATION.cff`](CITATION.cff).
+
+## License
+
+PergamoNN is released under the [MIT License](LICENSE).
