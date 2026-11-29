@@ -1,0 +1,253 @@
+{
+ "generated": "2026-11-29T02:10:22+01:00",
+ "summary": {
+  "n_tests": 8,
+  "n_compared": 8,
+  "n_rows": 8,
+  "n_ok": 8,
+  "max_abs_dE_kcal": 0.005615446563020577,
+  "mean_abs_dE_kcal": 0.0014789223650711314,
+  "max_rmsd_A": 0.024903707826578702,
+  "mean_rmsd_A": 0.007630920740222854,
+  "batched_lower": 3,
+  "seconds_batched": 53,
+  "seconds_ase": 54,
+  "kind": "restrained",
+  "tol_kcal": 0.1,
+  "tol_rmsd": 0.1
+ },
+ "tests": [
+  {
+   "test": "angle_aimnet2_2025_m0",
+   "seconds_batched": 5,
+   "seconds_ase": 6,
+   "rows": [
+    {
+     "file": "ethanol",
+     "molecule": "ethanol",
+     "model": "aimnet2_2025_gas_0",
+     "E_batched_hartree": -154.97213269600977,
+     "E_ase_hartree": -154.9721327270399,
+     "dE_kcal": 1.947170697902479e-05,
+     "rmsd_A": 4.660414336155282e-05,
+     "rmsd_all_A": 0.00025432059064801546,
+     "dev_batched": 0.0024315126698581935,
+     "dev_ase": 1.4210854715202004e-14,
+     "dev_unit": "deg",
+     "converged_batched": true,
+     "converged_ase": true,
+     "error_batched": null,
+     "error_ase": null,
+     "n_restraints": 1,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "note": null,
+   "info": false
+  },
+  {
+   "test": "bond_aimnet2_2025_m0",
+   "seconds_batched": 5,
+   "seconds_ase": 6,
+   "rows": [
+    {
+     "file": "ethanol",
+     "molecule": "ethanol",
+     "model": "aimnet2_2025_gas_0",
+     "E_batched_hartree": -154.97213000675904,
+     "E_ase_hartree": -154.9721299340914,
+     "dE_kcal": -4.559962748240144e-05,
+     "rmsd_A": 0.00015815544392965288,
+     "rmsd_all_A": 0.00033384352190455983,
+     "dev_batched": 6.548062768563234e-05,
+     "dev_ase": 0.0,
+     "dev_unit": "A",
+     "converged_batched": true,
+     "converged_ase": true,
+     "error_batched": null,
+     "error_ase": null,
+     "n_restraints": 1,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "note": null,
+   "info": false
+  },
+  {
+   "test": "nitrotyr_angle_m0",
+   "seconds_batched": 8,
+   "seconds_ase": 7,
+   "rows": [
+    {
+     "file": "3nitrotyrosine",
+     "molecule": "235719",
+     "model": "aimnet2_2025_gas_0",
+     "E_batched_hartree": -834.1714634422683,
+     "E_ase_hartree": -834.1714560884121,
+     "dE_kcal": -0.0046146144216203154,
+     "rmsd_A": 0.024903707826578702,
+     "rmsd_all_A": 0.02742389671065218,
+     "dev_batched": 0.003657025171918349,
+     "dev_ase": 0.0,
+     "dev_unit": "deg",
+     "converged_batched": true,
+     "converged_ase": true,
+     "error_batched": null,
+     "error_ase": null,
+     "n_restraints": 1,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "note": null,
+   "info": false
+  },
+  {
+   "test": "nitrotyr_bond_m0",
+   "seconds_batched": 8,
+   "seconds_ase": 8,
+   "rows": [
+    {
+     "file": "3nitrotyrosine",
+     "molecule": "235719",
+     "model": "aimnet2_2025_gas_0",
+     "E_batched_hartree": -834.1718056593033,
+     "E_ase_hartree": -834.171804324989,
+     "dE_kcal": -0.0008372948857684731,
+     "rmsd_A": 0.009166167103649004,
+     "rmsd_all_A": 0.010465300836254538,
+     "dev_batched": 2.6120928627193507e-05,
+     "dev_ase": 0.0,
+     "dev_unit": "A",
+     "converged_batched": true,
+     "converged_ase": true,
+     "error_batched": null,
+     "error_ase": null,
+     "n_restraints": 1,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "note": null,
+   "info": false
+  },
+  {
+   "test": "nitrotyr_tors_all_m0",
+   "seconds_batched": 10,
+   "seconds_ase": 8,
+   "rows": [
+    {
+     "file": "3nitrotyrosine",
+     "molecule": "235719",
+     "model": "aimnet2_2025_gas_0",
+     "E_batched_hartree": -834.1690225637628,
+     "E_ase_hartree": -834.169023393532,
+     "dE_kcal": 0.000520688029280353,
+     "rmsd_A": 0.002470430421646408,
+     "rmsd_all_A": 0.0034302658249645126,
+     "dev_batched": 1.3358203432289883e-12,
+     "dev_ase": 5.934750788583187e-07,
+     "dev_unit": "deg",
+     "converged_batched": true,
+     "converged_ase": true,
+     "error_batched": null,
+     "error_ase": null,
+     "n_restraints": 7,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "note": null,
+   "info": false
+  },
+  {
+   "test": "nitrotyr_tors_sel_m0",
+   "seconds_batched": 7,
+   "seconds_ase": 8,
+   "rows": [
+    {
+     "file": "3nitrotyrosine",
+     "molecule": "235719",
+     "model": "aimnet2_2025_gas_0",
+     "E_batched_hartree": -834.1718119501496,
+     "E_ase_hartree": -834.1718208989333,
+     "dE_kcal": 0.005615446563020577,
+     "rmsd_A": 0.023941851034557923,
+     "rmsd_all_A": 0.028622935526238978,
+     "dev_batched": 0.0068696256243754306,
+     "dev_ase": 0.0,
+     "dev_unit": "deg",
+     "converged_batched": true,
+     "converged_ase": true,
+     "error_batched": null,
+     "error_ase": null,
+     "n_restraints": 1,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "note": null,
+   "info": false
+  },
+  {
+   "test": "tors_all_aimnet2_2025_m0",
+   "seconds_batched": 5,
+   "seconds_ase": 6,
+   "rows": [
+    {
+     "file": "ethanol",
+     "molecule": "ethanol",
+     "model": "aimnet2_2025_gas_0",
+     "E_batched_hartree": -154.97213481281713,
+     "E_ase_hartree": -154.97213496874855,
+     "dE_kcal": 9.784844154173171e-05,
+     "rmsd_A": 0.00018022497402979244,
+     "rmsd_all_A": 0.00019563062453666736,
+     "dev_batched": null,
+     "dev_ase": null,
+     "dev_unit": "deg",
+     "converged_batched": true,
+     "converged_ase": true,
+     "error_batched": null,
+     "error_ase": null,
+     "n_restraints": 0,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "note": null,
+   "info": false
+  },
+  {
+   "test": "tors_sel_aimnet2_2025_m0",
+   "seconds_batched": 5,
+   "seconds_ase": 5,
+   "rows": [
+    {
+     "file": "ethanol",
+     "molecule": "ethanol",
+     "model": "aimnet2_2025_gas_0",
+     "E_batched_hartree": -154.9721348038494,
+     "E_ase_hartree": -154.97213493199925,
+     "dE_kcal": 8.041524487617374e-05,
+     "rmsd_A": 0.00018022497402979244,
+     "rmsd_all_A": 0.00019563062453666736,
+     "dev_batched": 2.6615080059855245e-06,
+     "dev_ase": 0.0,
+     "dev_unit": "deg",
+     "converged_batched": true,
+     "converged_ase": true,
+     "error_batched": null,
+     "error_ase": null,
+     "n_restraints": 1,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "note": null,
+   "info": false
+  }
+ ]
+}

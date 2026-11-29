@@ -1,0 +1,308 @@
+PERGAMONN: all test suites
+date          : 2026-11-29 02:00:20 CET
+host          : Darwin arm64
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12
+python arch   : arm64
+pergamonn     : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/pergamonn
+suites        : units mlip_models qbc instantaneous_props solvation local_optimization restrained_optimization pes_scan_1d pes_scan_2d lcse mm_pocket binding
+settings      : CLEAN=1 QUICK=0 ASE=1 DASHBOARD=1
+
+
+#################################################################################
+#  SUITE 1/12: units   (test_units.sh, started 02:00:20)
+#################################################################################
+
+SUMMARY: 27 check(s), 0 failed
+ALL PASSED
+result        : PASS (exit code 0, 1 s) 27 check(s), 0 failed
+=================================================================================
+SUMMARY (1/1 passed, 0 skipped, total 1 s)
+         time  step
+PASS       1s  self_test_units.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/units/test_units.log
+suite result  : PASS (exit code 0, 1 s)
+
+
+#################################################################################
+#  SUITE 2/12: mlip_models   (test_mlip.sh, started 02:00:21)
+#################################################################################
+
+SUMMARY: 3 model energies, 0 problem(s)
+result        : PASS (exit code 0, 0 s) 3 model energies, 0 problem(s)
+=================================================================================
+SUMMARY (5/5 passed, 3 skipped, total 19 s)
+         time  step
+PASS      10s  self_test_mlip.py
+PASS       4s  water_aimnet2_2025_m0.yaml
+PASS       2s  water_b973c_cpcm.yaml
+PASS       3s  water_mace_off24.yaml
+SKIP       0s  water_aimnet2_pd
+SKIP       0s  water_aimnet2_nse
+SKIP       0s  water_mace_omol_0
+PASS       0s  print_energies.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/mlip_models/test_mlip.log
+suite result  : PASS (exit code 0, 20 s)
+
+
+#################################################################################
+#  SUITE 3/12: qbc   (test_qbc.sh, started 02:00:41)
+#################################################################################
+
+SUMMARY: 1 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 1 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (2/2 passed, 0 skipped, total 5 s)
+         time  step
+PASS       4s  qbc_aimnet2_2025_file.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/qbc/test_qbc.log
+suite result  : PASS (exit code 0, 5 s)
+
+
+#################################################################################
+#  SUITE 4/12: instantaneous_props   (test_instant.sh, started 02:00:46)
+#################################################################################
+
+SUMMARY: 4 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 4 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (5/5 passed, 0 skipped, total 19 s)
+         time  step
+PASS       5s  wb97m_ensemble_dir.yaml
+PASS       5s  wb97m_ensemble_file.yaml
+PASS       4s  wb97m_single_model0_dir.yaml
+PASS       5s  wb97m_single_model0_file.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/test_instant.log
+suite result  : PASS (exit code 0, 20 s)
+
+
+#################################################################################
+#  SUITE 5/12: solvation   (test_solvation.sh, started 02:01:06)
+#################################################################################
+
+SUMMARY: 1 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 1 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (2/2 passed, 0 skipped, total 5 s)
+         time  step
+PASS       5s  solvation_b973c_cpcm_dir.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/solvation/test_solvation.log
+suite result  : PASS (exit code 0, 6 s)
+
+
+#################################################################################
+#  SUITE 6/12: local_optimization   (test_local_opt.sh, started 02:01:12)
+#################################################################################
+
+SUMMARY: 3 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 3 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (5/5 passed, 0 skipped, total 438 s)
+         time  step
+PASS       1s  self_test_local_opt.py
+PASS       8s  local_aimnet2_2025_m0_dir.yaml
+PASS     100s  local_mace_off24_dir.yaml
+PASS     329s  local_mace_omol_0_dir.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/test_local_opt.log
+suite result  : PASS (exit code 0, 439 s)
+
+
+#################################################################################
+#  SUITE 7/12: restrained_optimization   (test_restrained_opt.sh, started 02:08:31)
+#################################################################################
+
+SUMMARY: 16 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 1 s) 16 test(s) checked, 0 failed check(s)
+=================================================================================
+compare_engines.py: batched vs ASE on the same restraints
+step          : compare_engines.py
+batched vs ASE, restrained optimization   (dE = E_batched - E_ASE; OK: both converged, |dE| <= 0.1 kcal/mol, RMSD <= 0.1 A)
+
+angle_aimnet2_2025_m0   time batched 5 s, ASE 6 s
+    molecule                       model          dE kcal/mol   RMSD A all-atom  dev batched    dev ASE  conv b/a   result
+    ethanol/ethanol                aimnet2_2025_gas_0      0.0000   0.0000   0.0003      2.4e-03    1.4e-14  T/T        OK
+
+bond_aimnet2_2025_m0   time batched 5 s, ASE 6 s
+    molecule                       model          dE kcal/mol   RMSD A all-atom  dev batched    dev ASE  conv b/a   result
+    ethanol/ethanol                aimnet2_2025_gas_0     -0.0000   0.0002   0.0003      6.5e-05    0.0e+00  T/T        OK
+
+nitrotyr_angle_m0   time batched 8 s, ASE 7 s
+    molecule                       model          dE kcal/mol   RMSD A all-atom  dev batched    dev ASE  conv b/a   result
+    3nitrotyrosine/235719          aimnet2_2025_gas_0     -0.0046   0.0249   0.0274      3.7e-03    0.0e+00  T/T        OK
+
+nitrotyr_bond_m0   time batched 8 s, ASE 8 s
+    molecule                       model          dE kcal/mol   RMSD A all-atom  dev batched    dev ASE  conv b/a   result
+    3nitrotyrosine/235719          aimnet2_2025_gas_0     -0.0008   0.0092   0.0105      2.6e-05    0.0e+00  T/T        OK
+
+nitrotyr_tors_all_m0   time batched 10 s, ASE 8 s
+    molecule                       model          dE kcal/mol   RMSD A all-atom  dev batched    dev ASE  conv b/a   result
+    3nitrotyrosine/235719          aimnet2_2025_gas_0      0.0005   0.0025   0.0034      1.3e-12    5.9e-07  T/T        OK
+
+nitrotyr_tors_sel_m0   time batched 7 s, ASE 8 s
+    molecule                       model          dE kcal/mol   RMSD A all-atom  dev batched    dev ASE  conv b/a   result
+    3nitrotyrosine/235719          aimnet2_2025_gas_0      0.0056   0.0239   0.0286      6.9e-03    0.0e+00  T/T        OK
+
+tors_all_aimnet2_2025_m0   time batched 5 s, ASE 6 s
+    molecule                       model          dE kcal/mol   RMSD A all-atom  dev batched    dev ASE  conv b/a   result
+    ethanol/ethanol                aimnet2_2025_gas_0      0.0001   0.0002   0.0002            -          -  T/T        OK
+
+tors_sel_aimnet2_2025_m0   time batched 5 s, ASE 5 s
+    molecule                       model          dE kcal/mol   RMSD A all-atom  dev batched    dev ASE  conv b/a   result
+    ethanol/ethanol                aimnet2_2025_gas_0      0.0001   0.0002   0.0002      2.7e-06    0.0e+00  T/T        OK
+
+SUMMARY: 8/8 OK over 8/8 test pairs; max |dE| 0.0056 kcal/mol, max RMSD 0.0249 A; time batched 53 s, ASE 54 s
+written: ./engine_comparison.json
+result        : PASS (exit code 0, 0 s) 8/8 OK over 8/8 test pairs; max |dE| 0.0056 kcal/mol, max RMSD 0.0249 A; time batched 53 s, ASE 54 s
+=================================================================================
+SUMMARY (19/19 passed, 0 skipped, total 110 s)
+         time  step
+PASS       2s  self_test_restrained_opt.py
+PASS       5s  angle_aimnet2_2025_m0.yaml
+PASS       6s  angle_aimnet2_2025_m0_ase.yaml
+PASS       5s  bond_aimnet2_2025_m0.yaml
+PASS       6s  bond_aimnet2_2025_m0_ase.yaml
+PASS       8s  nitrotyr_angle_m0.yaml
+PASS       7s  nitrotyr_angle_m0_ase.yaml
+PASS       8s  nitrotyr_bond_m0.yaml
+PASS       8s  nitrotyr_bond_m0_ase.yaml
+PASS      10s  nitrotyr_tors_all_m0.yaml
+PASS       8s  nitrotyr_tors_all_m0_ase.yaml
+PASS       7s  nitrotyr_tors_sel_m0.yaml
+PASS       8s  nitrotyr_tors_sel_m0_ase.yaml
+PASS       5s  tors_all_aimnet2_2025_m0.yaml
+PASS       6s  tors_all_aimnet2_2025_m0_ase.yaml
+PASS       5s  tors_sel_aimnet2_2025_m0.yaml
+PASS       5s  tors_sel_aimnet2_2025_m0_ase.yaml
+PASS       1s  check_results.py
+PASS       0s  compare_engines.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/test_restrained_opt.log
+suite result  : PASS (exit code 0, 111 s)
+
+
+#################################################################################
+#  SUITE 8/12: pes_scan_1d   (test_pes_1d.sh, started 02:10:22)
+#################################################################################
+
+SUMMARY: 10 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 10 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (14/14 passed, 0 skipped, total 329 s)
+         time  step
+PASS       5s  self_test_pes.py
+PASS       8s  angle_1D_aimnet2_2025_m0.yaml
+PASS      53s  bond_1D_mace_off24.yaml
+PASS     105s  bond_1D_mace_omol_0.yaml
+PASS       1s  expect_error_angle_range.yaml
+PASS       1s  expect_error_three_coords.yaml
+PASS      14s  torsion_1D_independent_no_jitter.yaml
+PASS      12s  torsion_1D_independent.yaml
+PASS      36s  torsion_1D_lowest_no_preopt.yaml
+PASS      35s  torsion_1D_lowest_penalty.yaml
+PASS      30s  torsion_1D_lowest.yaml
+PASS      14s  torsion_1D_relaxed_no_preopt.yaml
+PASS      15s  torsion_1D_relaxed.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/test_pes_1d.log
+suite result  : PASS (exit code 0, 329 s)
+
+
+#################################################################################
+#  SUITE 9/12: pes_scan_2d   (test_pes_2d.sh, started 02:15:51)
+#################################################################################
+
+SUMMARY: 4 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 4 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (5/5 passed, 0 skipped, total 111 s)
+         time  step
+PASS      47s  torsion_2D_aimnet2_2025_m0_lowest.yaml
+PASS      24s  torsion_2D_aimnet2_2025_m0_relaxed.yaml
+PASS      26s  torsion_2D_ani_lowest.yaml
+PASS      14s  torsion_2D_ani_relaxed.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/test_pes_2d.log
+suite result  : PASS (exit code 0, 112 s)
+
+
+#################################################################################
+#  SUITE 10/12: lcse   (test_lcse.sh, started 02:17:43)
+#################################################################################
+
+SUMMARY: 4 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0) 4 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (8/8 passed, 0 skipped, total 241 s)
+        time  computed  errors  test
+PASS      1s  -         -       self_test_lcse.py
+PASS      8s  1/3       2       bad_inputs_local.yaml
+PASS      0s  -         -       expect_error_lcse_type.yaml
+PASS      1s  -         -       expect_error_missing_input.yaml
+PASS     25s  4/4       0       expect_warning_gas_model.yaml
+PASS    179s  4/4       0       global_rdkit_lig_test.yaml
+PASS     24s  4/4       0       local_lig_test.yaml
+PASS      0s  -         -       check_lcse_results.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/lcse/test_lcse.log
+suite result  : PASS (exit code 0, 241 s)
+
+
+#################################################################################
+#  SUITE 11/12: mm_pocket   (test_mm_pocket.sh, started 02:21:44)
+#################################################################################
+
+SUMMARY: 57 check(s), 0 failed
+ALL PASSED
+result        : PASS (exit code 0, 73 s) 57 check(s), 0 failed
+=================================================================================
+SUMMARY (1/1 passed, 0 skipped, total 73 s)
+         time  step
+PASS      73s  self_test_mm_pocket.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/mm_pocket/test_mm_pocket.log
+suite result  : PASS (exit code 0, 74 s)
+
+
+#################################################################################
+#  SUITE 12/12: binding   (test_binding.sh, started 02:22:58)
+#################################################################################
+
+SUMMARY (3/3 passed, 2 skipped, total 115 s)
+         time  step
+PASS      58s  binding_default.yaml
+PASS      56s  binding_only_inter.yaml
+SKIP       0s  binding_ase.yaml
+SKIP       0s  binding_opt_in_pocket.yaml
+PASS       1s  self_test_binding.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/binding/test_binding.log
+suite result  : PASS (exit code 0, 116 s)
+
+=================================================================================
+ALL SUITES (12/12 passed, total 1474 s)
+PASS        1s  units                      : 27 check(s), 0 failed
+PASS       20s  mlip_models                : 3 model energies, 0 problem(s)
+PASS        5s  qbc                        : 1 test(s) checked, 0 failed check(s)
+PASS       20s  instantaneous_props        : 4 test(s) checked, 0 failed check(s)
+PASS        6s  solvation                  : 1 test(s) checked, 0 failed check(s)
+PASS      439s  local_optimization         : 3 test(s) checked, 0 failed check(s)
+PASS      111s  restrained_optimization    : 16 test(s) checked, 0 failed check(s)
+PASS      329s  pes_scan_1d                : 10 test(s) checked, 0 failed check(s)
+PASS      112s  pes_scan_2d                : 4 test(s) checked, 0 failed check(s)
+PASS      241s  lcse                       : 4 test(s) checked, 0 failed check(s)
+PASS       74s  mm_pocket                  : 57 check(s), 0 failed
+PASS      116s  binding                    (3/3 passed, 2 skipped, total 115 s)
+
+this log : /Users/gokcan/Documents/pergamonn-claude/test/run_all_tests.log
+details  : test/<suite>/<suite log>, dashboard: test/tests_dashboard.html

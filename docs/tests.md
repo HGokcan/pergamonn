@@ -1,0 +1,105 @@
+# Tests: `pergamonn --test`
+
+PERGAMONN ships with test suites that run every calculation type with small molecules and
+check the results. They are self-contained: they check physical and internal consistency,
+not agreement with earlier runs.
+
+## Running the tests
+
+```bash
+pergamonn --test                         # every suite
+pergamonn --test qbc lcse                # only these suites
+pergamonn --test --clean --lcse          # suite names with or without "--", in any order
+pergamonn --test --quick                 # skip the slow tests
+pergamonn --test --help                  # the list of suites and options
+```
+
+| option | effect | variable |
+|---|---|---|
+| `SUITE ...` | run only these suites | `SUITES='qbc lcse'` |
+| `--quick` | skip the slow tests: the MACE runs and the whole 2D PES suite | `QUICK=1` |
+| `--clean` | delete the output folder of every test before running it | `CLEAN=1` |
+| `--no-ase` | skip the ASE twins of the restrained optimizations and the batched-vs-ASE comparison | `ASE=0` |
+
+The same can be run with bash, which also accepts these variables:
+
+- `bash test/run_all_tests.sh` runs every suite.
+- `bash test/<suite>/test_*.sh` runs one suite.
+- Extra variables: `ONLY=pattern` (only the YAMLs matching the pattern), `PYTHON=...` (the
+    interpreter) and `DASHBOARD=0` (no dashboard update).
+
+The exit code is 0 only if every suite passed.
+
+The first run downloads the model files (about 1 GB, of which 422 MB is MACE-OMOL-0).
+
+## The suites
+
+| suite | calculation | model(s) | input | what is tested |
+|---|---|---|---|---|
+| `mlip_models` | registry, models, `instant` | every registry model | water.sdf (+ test ligands, ethanol) | registry, downloads and checksums; element / charge / multiplicity checks; padding; ensemble = mean of the members; forces = −dE/dx; charges; ASE calculator; timing; water single points with aimnet2-2025:0, aimnet2-nse, mace-off24 and mace-omol-0, with an energy table in the log |
+| `qbc` | `instant` | aimnet2-2025, members 0–3 | ethanol.sdf | QBC single points: the ensemble equals the mean of the members; the standard deviation |
+| `instantaneous_props` | `instant` | wb97m ensemble and member 0 | ethanol.sdf / a folder (water, ethanol) | single points from one file and from a folder |
+| `solvation` | `instant` | b973c gas + b973c_cpcm | a folder (water, ethanol) | E_solvation = E(CPCM) − E(gas) < 0 |
+| `local_optimization` | `opt` | aimnet2-2025:0; mace-off24, mace-omol-0 | a folder (water, ethanol, 3-nitrotyrosine) | local optimization; convergence; optimizer self-test; the batched and ASE engines compared on the same minima |
+| `restrained_optimization` | `opt` | aimnet2-2025:0 | ethanol.sdf, 3nitrotyrosine.sdf | ethanol: bond C1–O2, angle C0–C1–O2, dihedral C0–C1–O2–H3, all torsions (none in ethanol: checks that case). 3-nitrotyrosine (`MOL=nitrotyr`): one bond, one angle, one torsion and all 7 torsions over 4 rotatable bonds. Batched and ASE engines, compared with each other |
+| `pes_scan_1d` | `pes` | aimnet2-2025:0; mace-off24, mace-omol-0 | hexafluoroacetone.sdf | dihedral scans with every `pes_start`, with and without MMFF, `penalty` constraint, no jitter; angle scan 100–140°; C–C bond scans with each MACE model; two inputs that must stop with `@ ERROR` |
+| `pes_scan_2d` | `pes` | aimnet2-2025:0, ANI-2x | hexafluoroacetone.sdf | both CF₃ rotors at 30° (144 points), `lowest` and `relaxed` |
+| `lcse` | `lcse` | b973c_cpcm | test ligands | local and global LCSE (RDKit, 50 conformers), bad inputs, expected errors and warnings |
+| `units` | — | — | — | the conversion factors of `pergamonn_utilities/units.py`: inverses and derived factors, the values against `ase.units` and `scipy.constants`, no hard-coded factor anywhere else, the bohr / hartree model wrapper. Seconds, no model files |
+| `mm_pocket` | the MM and pocket steps of `binding` | — | tyk2, bace | protonation states from the input hydrogens (HIP, CYX, CYM), ACE / NME caps, chain ends that are not NH₃⁺ / COO⁻ and a hetero group without `cofactor_sdf` (both must stop the run), waters removed, NAGL charges with the antechamber fallback, the cap hydrogens, the pocket charge, one sphere per ligand file, and the same tyk2 run on a GPU platform |
+| `binding` | `binding` | aimnet2-2025 gas + b973c_cpcm | tyk2 (3 ligands) | the default route and `only_inter`: the energy terms and their arithmetic, the pocket, the structures written. The ASE and `opt_in_pocket` YAMLs are skipped (run them by hand) |
+
+Every test is a YAML file in its suite folder. Every key in it is commented: what it does,
+its default, and why the test uses that value.
+
+## What is checked
+
+`test/check_results.py` checks every results pickle:
+
+- **Completeness.** Nothing is dropped: every input molecule (or grid point) is in the
+    results, with no unexpected errors.
+- **Energies** are finite.
+- **Charges.** Atomic charges sum to the molecular charge.
+- **QBC.** The ensemble energy equals the mean of the members, and the standard deviation
+    is consistent.
+- **Solvation.** E_solvation < 0.
+- **Optimizations** converged (`fmax`), and the restraints held within their tolerance.
+- **PES scans.** Every point converged; dE ≥ 0; the highest point of an angular scan is
+    below 30 kcal/mol.
+
+The self-test scripts of each suite (`self_test_*.py`) check the internals:
+
+- finite-difference forces;
+- padding invariance;
+- restraint geometry;
+- optimizer convergence;
+- the open-shell and charge checks.
+
+Tests named `expect_error_*` must stop with `@ ERROR`, and `expect_warning_*` must print the
+expected warning.
+
+## Logs and the dashboard
+
+| file | content |
+|---|---|
+| `test/run_all_tests.log` | the environment (machine, Python, package versions, the `pergamonn` command) and the summary of every suite |
+| `test/<suite>/test_*.log` | the full log of one suite: each step, its output and its result, and a summary |
+| `test/<suite>/<test>/` | the outputs of one test YAML (results pickle, SDF, log, plots) |
+| `test/tests_dashboard.html` | the last run of every suite in one page, for a web browser |
+
+**The dashboard** (`test/tests_dashboard.html`) keeps the **last** run of every suite: running a
+suite again, e.g. after a fix, replaces its previous run instead of adding to it, so the page
+always shows where the tests stand now (`python test/dashboard.py <suite> --keep N` keeps the
+last N runs of a suite and then also shows the change from the run before). For each run it
+shows:
+
+- **summary cards**: steps passed (and skipped), total time, date, PyTorch version;
+- **Machine and packages**: the environment of the run;
+- **Test Details**: one row per test YAML, with what the test does;
+- **Test Steps**: every step with its status and time. A test step also shows its
+    settings, the results table, the log, the output files and the plots.
+
+The `restrained_optimization` suite also shows the batched-vs-ASE comparison: energy differences, heavy-atom RMSD and timings.
+
+It is updated at the end of every suite run (`DASHBOARD=0` switches this off) and needs no
+server: open the file directly.

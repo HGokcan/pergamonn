@@ -1,0 +1,1215 @@
+12695 100
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -1.9342   -0.6996   -1.3418 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.6333   -1.7808    0.5123 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.8944    0.3832    0.5511 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.1576    0.6899    1.4424 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.4370    0.2681   -0.2747 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.8265    1.7312   -0.4473 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.4348   -1.5727   -0.9456 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.2308   -0.5473   -0.3409 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.3548   -0.6529   -0.1410 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.1955    0.5626    0.1049 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (1) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (1) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (1) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (1) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (1) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (1) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (1) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (1) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (1) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (1) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (1) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (1) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (1) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (1) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (1) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (1) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (1) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (1) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (1) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (1) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (1) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (1) 
+2
+5
+10
+
+>  <point>  (1) 
+0
+
+>  <scan_1_deg>  (1) 
+100
+
+>  <E_hartree>  (1) 
+-788.2941408930
+
+>  <dE_kcal>  (1) 
+14.6826657305
+
+>  <Converged>  (1) 
+True
+
+$$$$
+12695 105
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -1.9757   -0.5415   -1.2585 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.6875   -1.6409    0.5895 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.7810    0.5379    0.6281 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.1706    0.6978    1.4414 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.4328    0.2580   -0.2841 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.8336    1.7343   -0.4515 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.4316   -1.5619   -0.9225 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.2136   -0.5381   -0.3277 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.3509   -0.5347   -0.0770 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.1966    0.5642    0.1035 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (2) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (2) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (2) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (2) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (2) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (2) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (2) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (2) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (2) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (2) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (2) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (2) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (2) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (2) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (2) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (2) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (2) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (2) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (2) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (2) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (2) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (2) 
+2
+5
+10
+
+>  <point>  (2) 
+1
+
+>  <scan_1_deg>  (2) 
+105
+
+>  <E_hartree>  (2) 
+-788.3039301121
+
+>  <dE_kcal>  (2) 
+8.5398380362
+
+>  <Converged>  (2) 
+True
+
+$$$$
+12695 110
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -2.0080   -0.3809   -1.1795 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.7376   -1.5020    0.6616 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.6720    0.6780    0.6990 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.1959    0.7101    1.4400 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.4309    0.2443   -0.2972 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.8521    1.7423   -0.4556 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.4341   -1.5476   -0.8942 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1968   -0.5249   -0.3121 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.3466   -0.4191   -0.0163 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2031    0.5690    0.1020 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (3) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (3) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (3) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (3) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (3) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (3) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (3) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (3) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (3) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (3) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (3) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (3) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (3) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (3) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (3) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (3) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (3) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (3) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (3) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (3) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (3) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (3) 
+2
+5
+10
+
+>  <point>  (3) 
+2
+
+>  <scan_1_deg>  (3) 
+110
+
+>  <E_hartree>  (3) 
+-788.3109245232
+
+>  <dE_kcal>  (3) 
+4.1507787863
+
+>  <Converged>  (3) 
+True
+
+$$$$
+12695 115
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -1.8252    0.1419   -1.1685 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.9686   -1.4217    0.3378 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.5847    0.6339    0.9477 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.3566    0.8258    1.3635 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.3837    0.2823   -0.4811 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.7393    1.7156   -0.5345 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.4859   -1.6914   -0.4587 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1973   -0.5685   -0.1563 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.3373   -0.3004    0.0068 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2011    0.5935    0.0474 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (4) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (4) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (4) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (4) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (4) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (4) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (4) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (4) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (4) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (4) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (4) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (4) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (4) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (4) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (4) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (4) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (4) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (4) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (4) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (4) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (4) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (4) 
+2
+5
+10
+
+>  <point>  (4) 
+3
+
+>  <scan_1_deg>  (4) 
+115
+
+>  <E_hartree>  (4) 
+-788.3153024725
+
+>  <dE_kcal>  (4) 
+1.4035741614
+
+>  <Converged>  (4) 
+True
+
+$$$$
+12695 120
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -1.7686    0.3538   -1.1355 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -2.0484   -1.2627    0.2966 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.5120    0.7282    1.0027 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.4156    0.8397    1.3438 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.3750    0.2631   -0.5256 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.7650    1.7333   -0.5414 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.4970   -1.6798   -0.3536 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1800   -0.5498   -0.1256 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.3296   -0.1766    0.0219 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2147    0.6032    0.0339 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (5) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (5) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (5) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (5) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (5) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (5) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (5) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (5) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (5) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (5) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (5) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (5) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (5) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (5) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (5) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (5) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (5) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (5) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (5) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (5) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (5) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (5) 
+2
+5
+10
+
+>  <point>  (5) 
+4
+
+>  <scan_1_deg>  (5) 
+120
+
+>  <E_hartree>  (5) 
+-788.3175392103
+
+>  <dE_kcal>  (5) 
+0.0000000000
+
+>  <Converged>  (5) 
+True
+
+$$$$
+12695 125
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -1.7275    0.5116   -1.1096 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -2.1068   -1.0956    0.3119 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.4313    0.8486    1.0291 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.4547    0.8441    1.3375 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.3794    0.2368   -0.5377 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.8186    1.7555   -0.5443 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.5048   -1.6484   -0.3251 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1620   -0.5246   -0.1157 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.3176   -0.0546    0.0403 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2336    0.6112    0.0295 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (6) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (6) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (6) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (6) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (6) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (6) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (6) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (6) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (6) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (6) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (6) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (6) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (6) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (6) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (6) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (6) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (6) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (6) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (6) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (6) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (6) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (6) 
+2
+5
+10
+
+>  <point>  (6) 
+5
+
+>  <scan_1_deg>  (6) 
+125
+
+>  <E_hartree>  (6) 
+-788.3172276987
+
+>  <dE_kcal>  (6) 
+0.1954764549
+
+>  <Converged>  (6) 
+True
+
+$$$$
+12695 130
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -1.6739    0.6597   -1.0892 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -2.1569   -0.9237    0.3286 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.3463    0.9663    1.0494 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.5058    0.8398    1.3310 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.3829    0.2135   -0.5588 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.8743    1.7797   -0.5385 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.5155   -1.6184   -0.2930 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1469   -0.5010   -0.1032 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.2985    0.0650    0.0568 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2564    0.6187    0.0254 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (7) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (7) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (7) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (7) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (7) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (7) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (7) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (7) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (7) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (7) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (7) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (7) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (7) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (7) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (7) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (7) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (7) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (7) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (7) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (7) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (7) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (7) 
+2
+5
+10
+
+>  <point>  (7) 
+6
+
+>  <scan_1_deg>  (7) 
+130
+
+>  <E_hartree>  (7) 
+-788.3144953578
+
+>  <dE_kcal>  (7) 
+1.9100462664
+
+>  <Converged>  (7) 
+True
+
+$$$$
+12695 135
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -1.6043    0.8062   -1.0737 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -2.2035   -0.7476    0.3322 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.2626    1.0741    1.0681 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.5686    0.8284    1.3207 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.3835    0.1943   -0.5925 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.9307    1.8065   -0.5264 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.5287   -1.5912   -0.2448 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1336   -0.4793   -0.0851 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.2748    0.1821    0.0691 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.2816    0.6267    0.0189 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (8) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (8) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (8) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (8) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (8) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (8) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (8) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (8) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (8) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (8) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (8) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (8) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (8) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (8) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (8) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (8) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (8) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (8) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (8) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (8) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (8) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (8) 
+2
+5
+10
+
+>  <point>  (8) 
+7
+
+>  <scan_1_deg>  (8) 
+135
+
+>  <E_hartree>  (8) 
+-788.3095026658
+
+>  <dE_kcal>  (8) 
+5.0430077869
+
+>  <Converged>  (8) 
+True
+
+$$$$
+12695 140
+     RDKit          3D
+
+ 10  9  0  0  0  0  0  0  0  0999 V2000
+   -1.5172    0.9430   -1.0670 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -2.2461   -0.5637    0.3278 F   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.1767    1.1777    1.0793 F   0  0  0  0  0  0  0  0  0  0  0  0
+    1.6394    0.8064    1.3083 F   0  0  0  0  0  0  0  0  0  0  0  0
+    2.3798    0.1814   -0.6373 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.9866    1.8367   -0.5038 F   0  0  0  0  0  0  0  0  0  0  0  0
+    0.5440   -1.5666   -0.1884 O   0  0  0  0  0  0  0  0  0  0  0  0
+    0.1224   -0.4606   -0.0631 C   0  0  0  0  0  0  0  0  0  0  0  0
+   -1.2455    0.2958    0.0762 C   0  0  0  0  0  0  0  0  0  0  0  0
+    1.3082    0.6352    0.0120 C   0  0  0  0  0  0  0  0  0  0  0  0
+  1  9  1  0
+  2  9  1  0
+  3  9  1  0
+  4 10  1  0
+  5 10  1  0
+  6 10  1  0
+  7  8  2  0
+  8  9  1  0
+  8 10  1  0
+M  END
+>  <PUBCHEM_COMPOUND_CID>  (9) 
+12695
+
+>  <PUBCHEM_CONFORMER_RMSD>  (9) 
+0.4
+
+>  <PUBCHEM_CONFORMER_DIVERSEORDER>  (9) 
+1
+
+>  <PUBCHEM_MMFF94_PARTIAL_CHARGES>  (9) 
+10
+1 -0.34
+10 1.08
+2 -0.34
+3 -0.34
+4 -0.34
+5 -0.34
+6 -0.34
+7 -0.57
+8 0.45
+9 1.08
+
+>  <PUBCHEM_EFFECTIVE_ROTOR_COUNT>  (9) 
+2
+
+>  <PUBCHEM_PHARMACOPHORE_FEATURES>  (9) 
+1
+1 7 acceptor
+
+>  <PUBCHEM_HEAVY_ATOM_COUNT>  (9) 
+10
+
+>  <PUBCHEM_ATOM_DEF_STEREO_COUNT>  (9) 
+0
+
+>  <PUBCHEM_ATOM_UDEF_STEREO_COUNT>  (9) 
+0
+
+>  <PUBCHEM_BOND_DEF_STEREO_COUNT>  (9) 
+0
+
+>  <PUBCHEM_BOND_UDEF_STEREO_COUNT>  (9) 
+0
+
+>  <PUBCHEM_ISOTOPIC_ATOM_COUNT>  (9) 
+0
+
+>  <PUBCHEM_COMPONENT_COUNT>  (9) 
+1
+
+>  <PUBCHEM_CACTVS_TAUTO_COUNT>  (9) 
+1
+
+>  <PUBCHEM_CONFORMER_ID>  (9) 
+0000319700000001
+
+>  <PUBCHEM_MMFF94_ENERGY>  (9) 
+9.3477
+
+>  <PUBCHEM_FEATURE_SELFOVERLAP>  (9) 
+5.074
+
+>  <PUBCHEM_SHAPE_FINGERPRINT>  (9) 
+21040471 1 18410575063299142146
+24536 1 17987521583528067282
+29004967 10 18336271158320671035
+5084963 1 18060137643441690743
+
+>  <PUBCHEM_SHAPE_MULTIPOLES>  (9) 
+156.28
+2.56
+1.29
+0.93
+0
+0.1
+0
+-0.18
+0
+0
+0
+0
+0.06
+0
+
+>  <PUBCHEM_SHAPE_SELFOVERLAP>  (9) 
+316.398
+
+>  <PUBCHEM_SHAPE_VOLUME>  (9) 
+92.4
+
+>  <PUBCHEM_COORDINATE_TYPE>  (9) 
+2
+5
+10
+
+>  <point>  (9) 
+8
+
+>  <scan_1_deg>  (9) 
+140
+
+>  <E_hartree>  (9) 
+-788.3024336960
+
+>  <dE_kcal>  (9) 
+9.4788533070
+
+>  <Converged>  (9) 
+True
+
+$$$$

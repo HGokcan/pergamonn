@@ -1,0 +1,65 @@
+=================================================================================
+PERGAMONN unit conversion tests (pergamonn_utilities/units.py)
+date          : 2026-11-29 02:00:20 CET
+host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
+test folder   : /Users/gokcan/Documents/pergamonn-claude/test/units
+pergamonn     : pergamonn
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12
+python ver    : 3.12.16 (arm64)
+torch         : 2.12.1
+aimnet        : 0.2.6
+mace-torch    : 0.3.17
+torchani      : 2.8.4
+numpy         : 2.5.5
+rdkit         : 2026.09.3
+ase           : 3.30.0
+pyyaml        : 6.0.3
+CLEAN         : 1
+ONLY          : (all)
+QUICK         : 0
+
+=================================================================================
+self_test_units.py: conversion factors, reference values, model units
+step          : self_test_units.py
+1. consistency
+  PASS HARTREE2EV / EV2HARTREE: inverses (27.211386 x 0.036749322 = 1.000000000000000)
+  PASS HARTREE2KCAL / KCAL2HARTREE: inverses (627.50947 x 0.0015936014 = 1.000000000000000)
+  PASS EV2KCAL / KCAL2EV: inverses (23.060548 x 0.043364104 = 1.000000000000000)
+  PASS KJ2KCAL / KCAL2KJ: inverses (0.23900574 x 4.184 = 1.000000000000000)
+  PASS KJ2HARTREE / HARTREE2KJ: inverses (0.00038087988 x 2625.4996 = 1.000000000000000)
+  PASS NM2ANGSTROM / ANGSTROM2NM: inverses (10 x 0.1 = 1.000000000000000)
+  PASS BOHR2ANGSTROM / ANGSTROM2BOHR: inverses (0.52917721 x 1.8897261 = 1.000000000000000)
+  PASS hartree/bohr <-> eV/angstrom: inverses (51.422067 x 0.019446904 = 1.000000000000000)
+  PASS EV2KCAL = HARTREE2KCAL / HARTREE2EV (23.06054783)
+  PASS KJ2HARTREE = 1 / (4.184 x HARTREE2KCAL) (0.0003808799)
+  PASS hartree/bohr -> eV/angstrom = HARTREE2EV / BOHR2ANGSTROM (51.422067)
+  PASS LENGTH_UNITS / ENERGY_UNITS (model units -> angstrom / eV)
+2. reference values (ase.units, scipy.constants)
+  PASS HARTREE2EV vs ase.units.Hartree (27.211386246 vs 27.211386024)
+  PASS BOHR2ANGSTROM vs ase.units.Bohr (0.529177211 vs 0.529177211)
+  PASS EV2KCAL vs ase.units.kcal/mol (23.0605478 vs 23.0605480)
+  PASS HARTREE2EV vs scipy (27.211386246)
+  PASS BOHR2ANGSTROM vs scipy (0.529177211)
+  PASS HARTREE2KCAL vs scipy (627.5094741 vs 627.5094741)
+3. no conversion number outside units.py
+  PASS every conversion comes from pergamonn_utilities.units
+  PASS test/dashboard.py: the JavaScript constant of the page is filled in from units.py
+4. model units (registry `units:`, EnGrad_Units)
+  PASS every model of the registry is angstrom / eV, so nothing is converted today
+  PASS an unknown length unit is refused ( energy ['ev', 'hartree'], got length 'furlong', energy 'ev')
+  PASS EnGrad_Units: energy hartree -> eV (5.669178 Eh = 154.2662 eV, float32, tolerance 1e-06)
+  PASS EnGrad_Units: forces hartree/bohr -> eV/angstrom (x 51.4221, float32, tolerance 1e-06)
+  PASS EnGrad_Units: repeated call is identical
+  PASS EnGrad_Units: elements, charged and open_shell pass through
+  PASS EnGrad_Units: .parameters() reaches the inner model (device detection)
+
+SUMMARY: 27 check(s), 0 failed
+ALL PASSED
+result        : PASS (exit code 0, 1 s) 27 check(s), 0 failed
+=================================================================================
+SUMMARY (1/1 passed, 0 skipped, total 1 s)
+         time  step
+PASS       1s  self_test_units.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/units/test_units.log
+dashboard updated: /Users/gokcan/Documents/pergamonn-claude/test/tests_dashboard.html  (Unit conversions: 1/1 passed, 1 run(s) kept)

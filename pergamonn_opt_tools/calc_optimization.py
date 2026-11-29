@@ -1,488 +1,884 @@
-import os
-import sys
+"""``--calc opt``: geometry optimization with AIMNet2 / ANI.
+
+Two kinds of optimization:
+  * local (full) optimization                          restrain: False
+  * restrained optimization                            restrain: True
+      - selected dihedrals / angles / bonds            restrain_dih / restrain_angle / restrain_bond
+      - all rotatable torsions, found with RDKit       none of the above given
+        (restraints.rdkit_torsions; rotor_source: openeye is optional)
+    Targets are the values in the input structures.
+
+Engines (`engine`, the old key restrain_engine is still read):
+  * batched (default)  the batched FIRE optimizer (batched_optimizer.py): every molecule of
+                       a file at once, on the CPU or a GPU. Restrained: stiff restraint
+                       penalties with augmented-Lagrangian updates and an exact projection
+                       (restraints.py), within restrain_tol_deg / restrain_tol_bond.
+  * ase                ASE, one molecule at a time, on the CPU, with an ASE calculator around
+                       the same model wrapper (pergamonn_mlip.engrad.EnGradASE):
+                       local       LBFGS, nothing constrained; convergence on fmax only
+                                   (frms is a batched-engine criterion)
+                       restrained  LBFGS with exact FixInternals constraints
+                                   (restrained_min_performer.py)
+
+Models: one potential energy surface per run, gas (Egas) or CPCM (Esol), from
+mlip_models/registry.yaml (missing files are downloaded on first use):
+  gas ensemble of model_name (aimnet2-2025 (default), b973c or wb97m; AIMNet2 .pt, the mean
+  of the 4 members) / one member (ensemble: False, model_no) / the CPCM ensemble
+  (b973c_cpcm, water, .jpt); model_name: aimnet2-pd is a CPCM model itself (B97-3c/CPCM(THF),
+  Pd complexes, mean of 4 .pt members), used as the CPCM potential; and with do_qbc each of the 4 members optimizes the molecules
+  separately; E_std is the std of their 4 minimum energies.
+  Molecules with elements the model does not support are not optimized (error_<label>).
+
+Outputs (in savedir): a pickle with per-molecule results, optimized structures in
+min_dir (<stem>_local_min[_n].sdf or <stem>_restrained_min[_n].sdf), log.
+Molecules that fail or do not converge are kept in the outputs with
+Converged_<label>: False (and error_<label> when they failed).
+"""
+import contextlib
 import glob
-import io
-import yaml
-import json
-import torch
-import psutil
+import os
+import pickle
+import sys
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+from time import perf_counter
+
 import numpy as np
-import shutil
+import psutil
+import torch
+import yaml
 
-from openbabel import pybel
+from pergamonn_mlip import registry as mlip_registry
+from pergamonn_mlip.engrad import EnGradASE, element_errors
+from pergamonn_opt_tools.batched_instantaneous import (
+    DEFAULT_GPU_BATCHSIZE_ATOMS, load_engrad_fn, padding_coords,
+    padding_species, resolve_device)
+from pergamonn_opt_tools.calc_instantaneous import (
+    CPCM_MODEL, DEFAULT_GAS_MODEL, QBC_MODEL_NUMBERS, _as_bool, _under, gas_label, model_key,
+    solvent_text)
+from pergamonn_opt_tools import restraints as rs
+from pergamonn_utilities import benchmark
+from pergamonn_utilities.environment import print_environment
+from pergamonn_utilities.printing import pergamonn_header, print_section_header
+from pergamonn_utilities.units import EV2HARTREE, HARTREE2KCAL
 
-
-from aimnet_models.get_calculators import get_calculator
-from pergamonn_opt_tools.local_min_batched import local_min_finder
-from pergamonn_opt_tools.restrained_min_performer import perform_restrained_minimization
-from pergamonn_opt_tools.optimization_settings import optimization_settings
-from pergamonn_opt_tools.get_calculators_and_names import get_calculators 
-  
-from pergamonn import pergamonn_header
-
-def print_header(config_dict):
-    #Calvin S https://patorjk.com/software/taag/#p=display&f=Graffiti&t=Type%20Something%20
-    print("""
+BANNER = """
 ┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
 │ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
 └─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
-    """, file=sys.stdout , flush=True) 
-    print('---------------------------------------------------------------------------------', file=sys.stdout , flush=True)    
-    print("\n\n", file=sys.stdout , flush=True)
-    for key,val in config_dict.items():
-        print('%-30s : %-50s'%(str(key),str(val)), file=sys.stdout , flush=True)
-    print('\n', file=sys.stdout , flush=True)    
-    print('---------------------------------------------------------------------------------', file=sys.stdout , flush=True)    
-    print("\n\n", file=sys.stdout , flush=True)
-    
-                                                   
+    """
+
+YAML_KEYS = {
+    'parentdir': 'parentdir', 'inpdir': 'inpdir', 'in_sdf': 'in_sdf',
+    'savedir': 'savedir', 'logfile': 'logfile', 'pickle_out': 'pickle_out',
+    'overwrite_pickle': 'overwrite_pickle', 'min_dir': 'min_dir',
+    # the results file used to be JSON: the old key names are still read
+    'json_out': 'pickle_out', 'overwrite_json': 'overwrite_pickle',
+    'model': 'model', 'model_name': 'model_name',
+    'Egas': 'egas', 'egas': 'egas', 'Esol': 'esol', 'esol': 'esol',
+    'ensemble': 'ensemble', 'single_model': 'single_model', 'model_no': 'model_no',
+    'do_qbc': 'do_qbc',
+    'fmax': 'fmax', 'frms': 'frms', 'max_iter': 'max_iter', 'opt_steps': 'opt_steps',
+    'device': 'device', 'gpuid': 'gpuid', 'batchsize_atoms': 'batchsize_atoms',
+    'restrain': 'restrain', 'restrain_dih': 'restrain_dih',
+    'restrain_angle': 'restrain_angle', 'restrain_bond': 'restrain_bond',
+    'engine': 'engine', 'restrain_engine': 'engine',          # restrain_engine: the old name
+    'rotor_source': 'rotor_source',
+    'restrain_k_dih': 'restrain_k_dih', 'restrain_k_angle': 'restrain_k_angle',
+    'restrain_k_bond': 'restrain_k_bond', 'restrain_tol_deg': 'restrain_tol_deg',
+    'restrain_tol_bond': 'restrain_tol_bond', 'restrain_max_rounds': 'restrain_max_rounds',
+    'epsilon': 'epsilon', 'keep_aselogs': 'keep_aselogs',
+    'check_structures': 'check_structures',
+    'mult': 'mult', 'multiplicity': 'mult',
+}
+# keys of other calculation types that may appear in shared YAMLs
+IGNORED_KEYS = {'pes', 'scan_step', 'scan_min_val', 'scan_max_val'}
+
+BOOL_KEYS = ('overwrite_pickle', 'egas', 'esol', 'ensemble', 'do_qbc', 'restrain',
+             'keep_aselogs', 'check_structures')
+
+
+class OptSettingsError(ValueError):
+    """Invalid or inconsistent settings for an optimization."""
+
+
+@dataclass
+class OptSettings:
+    parentdir: str = None
+    inpdir: str = None
+    in_sdf: list = field(default_factory=list)
+    savedir: str = None
+    logfile: str = None
+    pickle_out: str = 'pergamonn_optimization_results.pkl'
+    overwrite_pickle: bool = False
+    min_dir: str = None
+
+    model: str = 'aimnet'
+    model_name: str = DEFAULT_GAS_MODEL
+    sol_model_name: str = CPCM_MODEL      # derived from model_name (not a YAML key)
+    egas: bool = True
+    esol: bool = False
+    ensemble: bool = True
+    single_model: object = None          # accepted for old YAMLs; derived from ensemble/do_qbc
+    model_no: int = 0
+    do_qbc: bool = False
+
+    fmax: float = 0.003
+    frms: float = 0.002
+    max_iter: int = 100
+    opt_steps: int = 50
+
+    device: str = 'cpu'
+    gpuid: int = 0
+    batchsize_atoms: int = None
+
+    restrain: bool = False
+    restrain_dih: list = None
+    restrain_angle: list = None
+    restrain_bond: list = None
+    engine: str = 'batched'               # batched | ase (both local and restrained)
+    rotor_source: str = 'rdkit'           # 'rdkit' (default) or 'openeye' (needs a licence)
+    restrain_k_dih: float = 20.0          # eV/rad^2
+    restrain_k_angle: float = 50.0        # eV/rad^2
+    restrain_k_bond: float = 50.0         # eV/A^2
+    restrain_tol_deg: float = 0.01
+    restrain_tol_bond: float = 1.0e-4     # A
+    restrain_max_rounds: int = 20
+    epsilon: float = 1.0e-7               # ASE FixInternals tolerance
+    mult: int = None                      # spin multiplicity of every molecule (pergamonn_mlip.spin)
+    keep_aselogs: bool = False
+    check_structures: bool = True
+
+    # filled by resolve()
+    inpfiles: list = field(default_factory=list)
+    picklefile: str = None
+    torch_device: object = None
+    restraint_kind: str = None            # 'dihedral' | 'angle' | 'bond' | None
+    restraint_indices: list = None        # None = all rotatable torsions
+    warnings: list = field(default_factory=list)
+
+    # ------------------------------------------------------------------
+    @classmethod
+    def from_yaml(cls, path, logfile=None):
+        with open(path) as fh:
+            config = yaml.safe_load(fh) or {}
+        return cls.from_dict(config, logfile=logfile)
+
+    @classmethod
+    def from_dict(cls, config, logfile=None):
+        s = cls()
+        for key, value in config.items():
+            if key in YAML_KEYS:
+                setattr(s, YAML_KEYS[key], value)
+            elif key in IGNORED_KEYS:
+                s.warnings.append(f'{key!r} belongs to --calc pes and is ignored here')
+            else:
+                s.warnings.append(f'unknown setting {key!r} is ignored')
+        if logfile is not None:
+            s.logfile = logfile
+        s.resolve()
+        return s
+
+    # ------------------------------------------------------------------
+    def resolve(self):
+        self._coerce_types()
+        self._resolve_paths()
+        self._resolve_models()
+        self._resolve_restraints()
+        self._resolve_device()
+
+    def _coerce_types(self):
+        try:
+            for key in BOOL_KEYS:
+                setattr(self, key, _as_bool(getattr(self, key), key))
+            if self.single_model is not None:
+                self.single_model = _as_bool(self.single_model, 'single_model')
+        except ValueError as err:
+            raise OptSettingsError(str(err)) from err
+        if isinstance(self.in_sdf, str):
+            self.in_sdf = [f.strip() for f in self.in_sdf.split(',') if f.strip()]
+        self.model = str(self.model).lower()
+        self.model_name = str(self.model_name)
+        self.engine = str(self.engine).lower()
+        self.rotor_source = str(self.rotor_source).lower()
+        try:
+            for key in ('model_no', 'gpuid', 'max_iter', 'opt_steps', 'restrain_max_rounds'):
+                setattr(self, key, int(float(getattr(self, key))))
+            for key in ('fmax', 'frms', 'restrain_k_dih', 'restrain_k_angle', 'restrain_k_bond',
+                        'restrain_tol_deg', 'restrain_tol_bond', 'epsilon'):
+                setattr(self, key, float(getattr(self, key)))
+            if self.batchsize_atoms is not None:
+                self.batchsize_atoms = int(float(self.batchsize_atoms))
+            if self.mult is not None:
+                self.mult = int(float(self.mult))
+        except (TypeError, ValueError) as err:
+            raise OptSettingsError(f'invalid number in settings: {err}') from err
+        if self.mult is not None and self.mult < 1:
+            raise OptSettingsError(f'mult must be >= 1, got {self.mult}')
+        if min(self.max_iter, self.opt_steps) < 1:
+            raise OptSettingsError('max_iter and opt_steps must be >= 1')
+
+    def _resolve_paths(self):
+        self.parentdir = os.path.abspath(_under(os.getcwd(), self.parentdir or '.'))
+        if self.inpdir and self.in_sdf:
+            self.warnings.append('both inpdir and in_sdf are given; using inpdir')
+        if self.inpdir:
+            self.inpdir = _under(self.parentdir, self.inpdir)
+            if not os.path.isdir(self.inpdir):
+                raise OptSettingsError(f'inpdir does not exist: {self.inpdir}')
+            self.inpfiles = sorted(glob.glob(os.path.join(self.inpdir, '*.sdf')))
+            if not self.inpfiles:
+                raise OptSettingsError(f'no .sdf files found in {self.inpdir}')
+        elif self.in_sdf:
+            self.inpfiles = [_under(self.parentdir, f) for f in self.in_sdf]
+            missing = [f for f in self.inpfiles if not os.path.isfile(f)]
+            if missing:
+                raise OptSettingsError('input file(s) not found: ' + ', '.join(missing))
+        else:
+            raise OptSettingsError(
+                "provide the input molecules in the config file with\n"
+                "         inpdir: 'sdf_directory_path'\n"
+                "         or\n"
+                "         in_sdf: 'file1.sdf,file2.sdf'")
+        self.savedir = _under(self.parentdir, self.savedir) if self.savedir else self.parentdir
+        self.picklefile = _under(self.savedir, self.pickle_out)
+        if self.logfile:
+            self.logfile = _under(self.savedir, self.logfile)
+        default_min = 'min_restrain' if self.restrain else 'min_local'
+        self.min_dir = _under(self.savedir, self.min_dir or default_min)
+
+    def _resolve_models(self):
+        if self.model not in ('aimnet', 'ani'):
+            raise OptSettingsError(f"model must be 'aimnet' or 'ani', got {self.model!r}")
+        if self.model == 'aimnet':
+            self.model_name, phase = model_key(self.model_name, OptSettingsError)
+            if phase == 'cpcm':                 # e.g. aimnet2-pd: the CPCM model is the potential
+                if self.do_qbc:
+                    raise OptSettingsError(f'model_name: {self.model_name} is a CPCM model without '
+                                           f'gas-phase members: do_qbc is not available')
+                self.egas, self.esol = False, True
+                self.sol_model_name = self.model_name
+            else:
+                self.sol_model_name = CPCM_MODEL
+                if mlip_registry.n_members(self.model_name, 'gas') == 0 and not self.esol and (
+                        self.do_qbc or not self.ensemble):
+                    raise OptSettingsError(
+                        f'model_name: {self.model_name} is a single model (no ensemble members): '
+                        f'do_qbc and ensemble: False are not available')
+        if self.egas and self.esol:
+            raise OptSettingsError('an optimization uses one potential: set either '
+                                   'Egas: True (gas phase) or Esol: True (CPCM), not both')
+        if not self.egas and not self.esol:
+            self.egas = True
+        if self.esol:
+            if self.do_qbc:
+                self.warnings.append('do_qbc is only available for gas-phase models; switched off')
+            if not self.ensemble:
+                self.warnings.append('the CPCM model is always the ensemble; ensemble: False ignored')
+            self.do_qbc, self.ensemble = False, True
+        if self.single_model is not None:
+            derived = (not self.ensemble) and (not self.do_qbc)
+            if self.single_model != derived:
+                self.warnings.append(
+                    f'single_model: {self.single_model} is ignored; the model choice follows '
+                    f'ensemble: {self.ensemble} and do_qbc: {self.do_qbc}')
+        if self.model == 'ani' and (self.esol or self.do_qbc or not self.ensemble):
+            raise OptSettingsError('model: ani supports gas-phase optimization with the '
+                                   'built-in ANI-2x ensemble only (no Esol, do_qbc or single model)')
+        if not 0 <= self.model_no <= 3:
+            raise OptSettingsError(f'model_no must be 0-3, got {self.model_no}')
+
+    def _resolve_restraints(self):
+        given = {'dihedral': self.restrain_dih, 'angle': self.restrain_angle,
+                 'bond': self.restrain_bond}
+        given = {k: v for k, v in given.items() if v is not None}
+        if self.engine not in ('batched', 'ase'):
+            raise OptSettingsError(f"engine must be 'batched' or 'ase', got {self.engine!r}")
+        if self.rotor_source not in ('rdkit', 'openeye'):
+            raise OptSettingsError(f"rotor_source must be 'rdkit' or 'openeye', got {self.rotor_source!r}")
+        if not self.restrain:
+            if given:
+                self.warnings.append('restrain_* indices are ignored because restrain is False')
+            return
+        if len(given) > 1:
+            raise OptSettingsError('give only one of restrain_dih, restrain_angle, restrain_bond')
+        if given:
+            kind, idx = next(iter(given.items()))
+            if not isinstance(idx, (list, tuple)) or not idx:
+                raise OptSettingsError(f'restrain indices must be a list of lists, got {idx!r}')
+            if all(isinstance(i, (int, float)) for i in idx):   # a single tuple given flat
+                idx = [idx]
+            try:
+                idx = [[int(i) for i in t] for t in idx]
+            except (TypeError, ValueError) as err:
+                raise OptSettingsError(f'invalid restrain indices {idx!r}') from err
+            n = rs.N_ATOMS[kind]
+            for t in idx:
+                if len(t) != n or len(set(t)) != n or min(t) < 0:
+                    raise OptSettingsError(f'{kind} restraint {t} must have {n} different '
+                                           f'atom indices >= 0 (0-based)')
+            self.restraint_kind, self.restraint_indices = kind, idx
+        else:
+            self.restraint_kind, self.restraint_indices = 'dihedral', None
+            if self.rotor_source == 'openeye' and not rs.openeye_available():
+                raise OptSettingsError('rotor_source: openeye, but OpenEye is not installed or '
+                                       'not licensed (set OE_LICENSE, or use rotor_source: rdkit)')
+        if self.engine == 'ase' and self.model != 'aimnet':
+            raise OptSettingsError('engine: ase is only available for model: aimnet')
+
+    def _resolve_device(self):
+        try:
+            self.torch_device = resolve_device(self.device, self.gpuid)
+        except RuntimeError as err:
+            raise OptSettingsError(f'invalid device {self.device!r}: {err}') from err
+        if self.torch_device.type == 'cuda' and not torch.cuda.is_available():
+            raise OptSettingsError(f'device {self.device!r} requested but CUDA is not available')
+        if self.engine == 'ase' and self.torch_device.type != 'cpu':
+            self.warnings.append('engine: ase runs on the CPU; device is only used by the '
+                                 'batched engine')
+        if self.batchsize_atoms is None:
+            if self.torch_device.type == 'cpu':
+                total_gb = psutil.virtual_memory().total / 1024 ** 3
+                self.batchsize_atoms = 1024 * max(1, int(total_gb))
+            else:
+                self.batchsize_atoms = DEFAULT_GPU_BATCHSIZE_ATOMS
+
+    # ------------------------------------------------------------------
+    @property
+    def restraint_k(self):
+        return {'dihedral': self.restrain_k_dih, 'angle': self.restrain_k_angle,
+                'bond': self.restrain_k_bond}[self.restraint_kind]
+
+    @property
+    def restraint_tol(self):
+        return self.restrain_tol_bond if self.restraint_kind == 'bond' else self.restrain_tol_deg
+
+
+# ----------------------------------------------------------------------
+def model_plan(s):
+    """Models to optimize with, as (role, label, model, file_suffix) tuples.
+
+    role: 'gas', 'sol' or 'qbc'; model: a registry name ('aimnet2-2025', 'aimnet2-2025:1',
+    'b973c_cpcm', 'ani2x'). file_suffix is appended to the output SDF name ('' for ensembles,
+    '_<n>' for single models, as in the original code). Files are downloaded when first loaded.
+    """
+    if s.model == 'ani':
+        return [('gas', 'ani2x_gas', 'ani2x', '')]
+    gas = s.model_name
+    plan = []
+    if s.esol:
+        plan.append(('sol', mlip_registry.resolve(s.sol_model_name, 'cpcm').label, s.sol_model_name, ''))
+    elif s.ensemble:
+        plan.append(('gas', f'{gas_label(gas)}_gas', gas, ''))
+    elif not s.do_qbc:
+        plan.append(('gas', f'{gas_label(gas)}_gas_{s.model_no}', f'{gas}:{s.model_no}', f'_{s.model_no}'))
+    if s.do_qbc:
+        base = gas_label(gas)
+        plan += [('qbc', f'{base}_gas_{i}', f'{gas}:{i}', f'_{i}') for i in QBC_MODEL_NUMBERS]
+    return plan
+
+
+def split_sdf_entries(text):
+    """The entries of an SDF text, one string per '$$$$'-terminated entry.
+
+    Each entry is parsed on its own, so a broken entry never takes its neighbours with it.
+    A data item must end with a blank line; some programs leave it out before '$$$$', and
+    RDKit then reads the next entries as part of the last data value (the next molecules
+    disappear). The blank line is added where it is missing."""
+    entries, block = [], []
+    for line in text.splitlines():
+        if line.strip() == '$$$$':
+            entries.append(block)
+            block = []
+        else:
+            block.append(line)
+    if any(l.strip() for l in block):          # last entry without '$$$$'
+        entries.append(block)
+    out = []
+    for b in entries:
+        has_data = any(l.startswith('M  END') for l in b) and any(
+            l.startswith('>') for l in b[next(i for i, l in enumerate(b) if l.startswith('M  END')):])
+        if has_data and b and b[-1].strip():
+            b = b + ['']
+        out.append('\n'.join(b) + '\n$$$$\n')
+    return out
+
+
+def _label(mol, i):
+    """Name of a molecule for the log lines."""
+    if mol is not None and mol.HasProp('_Name') and mol.GetProp('_Name').strip():
+        return mol.GetProp('_Name').strip()
+    return f'molecule {i}'
+
+
+def read_rdkit_molecules(path):
+    """All molecules of an SDF with RDKit (hydrogens kept), one per '$$$$' entry, in file
+    order. Unreadable entries are None."""
+    from rdkit import Chem
+    with open(path, errors='replace') as f:
+        text = f.read()
+    mols = []
+    for entry in split_sdf_entries(text):
+        sup = Chem.SDMolSupplier()
+        sup.SetData(entry, removeHs=False)
+        m = next(iter(sup), None) if len(sup) else None
+        mols.append(m)
+    return mols
+
+
+def molecule_multiplicities(mols, default=None, errors=None):
+    """Spin multiplicity per RDKit molecule (pergamonn_mlip.spin: SD property, YAML mult,
+    radicals + 1); 1 for unreadable molecules. A bad SD value is put in errors (if given)."""
+    from pergamonn_mlip.spin import rdkit_multiplicity
+    out = []
+    for i, m in enumerate(mols):
+        if m is None:
+            out.append(1)
+            continue
+        try:
+            out.append(rdkit_multiplicity(m, default)[0])
+        except ValueError as err:
+            out.append(1)
+            if errors is not None and errors[i] is None:
+                errors[i] = str(err)
+    return out
+
+
+def molecule_keys(mols):
+    """Unique keys: title, title_<i> for repeated titles, mol_<i> for empty or unreadable."""
+    titles = [(m.GetProp('_Name').strip() if m is not None and m.HasProp('_Name') else '')
+              for m in mols]
+    counts = Counter(titles)
+    keys, renamed = [], []
+    for i, t in enumerate(titles):
+        key = f'mol_{i}' if not t else (f'{t}_{i}' if counts[t] > 1 else t)
+        if key != t:
+            renamed.append((i, t, key))
+        keys.append(key)
+    return keys, renamed
+
+
+def _clean(v):
+    """Plain value for the results pickle (NaN -> None, numpy -> python)."""
+    if isinstance(v, (float, np.floating)):
+        return None if not np.isfinite(v) else float(v)
+    if isinstance(v, (np.integer,)):
+        return int(v)
+    if isinstance(v, (np.bool_,)):
+        return bool(v)
+    if isinstance(v, (list, tuple)):
+        return [_clean(x) for x in v]
+    return v
+
+
+# ----------------------------------------------------------------------
 class calc_optimization:
 
-  def __init__(self,config=None,logfile=None,settings=None, wrtheader=True):
-                   
-      self.config=config
-      self.settings=settings
-      self.logfile=logfile
-      
-      
-      if(self.settings is not None): self.wrtheader=False
-      else: self.wrtheader=wrtheader
-      
-      self.model_name=None
-      self.model_file_name=None
-      self.calculator_solv=None
-      self.calculator_gas=None
-      
-      self.qbc_calculators=None
-      self.qbc_model_file_names=None
-      self.qbc_model_names=None
-      
-      self.h2kcal=627.51
-      
-  def write_header(self):
-  
-      print_config=dict()
-      
-      print_config['input directory']=self.settings.inpdir.split('/')[-1]     
-      print_config['input files']=[f.split('/')[-1] for f in self.settings.inpfiles] 
-      if(not self.settings.egas):
-         print_config['in vacuo']=self.settings.egas
-      else:   
-         print_config['in vacuo']=self.settings.egas 
-          
-      print_config['model']=self.model_file_name.split('.')[0]   
-      
-      print_config['fmax']=self.settings.fmax 
-      
-      if(not self.settings.restrain): 
-         print_config['frms']=self.settings.frms   
-         print_config['optimization']='local, full'   
-      else:
-         
-         if(self.settings.restrain_dih is not None):
-            print_config['optimization']='restrain on selected torsions'
-            print_config['torsions']=self.settings.restrain_dih
-         elif(self.settings.restrain_ang is not None):
-            print_config['optimization']='restrain on  selected angles'
-            print_config['angles']=self.settings.restrain_ang
-         elif(self.settings.restrain_bond is not None):
-            print_config['optimization']='restrain on  selected bonds'
-            print_config['bonds']=self.settings.restrain_bond
-         else:
-            print_config['optimization']='restrain on torsions (full)'               
-                                
-      print_config['ensemble']=self.settings.isensemble
-      if(self.settings.do_qbc):
-         print_config['do qbc']=self.settings.do_qbc
+    def __init__(self, config=None, config_dict=None, logfile=None):
+        self.config = config
+        self.config_dict = config_dict
+        self.logfile = logfile
+        self.settings = None
+        self.plan = None
 
-      print_config['output directory']=self.settings.savedir.split('/')[-1]
-      print_config['output json']=self.settings.jsonfile.split('/')[-1]
-      
-      print_header(print_config) 
-  
-  '''        
-  def get_calculators(self):
-  
-      if(self.settings.egas): 
-         self.model_names=[self.settings.gas_model_name]
-      else: 
-         self.model_names=[self.settings.sol_model_name]
-           
-      get_models=get_calculator(self.settings.model,
-                                sol_model_name=self.settings.sol_model_name,
-                                gas_model_name=self.settings.gas_model_name,
-                                esol=self.settings.esol,
-                                egas=self.settings.egas,
-                                isensemble=self.settings.isensemble,
-                                model_no=self.settings.model_no,
-                                is_qbc=self.settings.do_qbc,
-                                is_NB=False)  
-                                   
+    def _load_settings(self):
+        if self.config is not None:
+            return OptSettings.from_yaml(self.config, logfile=self.logfile)
+        if self.config_dict is not None:
+            return OptSettings.from_dict(self.config_dict, logfile=self.logfile)
+        raise OptSettingsError('no settings given; use --config settings.yaml')
 
-      calculators,model_file_names=get_models.run()
+    # ------------------------------------------------------------------
+    def run(self):
+        try:
+            self.settings = self._load_settings()
+            self.plan = model_plan(self.settings)
+        except OptSettingsError as err:
+            print(f'@ ERROR: {err}', file=sys.stdout, flush=True)
+            sys.exit(1)
 
-      if(self.settings.esol):
-         self.calculator_solv=calculators[0]
-         self.model_file_name=model_file_names[0]
-                
-      else:  
-         self.calculator_gas=calculators[0]
-         self.model_file_name=model_file_names[0]
-         
-         if(self.settings.single_model):
-            headstr=self.model_names[0]
-            m=model_file_names[0]
-            new_model_name=headstr+'_'+m.split('.')[0].split('_')[-1]
-            self.model_names[0]=new_model_name
-            
-         if(self.settings.do_qbc):
-   
-            self.qbc_model_file_names=model_file_names[1:] 
-            self.qbc_calculators=calculators[1:]
-             
-            qbc_models=model_file_names[-4:]
-            headstr=self.model_names[0]
-            new_mnames=[headstr+'_'+m.split('.')[0].split('_')[-1] for m in qbc_models]
-            self.qbc_model_names=new_mnames
+        s = self.settings
+        os.makedirs(s.savedir, exist_ok=True)
+        os.makedirs(s.min_dir, exist_ok=True)
 
-  '''
-  def get_models(self):
-      _oc,_on,_ofn=get_calculators(self.settings.model,
-                                   self.settings.egas,self.settings.esol,
-                                   self.settings.gas_model_name,
-                                   self.settings.sol_model_name,
-                                   self.settings.isensemble,
-                                   self.settings.model_no,
-                                   self.settings.do_qbc,
-                                   is_NB=False,
-                                   single_model=self.settings.single_model)
-                       
-      self.calculator_solv=_oc[0]
-      self.calculator_gas=_oc[1]
-      self.qbc_calculators=_oc[2]
-      self.model_names=_on[0]
-      self.qbc_model_names=_on[1]
-      self.model_file_name=_ofn[0]
-      self.qbc_model_file_names=_ofn[1]   
-          
-  def restrained_computer(self,model_file_name):
-  
-      """
-      # PERFORM RESTRAINED MINIMIZATION 
-      #    we will loop over molecules and perform restrained minimization
-      #    this is mainly because we do not yet have a batch optimizer
-      #    that can apply torsional constrains
-      """   
-          
-      qbc_tails=['0','1','2','3']
-      if(model_file_name.split('.')[0].split('_')[-1] in qbc_tails):
-         fout_tail='_'+model_file_name.split('.')[0].split('_')[-1]
-      else:
-         fout_tail=''
+        with contextlib.ExitStack() as stack:
+            if s.logfile:
+                os.makedirs(os.path.dirname(s.logfile), exist_ok=True)
+                log = stack.enter_context(open(s.logfile, 'w'))
+                stack.enter_context(contextlib.redirect_stdout(log))
 
-      file_head=self.settings.restrain_config['bound_dir']+"/"
-      file_tail='_restrained_min'+fout_tail+'.sdf'
-      fname=self.settings.restrain_config['in_sdf'].split('/')[-1].split('.')[0]
-      fout=file_head+fname+file_tail 
-      self.settings.restrain_config['outsdf']=fout
-                    
-      restrain_min=perform_restrained_minimization(in_config=self.settings.restrain_config)
-      min_dict,minmols,invalid_molnames=restrain_min.run() 
+            pergamonn_header()
+            print_section_header(BANNER, self._print_config())
+            print_environment()                        # machine and package versions
+            benchmark.start('opt')   # times the parts listed in benchmark.PARTS
+            tail = benchmark.tail()
+            stack.callback(tail.print)                 # the log ends with TIMINGS, even on an error
+            _lw = mlip_registry.license_warning([m[2] for m in self.plan])
+            if _lw:
+                print(_lw, flush=True)
+                if sys.stdout is not sys.__stdout__:         # also on the terminal
+                    print(_lw, file=sys.__stdout__, flush=True)
+            for msg in s.warnings:
+                print(f'@ WARNING: {msg}', flush=True)
 
-      min_files=fout
-      return min_files,min_dict
-        
-  def perform_restrained_opt(self):
-  
-      min_files=[]
-      mol_names=[]
-      result_dict=dict()
-      for file in self.settings.inpfiles:
-          mykey=file.split('/')[-1].split('.')[0]
-          out_dict=dict()
-          
-          self.settings.restrain_config['in_sdf']=file
-          
-          
-          mols = list(pybel.readfile(file.split('/')[-1].split('.')[-1],file))
-          mnames=(mykey,[mol.title for mol in mols if mol.title not in mol_names])
-          mol_names.append(mnames)
-                
-          if(not self.settings.do_qbc or 
-             self.settings.isensemble or 
-             self.settings.single_model):
-             
-             if(self.settings.esol):
-                self.settings.restrain_config['calculator']=self.calculator_solv
-             else:
-                self.settings.restrain_config['calculator']=self.calculator_gas  
-             
-             minfiles,min_dict=self.restrained_computer(self.model_file_name)
-             min_files.append(minfiles)
+            results, n_not_conv = {}, 0
+            for path in s.inpfiles:
+                print(f'\nprocessing {path}', flush=True)
+                file_res = self.process_file(path)
+                results[Path(path).stem] = file_res
+                n_not_conv += sum(1 for d in file_res.values()
+                                  for k, v in d.items() if k.startswith('Converged_') and not v)
 
-             if(self.settings.isensemble):
-                 out_dict['ensemble']=min_dict 
-             else:
-                 out_dict[self.model_names[0]]=min_dict 
-                            
-          if(self.settings.do_qbc):
+            timings = benchmark.finish()
+            results[benchmark.RESULTS_KEY] = timings
+            self.write_pickle(results)
+            print(f'\nresults written to {s.picklefile}', flush=True)
+            if n_not_conv:
+                print(f'@ WARNING: {n_not_conv} optimization(s) did not converge or failed '
+                      f'(see Converged_* / error_* in the results)', flush=True)
+            tail.print(timings)
+        return results
 
-             for midx,modelf in enumerate(self.qbc_model_file_names):
-                self.settings.restrain_config['calculator']=self.qbc_calculators[midx]
-                
-                minfiles,min_dict=self.restrained_computer(modelf)  
-                min_files.append(minfiles)
-                key=self.qbc_model_names[midx]
-                out_dict[key]=min_dict
-            
-          result_dict[mykey]=out_dict   
- 
-      #RE-ARRANGE TO HAVE PRETTY DICTIONARY  
-      out_dict=self.rearrange_dict(result_dict,mol_names)   
-         
-      return out_dict,min_files        
-        
-  def local_computer(self,infile,model_file_name):
+    # ------------------------------------------------------------------
+    def _print_config(self):
+        s = self.settings
+        if not s.restrain:
+            kind = 'local (full)'
+        elif s.restraint_indices is None:
+            kind = f'restrained: all rotatable torsions ({s.rotor_source})'
+        else:
+            kind = f'restrained: selected {s.restraint_kind}s {s.restraint_indices}'
+        cfg = {
+            'input directory': s.inpdir or '-',
+            'input files': [os.path.basename(f) for f in s.inpfiles],
+            'model': s.model,
+            'potential': 'CPCM (implicit solvent)' if s.esol else 'gas phase',
+            'solvent': solvent_text(s.sol_model_name) if s.esol else 'none (gas phase)',
+            'models': [f'{label}: {mlip_registry.describe(f)}' for _, label, f, _ in self.plan],
+            'model folder': mlip_registry.model_dir(),
+            'ensemble': s.ensemble,
+            'do qbc': s.do_qbc,
+            'optimization': kind,
+        }
+        cfg['engine'] = ('batched FIRE (all molecules at once)' if s.engine == 'batched'
+                         else 'ASE LBFGS (one molecule at a time, CPU)')
+        if s.restrain:
+            if s.engine == 'batched':
+                unit = 'eV/A^2' if s.restraint_kind == 'bond' else 'eV/rad^2'
+                tol = 'A' if s.restraint_kind == 'bond' else 'deg'
+                cfg['restraint k'] = f'{s.restraint_k} {unit}'
+                cfg['restraint tolerance'] = f'{s.restraint_tol} {tol}, {s.restrain_max_rounds} rounds max'
+            else:
+                cfg['ASE epsilon'] = s.epsilon
+        cfg.update({
+            'fmax / frms': f'{s.fmax} / {s.frms} eV/A',
+            'max steps': f'{s.max_iter * s.opt_steps} (max_iter x opt_steps)',
+            'device': str(s.torch_device),
+            'batchsize (atoms)': s.batchsize_atoms,
+            'output directory': s.savedir,
+            'structures': os.path.relpath(s.min_dir, s.savedir),
+            'output pickle': os.path.basename(s.picklefile),
+            'log file': os.path.basename(s.logfile) if s.logfile else '-',
+        })
+        return cfg
 
-      """
-      # FIND LOCAL MINIMA WITH BATCH OPTIMIZER
-      """    
-      qbc_tails=['0','1','2','3']
-      if(model_file_name.split('.')[0].split('_')[-1] in qbc_tails):
-         fout_tail=model_file_name.split('.')[0].split('_')[-1]
-      else:
-         fout_tail=None
+    # ------------------------------------------------------------------
+    def _restraint_lists(self, path, mols):
+        """Per-molecule index lists (None for unreadable molecules) and per-molecule errors."""
+        s = self.settings
+        n = len(mols)
+        errors = [None] * n
+        if s.restraint_indices is not None:
+            lists = [list(s.restraint_indices) if m is not None else None for m in mols]
+        elif s.rotor_source == 'openeye':
+            oe = rs.oe_torsions(path)
+            if len(oe) != n:
+                raise RuntimeError(f'OpenEye read {len(oe)} molecules from {path}, RDKit {n}')
+            lists = [oe[i] if m is not None else None for i, m in enumerate(mols)]
+        else:
+            lists = [rs.rdkit_torsions(m) if m is not None else None for m in mols]
+        for i, (m, l) in enumerate(zip(mols, lists)):
+            if m is not None and l:
+                err = rs.validate_indices(l, m.GetNumAtoms(), s.restraint_kind)
+                if err:
+                    errors[i], lists[i] = err, None
+        return lists, errors
 
-      local_finder=local_min_finder(infile,
-                                    in_config=self.settings.batch_config,
-                                    model_file=model_file_name,
-                                    pad_tensors=True,
-                                    file_tail=fout_tail)
-      min_dict=local_finder.run()
+    def process_file(self, path):
+        s = self.settings
+        mols = read_rdkit_molecules(path)
+        if not mols:
+            print(f'@ WARNING: no molecules read from {path}', flush=True)
+            return {}
+        keys, renamed = molecule_keys(mols)
+        for i, title, key in renamed:
+            print(f'@ WARNING: molecule {i} in {os.path.basename(path)} '
+                  f'(title {title!r}) is stored as {key!r}', flush=True)
+        errors = [None if m is not None else 'could not be read by RDKit' for m in mols]
 
-      mindir=self.settings.batch_config['local_dir']
-      
-      file_tail='_local_min.sdf'
+        lists = None
+        if s.restrain:
+            lists, rerr = self._restraint_lists(path, mols)
+            errors = [e or r for e, r in zip(errors, rerr)]
+        self._mults = mults = molecule_multiplicities(mols, s.mult, errors)
+        from rdkit import Chem
+        charges = [Chem.GetFormalCharge(m) if m is not None else 0 for m in mols]
 
-      f=infile.split('/')[-1].split('.')[0]+file_tail
-        
-      molf=mindir+'/'+f
-      mindir_path=os.path.abspath(os.path.join(molf, os.pardir))
-      molfiles=mindir_path+'/'+f
-      
-      return molfiles,min_dict
+        per_model = []
+        for role, label, model_file, suffix in self.plan:
+            print(f'\n--- {label} ({model_file}) ---', flush=True)
+            use_ase = s.engine == 'ase'
+            engrad_fn = load_engrad_fn(model_file, 'cpu' if use_ase else s.torch_device,
+                                       'ANI' if s.model == 'ani' else 'AIMNET')
+            elem = element_errors(engrad_fn, [[a.GetAtomicNum() for a in m.GetAtoms()]
+                                              if m is not None else [] for m in mols], model_file,
+                                  charges, mults)
+            if use_ase:
+                elem = [e or ('engine: ase is closed-shell only (multiplicity '
+                              f'{mults[i]}); use engine: batched'
+                              if mults[i] != 1 else None) for i, e in enumerate(elem)]
+            for i, e in enumerate(elem):
+                if e and errors[i] is None:
+                    print(f'@ WARNING: {keys[i]}: {e}; not optimized', flush=True)
+            errs = [errors[i] or elem[i] for i in range(len(mols))]
+            if [i for i in range(len(mols)) if errors[i] is None] and all(elem[i] for i in range(len(mols)) if errors[i] is None):
+                _msg = (f'@ ERROR: no molecule of {os.path.basename(path)} can be computed with model '
+                        f'{model_file} (unsupported elements, charge or multiplicity; see the warnings above)')
+                print(_msg, flush=True)
+                if sys.stdout is not sys.__stdout__:
+                    print(_msg, file=sys.__stdout__, flush=True)
+                sys.exit(1)
+            if use_ase and s.restrain:
+                res = self._run_ase(path, mols, keys, errs, engrad_fn, suffix)
+            elif use_ase:
+                res = self._run_ase_local(path, mols, errs, engrad_fn, suffix)
+            else:
+                res = self._run_batched(path, mols, errs, lists, engrad_fn, suffix)
+            per_model.append((role, label, res))
 
-  def perform_local_opt(self):
-  
-      min_files=[]
-      mol_names=[]
-      result_dict=dict()
-      for file in self.settings.inpfiles:
-          mykey=file.split('/')[-1].split('.')[0]
-          out_dict=dict()
-          
-          mols = list(pybel.readfile(file.split('/')[-1].split('.')[-1],file))
-          mnames=(mykey,[mol.title for mol in mols if mol.title not in mol_names])
-          mol_names.append(mnames)
-                
-          if(not self.settings.do_qbc or 
-             self.settings.isensemble or 
-             self.settings.single_model):
-             
-             minfiles,min_dict=self.local_computer(file,self.model_file_name)
-             min_files.append(minfiles)
+        return self._assemble(mols, keys, lists, per_model)
 
-             if(self.settings.isensemble):
-                 out_dict['ensemble']=min_dict 
-             else:
-                 out_dict[self.model_names[0]]=min_dict 
-                            
-          if(self.settings.do_qbc):
-             
-             for midx,modelf in enumerate(self.qbc_model_file_names):
-                minfiles,min_dict=self.local_computer(file,modelf)  
-                min_files.append(minfiles)
-                key=self.qbc_model_names[midx]
-                out_dict[key]=min_dict
-            
-          result_dict[mykey]=out_dict   
-          
-      #RE-ARRANGE TO HAVE PRETTY DICTIONARY     
-      out_dict=self.rearrange_dict(result_dict,mol_names)
-         
-      return out_dict,min_files
+    # ------------------------------------------------------------------
+    def _run_batched(self, path, mols, errors, lists, engrad_fn, suffix):
+        """Batched optimization of the readable molecules with one model."""
+        s = self.settings
+        engine = 'ANI' if s.model == 'ani' else 'AIMNET'
+        n = len(mols)
+        res = [dict(error=errors[i]) for i in range(n)]
+        ok = [i for i in range(n) if errors[i] is None]
+        if ok:
+            coord = padding_coords([[tuple(p) for p in mols[i].GetConformer().GetPositions()]
+                                    for i in ok], 0.0)
+            numbers = padding_species([[a.GetAtomicNum() for a in mols[i].GetAtoms()] for i in ok],
+                                      -1 if engine == 'ANI' else 0)
+            from rdkit import Chem
+            charge = [Chem.GetFormalCharge(mols[i]) for i in ok]
+            natoms = [mols[i].GetNumAtoms() for i in ok]
+            restr = None
+            if s.restrain:
+                pos = torch.as_tensor(np.asarray(coord), dtype=torch.float64,
+                                      device=next(engrad_fn.parameters()).device)
+                restr = rs.RestraintSet(s.restraint_kind, [lists[i] or [] for i in ok], pos,
+                                        s.restraint_k)
+            from pergamonn_opt_tools.batched_optimizer import BatchOptimizer
+            opt = BatchOptimizer(engrad_fn, coord, numbers, charge, natoms,
+                                 mult=[self._mults[i] for i in ok],
+                                 fmax=s.fmax, frms=s.frms,
+                                 max_steps=s.max_iter * s.opt_steps, report_every=s.opt_steps,
+                                 batchsize_atoms=s.batchsize_atoms, restraints=restr,
+                                 restraint_tol=s.restraint_tol if s.restrain else 0.0,
+                                 max_rounds=s.restrain_max_rounds)
+            out = opt.run()
+            for j, i in enumerate(ok):
+                r = res[i]
+                r['positions'] = out['positions'][j, :natoms[j]]
+                r['energy'] = out['energy_hartree'][j]
+                r['fmax'] = out['fmax_eV_per_A'][j]
+                r['converged'] = bool(out['converged'][j])
+                r['error'] = out['errors'][j]
+                if s.restrain:
+                    r['targets'] = restr.targets_for_report(j)
+        self._finish_structures(path, mols, res, suffix)
+        return res
 
-  def rearrange_dict(self,result_dict,mol_names):
+    def _run_ase_local(self, path, mols, errors, engrad_fn, suffix):
+        """Local (unrestrained) optimization with ASE: LBFGS, one molecule at a time, with an
+        ASE calculator around the same model wrapper as the batched engine. Convergence is on
+        fmax alone (frms is a criterion of the batched optimizer), and the structures are
+        written by _finish_structures, exactly as for the batched engine."""
+        from ase import Atoms
+        from ase.optimize import LBFGS
+        from rdkit import Chem
+        from pergamonn_mlip.spin import rdkit_multiplicity
+        s = self.settings
+        res = [dict(error=errors[i]) for i in range(len(mols))]
+        max_steps = s.max_iter * s.opt_steps
+        for i, m in enumerate(mols):
+            if res[i]['error'] is not None or m is None:
+                continue
+            atoms = Atoms(numbers=[a.GetAtomicNum() for a in m.GetAtoms()],
+                          positions=m.GetConformer().GetPositions())
+            calc = EnGradASE(engrad_fn, Chem.GetFormalCharge(m))
+            calc.set_mult(s.mult if s.mult is not None else rdkit_multiplicity(m)[0])
+            atoms.calc = calc
+            logfile = None
+            if s.keep_aselogs:
+                os.makedirs(s.min_dir, exist_ok=True)
+                logfile = os.path.join(s.min_dir, f'{Path(path).stem}_{i}_ase_local{suffix}.log')
+            t0 = perf_counter()
+            try:
+                opt = LBFGS(atoms, logfile=logfile)
+                conv = opt.run(fmax=s.fmax, steps=max_steps)
+                f = float(np.linalg.norm(atoms.get_forces(), axis=1).max())
+                res[i].update(energy=atoms.get_potential_energy() * EV2HARTREE, fmax=f,
+                              converged=bool(conv) and f <= s.fmax, steps=opt.nsteps,
+                              positions=atoms.get_positions())
+                print(f'  {_label(m, i):<24s} {opt.nsteps:5d} steps, fmax {f:9.5f} eV/A, '
+                      f'{"converged" if res[i]["converged"] else "NOT converged"}, '
+                      f'{perf_counter() - t0:.1f} s', flush=True)
+            except Exception as err:                       # noqa: BLE001 (kept per molecule)
+                res[i]['error'] = f'ASE local optimization failed: {type(err).__name__}: {err}'
+                print(f'@ WARNING: {_label(m, i)}: {res[i]["error"]}', flush=True)
+        self._finish_structures(path, mols, res, suffix)
+        return res
 
-      if(self.settings.restrain_dih is not None):
-         restrain_keys=['constrained_dih','constrained_dih_values']
-      elif(self.settings.restrain_ang is not None):
-         restrain_keys=['constrained_ang','constrained_ang_values']
-      elif(self.settings.restrain_bond is not None):
-         restrain_keys=['constrained_bond','constrained_bond_values']
-      else:   
-         restrain_keys=['constrained_dih','constrained_dih_values'] 
+    # ------------------------------------------------------------------
+    def _run_ase(self, path, mols, keys, errors, engrad_fn, suffix):
+        """Restrained optimization with ASE (exact FixInternals constraints), one molecule at a
+        time, with an ASE calculator around the same model wrapper as the batched engine."""
+        s = self.settings
+        from pergamonn_opt_tools.restrained_min_performer import perform_restrained_minimization
+        out_sdf = os.path.join(s.min_dir, f'{Path(path).stem}_restrained_min{suffix}.sdf')
+        cfg = {'in_sdf': str(path), 'nnp': 'aimnet', 'calculator': EnGradASE(engrad_fn),
+               'epsilon': s.epsilon, 'keep_aselogs': s.keep_aselogs, 'bound_dir': s.min_dir,
+               'fmax': s.fmax, 'outsdf': out_sdf, 'workdir': s.min_dir,
+               'rotor_source': s.rotor_source, 'max_steps': s.max_iter * s.opt_steps}
+        if s.restraint_indices is not None:
+            cfg[{'dihedral': 'restrain_dih', 'angle': 'restrain_ang',
+                 'bond': 'restrain_bond'}[s.restraint_kind]] = s.restraint_indices
+        titles = [m.GetProp('_Name') if m is not None else None for m in mols]
+        dup = [t for t, c in Counter(titles).items() if t is not None and c > 1]
+        if dup:
+            print(f'@ WARNING: engine: ase matches results by title; repeated titles '
+                  f'{dup} cannot be told apart', flush=True)
+        min_dict, min_mols, _ = perform_restrained_minimization(in_config=cfg).run()
+        pos_by_title = {m.GetProp('_Name'): m.GetConformer().GetPositions() for m in min_mols}
+        vkey, ikey = {'dihedral': ('constrained_dih_values', 'constrained_dih'),
+                      'angle': ('constrained_ang_values', 'constrained_ang'),
+                      'bond': ('constrained_bond_values', 'constrained_bond')}[s.restraint_kind]
+        res = []
+        for i, m in enumerate(mols):
+            r = dict(error=errors[i])
+            t = titles[i]
+            if r['error'] is None and t in min_dict:
+                d = min_dict[t]
+                r['energy'] = d['bound_energy_hartree']
+                r['fmax'] = d['bound_final_fmax_eV/A']
+                r['converged'] = bool(r['fmax'] <= s.fmax)
+                r['targets'] = [float(v) for v in d.get(vkey, [])]
+                r['indices'] = d.get(ikey, [])
+                r['positions'] = pos_by_title.get(t)
+            elif r['error'] is None:
+                r['error'] = ('ASE restrained minimization failed or gave an invalid structure '
+                              '(see *_error_in_run.sdf / *_invalid_results.sdf in the structures folder)')
+            res.append(r)
+        return res
 
-      out_dict=dict()
-      
-      for fname,val in result_dict.items():
-          for f in mol_names: 
-             if f[0]==fname: my_mol_names=f[1]
+    # ------------------------------------------------------------------
+    def _finish_structures(self, path, mols, res, suffix):
+        """Restraint deviations, structure checks, and the output SDF (batched engine)."""
+        s = self.settings
+        from rdkit import Chem
+        from rdkit.Geometry import Point3D
+        tail = '_restrained_min' if s.restrain else '_local_min'
+        out_sdf = os.path.join(s.min_dir, f'{Path(path).stem}{tail}{suffix}.sdf')
+        with Chem.SDWriter(out_sdf) as w:
+            for i, (m, r) in enumerate(zip(mols, res)):
+                if m is None:
+                    continue
+                mol = Chem.Mol(m)
+                if r.get('positions') is not None:
+                    conf = mol.GetConformer()
+                    for a, p in enumerate(r['positions']):
+                        conf.SetAtomPosition(a, Point3D(*map(float, p)))
+                for k, v in (('E_hartree', r.get('energy')), ('fmax_eV_per_A', r.get('fmax')),
+                             ('Converged', r.get('converged', False)), ('error', r.get('error'))):
+                    if v is not None:
+                        mol.SetProp(k, str(v))
+                w.write(mol)
 
-          fdict=dict()
-          
-          eners=[]
-          conv=[]
-          fixed_indices=[]
-          fixed_vals=[]
-          
-          for mname,val2 in val.items():
-              ekey='E_'+mname+'_hartrees'
-              ckey='Converged_'+mname
-              
-              if(not self.settings.restrain):
-                 key1='local_energy_hartree'
-                 key2='local_final_fmax_eV/A'
-                            
-              else:
-                 dkey=restrain_keys[0] #'constrained_dih'
-                 dkeyv=restrain_keys[1] #'constrained_dih_values'
-                 key1='bound_energy_hartree'
-                 key2='bound_final_fmax_eV/A'
-                 key3=restrain_keys[0] #'constrained_dih'
-                 key4=restrain_keys[1] #'constrained_dih_values'
-                 current_fixed=[(m,dkey,val2[m][key3]) for m in my_mol_names if m in val2.keys()]
-                 current_fixed_vals=[(m,dkeyv,val2[m][key4]) for m in my_mol_names if m in val2.keys()]              
-                 fixed_indices.extend(current_fixed)
-                 fixed_vals.extend(current_fixed_vals) 
-                            
-              current_eners=[(m,ekey,val2[m][key1]) for m in my_mol_names if m in val2.keys()]
-              current_conv=[(m,ckey,val2[m][key2]<=self.settings.fmax) for m in my_mol_names if m in val2.keys()]
-    
-              eners.extend(current_eners)
-              conv.extend(current_conv)
-           
-          val_dict=dict()
-          for m in my_mol_names:
-              moldict=dict()            
-              for i,e in enumerate(eners):
-                  if(e[0]==m):
-                     moldict[e[1]]=e[2]
-                     moldict[conv[i][1]]=conv[i][2]
-                     if(self.settings.restrain):
-                        moldict[fixed_indices[i][1]]=fixed_indices[i][2]
-                        moldict[fixed_vals[i][1]]=fixed_vals[i][2]
-              
-              #rearrange to have certain order
-              cdict=dict()
-              e_list=[]
-              for k,v in moldict.items(): 
-                  if('Converged' not in k and 
-                     restrain_keys[0] not in k and
-                     restrain_keys[1] not in k): 
-                     cdict[k]=v
-                     if('ensemble' not in k): e_list.append(v)
-  
-              for k,v in moldict.items(): 
-                  if('Converged' in k): cdict[k]=v
-                     
-              if(self.settings.do_qbc):
-                  e_std=np.std(e_list)
-                  cdict['E_std_hartrees']=e_std
-                  cdict['E_std_kcal']=e_std*self.h2kcal
-              
-              for k,v in moldict.items(): 
-                  if(restrain_keys[1] in k): cdict[k]=v
-              for k,v in moldict.items(): 
-                  if(restrain_keys[0] in k): cdict[k]=v
-                                                     
-              val_dict[m]=cdict    
+    def _assemble(self, mols, keys, lists, per_model):
+        """Per-molecule dictionaries in a fixed key order."""
+        s = self.settings
+        out = {}
+        for i, key in enumerate(keys):
+            d = {}
+            for _, label, res in per_model:
+                d[f'E_{label}_hartrees'] = _clean(res[i].get('energy', np.nan))
+            for _, label, res in per_model:
+                d[f'Converged_{label}'] = bool(res[i].get('converged', False))
+            for _, label, res in per_model:
+                d[f'fmax_{label}_eV_per_A'] = _clean(res[i].get('fmax', np.nan))
+            if s.do_qbc:
+                e = [res[i].get('energy') for role, _, res in per_model if role == 'qbc']
+                if all(v is not None and np.isfinite(v) for v in e):
+                    std = float(np.std(e))
+                    d['E_std_hartrees'], d['E_std_kcal'] = std, std * HARTREE2KCAL
+                else:
+                    d['E_std_hartrees'] = d['E_std_kcal'] = None
+            if s.restrain:
+                ikey, vkey = rs.RESULT_KEYS[s.restraint_kind]
+                first = next((res[i] for _, _, res in per_model if res[i].get('targets') is not None), {})
+                idx = first.get('indices') or (lists[i] if lists and lists[i] is not None else [])
+                d[vkey] = _clean(first.get('targets', []))
+                d[ikey] = [list(map(int, t)) for t in idx]
+                unit = 'A' if s.restraint_kind == 'bond' else 'deg'
+                for _, label, res in per_model:
+                    dev = None
+                    pos, tg = res[i].get('positions'), res[i].get('targets')
+                    if pos is not None and tg and idx:
+                        dev = max(rs.np_deviation(s.restraint_kind,
+                                                  rs.np_coordinate(s.restraint_kind, pos, t), v)
+                                  for t, v in zip(idx, tg))
+                    d[f'restraint_max_dev_{label}_{unit}'] = _clean(dev)
+            if s.check_structures:
+                for _, label, res in per_model:
+                    d[f'valid_structure_{label}'] = self._valid(mols[i], res[i].get('positions'))
+            if getattr(self, '_mults', None) and self._mults[i] != 1:
+                d['multiplicity'] = self._mults[i]
+            for _, label, res in per_model:
+                if res[i].get('error'):
+                    d[f'error_{label}'] = res[i]['error']
+            out[key] = d
+        return out
 
-          out_dict[fname]=val_dict
+    def _valid(self, mol, positions):
+        """Bond/clash check of an optimized structure (get_valid_mols), None if not possible."""
+        if mol is None or positions is None:
+            return None
+        try:
+            from rdkit import Chem
+            from rdkit.Geometry import Point3D
+            from pergamonn_utilities.get_unique_conformers import get_valid_mols
+        except ImportError:
+            return None
+        m = Chem.Mol(mol)
+        conf = m.GetConformer()
+        for a, p in enumerate(positions):
+            conf.SetAtomPosition(a, Point3D(*map(float, p)))
+        try:
+            return len(get_valid_mols([m], do_rms=False).run()) == 1
+        except Exception:
+            return None
 
-      return  out_dict 
-
-           
-  def run(self):
-  
-      if(self.config is None and self.settings is None):
-         print('Error: there is no settings file is provided with --config', file=sys.stdout , flush=True)
-         sys.exit(-1)
-
-      if(self.settings is None):
-         self.settings=optimization_settings() 
-         self.settings.read_config(self.config)
-      
-      if(self.settings.logger_f is not None):
-         old_stdout = sys.stdout
-         log_file = open(self.settings.logger_f,"w")
-         sys.stdout = log_file
-      
-      if(self.wrtheader):
-         pergamonn_header()
-      
-      #get calculators, model names and file names
-      #self.get_calculators()
-      self.get_models()                           
-
-      
-      if(self.wrtheader):
-         self.write_header()  
-
-      if not os.path.exists(self.settings.savedir): 
-          os.mkdir(self.settings.savedir)      
-
-      if(not os.path.exists(self.settings.batch_config['local_dir'])): 
-            os.mkdir(self.settings.batch_config['local_dir'])       
-
-      if(not self.settings.restrain): 
-         out_dict,min_files=self.perform_local_opt()
-         
-      else: 
-         out_dict,min_files=self.perform_restrained_opt()
-
-      empty_dict=False 
-      for k,v in out_dict.items():
-          for k2,v2 in v.items():
-              if(len(v2)==0): 
-                 empty_dict=True
-                 
-      #pr=json.dumps(out_dict,indent=2)
-      #print(pr)     
-      if(not empty_dict):                        
-         try:
-           to_unicode = unicode
-         except NameError:
-           to_unicode = str    
-                     
-         if not os.path.isfile(self.settings.jsonfile):
-           jsondict=out_dict
-         else:     
-           with open(self.settings.jsonfile) as injson:
-               jsondict = json.load(injson)
-               jsondict.update(out_dict)
-      
-         with io.open(self.settings.jsonfile, 'w', encoding='utf8') as outfile:
-           str_ = json.dumps(jsondict,
-                             indent=4, 
-                             sort_keys=False,
-                             separators=(',', ': '), 
-                             ensure_ascii=False)
-                          
-           outfile.write(to_unicode(str_))
-        
-
-      if(self.settings.logger_f is not None):
-         sys.stdout = old_stdout
-         log_file.close() 
-      
-         if os.path.exists(self.settings.logger_f):
-            srcf=self.settings.logger_f
-            dest=self.settings.savedir+"/"+srcf.split('/')[-1]
-            shutil.move(srcf, dest) 
-    
-         
-         
-         
-         
-      
+    def write_pickle(self, results):
+        s = self.settings
+        data = {}
+        if os.path.isfile(s.picklefile) and not s.overwrite_pickle:
+            with open(s.picklefile, 'rb') as fh:
+                data = pickle.load(fh)
+            print(f'merging results into existing {s.picklefile}', flush=True)
+        data.update(results)
+        with open(s.picklefile, 'wb') as fh:
+            pickle.dump(data, fh, protocol=pickle.HIGHEST_PROTOCOL)

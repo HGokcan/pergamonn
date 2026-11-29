@@ -1,0 +1,41 @@
+# PERGAMONN documentation (MkDocs). The pages are the Markdown files in docs/, which also
+# read as they are on GitHub.
+#   build the HTML:   mkdocs build            -> docs_html/   (open docs_html/index.html)
+#   live preview:     mkdocs serve            -> http://127.0.0.1:8000
+# Read the Docs builds the same site from git with .readthedocs.yaml.
+site_name: PERGAMONN
+site_description: Molecular structure calculations with neural network potentials
+site_author: Hatice Gokcan
+docs_dir: docs
+site_dir: docs_html
+use_directory_urls: false        # docs_html/*.html open directly from disk, without a server
+
+theme:
+  name: readthedocs
+  highlightjs: true
+  hljs_languages: [yaml, bash, python, json]
+  navigation_depth: 3
+
+extra_css:
+  - css/extra.css               # table borders and padding
+
+markdown_extensions:
+  - tables
+  - fenced_code
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Running PERGAMONN: usage.md
+  - Models: models.md
+  - Calculations:
+      - "Single points (--calc instant)": instant.md
+      - "Optimization (--calc opt)": opt.md
+      - "PES scans (--calc pes)": pes.md
+      - "Ligand strain (--calc lcse)": lcse.md
+      - "Binding energy proxy (--calc binding)": binding.md
+  - "Tests (pergamonn --test)": tests.md
+  - YAML reference: yaml_reference.md
+  - Changes from the original code: changes.md

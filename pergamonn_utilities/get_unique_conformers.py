@@ -1,12 +1,9 @@
-import sys
-import os
 import numpy as np
 from rdkit import Chem
 from rdkit.Chem import rdMolTransforms
 from rdkit.Chem import rdMolAlign
 
 from rdkit.Chem import AllChem
-from rdkit.Chem import rdDistGeom as molDG
 
 #obtained from
 #Auto3D :https://github.com/isayevlab/Auto3D_pkg/blob/main/src/Auto3D/utils.py

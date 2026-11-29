@@ -1,0 +1,5 @@
+PASS	58	binding_default.yaml	58 s
+PASS	56	binding_only_inter.yaml	56 s
+SKIP	0	binding_ase.yaml	run it by hand: ONLY=binding_ase.yaml bash test_binding.sh
+SKIP	0	binding_opt_in_pocket.yaml	run it by hand: ONLY=binding_opt_in_pocket.yaml bash test_binding.sh
+PASS	1	self_test_binding.py	checks of the results (default only_inter)

@@ -1,0 +1,621 @@
+=================================================================================
+PERGAMONN local optimization tests (aimnet2-2025 member 0, MACE)
+date          : 2026-11-29 02:01:12 CET
+host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
+test folder   : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization
+pergamonn     : pergamonn
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12
+python ver    : 3.12.16 (arm64)
+torch         : 2.12.1
+aimnet        : 0.2.6
+mace-torch    : 0.3.17
+torchani      : 2.8.4
+numpy         : 2.5.5
+rdkit         : 2026.09.3
+ase           : 3.30.0
+pyyaml        : 6.0.3
+CLEAN         : 1
+ONLY          : (all)
+QUICK         : 0
+
+=================================================================================
+self_test_local_opt.py: batched optimizer on model potentials
+step          : self_test_local_opt.py
+torch 2.12.1, numpy 2.5.5
+1. padded batch converges
+  PASS all converged (steps [272, 87, 85])
+  PASS fmax [0.00206, 0.00275, 0.00285] <= 0.003
+  PASS padded atoms did not move (2 padded molecule(s))
+2. results independent of batch splitting and molecule order
+  PASS one molecule per model call: max |dE| 0.0e+00 kcal/mol
+  PASS molecules in another order: max |dE| 0.0e+00 kcal/mol
+3. molecules that do not converge are kept
+  PASS all 3 returned with converged=False
+  PASS their last energies are reported
+  PASS each took max_steps steps: [20, 20, 20]
+4. a failing molecule does not stop the others
+  PASS molecule 1 failed: 'non-finite energy or forces'
+  PASS molecules 0 and 2 still converged
+
+RESULT: ALL PASSED
+result        : PASS (exit code 0, 1 s) 
+=================================================================================
+TEST: local_aimnet2_2025_m0_dir.yaml
+step          : local_aimnet2_2025_m0_dir.yaml
+command       : pergamonn --calc opt --config local_aimnet2_2025_m0_dir.yaml
+cleaned       : removed old local_aimnet2_2025_m0_dir/
+--- settings (local_aimnet2_2025_m0_dir.yaml, comment lines removed) ---
+inpdir: input_files  # this test: every SDF file in input_files/ (water, ethanol and
+model: aimnet  # this test: AIMNet2
+model_name: aimnet2-2025  # this test: aimnet2-2025, its member 0 (ensemble: False, model_no: 0)
+device: 'cpu'  # this test: CPU (runs on a laptop)
+Egas: True  # this test: gas-phase potential
+Esol: False  # this test: no CPCM potential
+ensemble: False  # this test: one member, not the ensemble
+model_no: 0  # this test: member 0 of aimnet2-2025
+do_qbc: False  # this test: no QBC
+restrain: False  # this test: local optimization, nothing restrained
+fmax: 0.003  # this test: the default, written out
+pickle_out: local_aimnet2_2025_m0_dir.pkl  # this test: named after the test
+savedir: local_aimnet2_2025_m0_dir  # this test: one folder per test, named after it
+logfile: local_aimnet2_2025_m0_dir.log  # this test: named after the test
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
+started       : 02:01:14
+result        : PASS (exit code 0, 8 s)
+--- terminal output / errors ---
+[02:01:20] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+--- test log: local_aimnet2_2025_m0_dir/local_aimnet2_2025_m0_dir.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files
+input files                    : ['3nitrotyrosine.sdf', 'ethanol.sdf', 'water.sdf']
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+ensemble                       : False                                             
+do qbc                         : False                                             
+optimization                   : local (full)                                      
+engine                         : batched FIRE (all molecules at once)              
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 5000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/local_aimnet2_2025_m0_dir
+structures                     : min_local                                         
+output pickle                  : local_aimnet2_2025_m0_dir.pkl                     
+log file                       : local_aimnet2_2025_m0_dir.log                     
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:01:14 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/3nitrotyrosine.sdf
+
+--- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
+Warp 1.19.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.19.0
+Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 02:01:17
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.04123      0.4 s
+  step    100  converged    0  active    1  failed   0  max fmax(active) 0.06712      0.9 s
+  step    150  converged    0  active    1  failed   0  max fmax(active) 0.02957      1.3 s
+  step    200  converged    0  active    1  failed   0  max fmax(active) 0.00564      1.7 s
+  step    250  converged    0  active    1  failed   0  max fmax(active) 0.00990      2.1 s
+  step    286  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.4 s
+Finished at 02:01:20: 1/1 converged, 0 failed, 2.4 s
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/ethanol.sdf
+
+--- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
+Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 02:01:20
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     50  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.2 s
+Finished at 02:01:20: 1/1 converged, 0 failed, 0.2 s
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/water.sdf
+
+--- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
+Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 02:01:20
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     23  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.1 s
+Finished at 02:01:20: 1/1 converged, 0 failed, 0.1 s
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/local_aimnet2_2025_m0_dir/local_aimnet2_2025_m0_dir.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                               calls     total s      self s      mean s   % of run
+--------------------------------  ------  ----------  ----------  ----------  ---------
+per input file                         3       4.679       0.008       1.560        0.2
+  model load                           3       1.956       1.956       0.652       41.8
+  optimization (batched)               3       2.713       0.051       0.904        1.1
+    model calls in the optimizer     362       2.663       2.663       0.007       56.9
+  write structures                     3       0.001       0.001       0.000        0.0
+--------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                         4.679                  100.0
+whole run                                      4.679                              100.0
+
+total run time: 4.68 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  local_aimnet2_2025_m0_dir.log
+  local_aimnet2_2025_m0_dir.pkl
+  min_local/3nitrotyrosine_local_min_0.sdf
+  min_local/ethanol_local_min_0.sdf
+  min_local/water_local_min_0.sdf
+
+=================================================================================
+TEST: local_mace_off24_dir.yaml
+step          : local_mace_off24_dir.yaml
+command       : pergamonn --calc opt --config local_mace_off24_dir.yaml
+cleaned       : removed old local_mace_off24_dir/
+--- settings (local_mace_off24_dir.yaml, comment lines removed) ---
+inpdir: input_files  # this test: every SDF file in input_files/ (water.sdf, ethanol.sdf)
+model: aimnet  # this test: AIMNet2
+model_name: mace-off24  # this test: MACE-OFF24 medium (neutral molecules only)
+device: 'cpu'  # this test: CPU (runs on a laptop)
+Egas: True  # this test: gas-phase potential (MACE models are gas-phase)
+Esol: False  # this test: no CPCM potential
+ensemble: True  # this test: a single model: ensemble must stay True
+do_qbc: False  # this test: no QBC (single model)
+restrain: False  # this test: local optimization, nothing restrained
+fmax: 0.003  # this test: the default, written out
+pickle_out: local_mace_off24_dir.pkl  # this test: named after the test
+savedir: local_mace_off24_dir  # this test: one folder per test, named after it
+logfile: local_mace_off24_dir.log  # this test: named after the test
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
+started       : 02:01:22
+result        : PASS (exit code 0, 100 s)
+--- terminal output / errors ---
+=================================================================================
+WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
+  model   : mace-off24 (MACE-OFF24 medium, wB97M-D3(BJ)/def2-TZVPPD (SPICE v1 + v2), gas phase, neutral organic molecules)
+  license : Academic Software License, https://github.com/gabor1/ASL
+  By using this model you accept the terms of the license. It may be used for academic,
+  non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
+=================================================================================
+[02:02:56] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+--- test log: local_mace_off24_dir/local_mace_off24_dir.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files
+input files                    : ['3nitrotyrosine.sdf', 'ethanol.sdf', 'water.sdf']
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['mace_off24_gas: mace-off24 (MACE-OFF24 medium, wB97M-D3(BJ)/def2-TZVPPD (SPICE v1 + v2), gas phase, neutral organic molecules; MACE-OFF24_medium.model)']
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+ensemble                       : True                                              
+do qbc                         : False                                             
+optimization                   : local (full)                                      
+engine                         : batched FIRE (all molecules at once)              
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 5000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/local_mace_off24_dir
+structures                     : min_local                                         
+output pickle                  : local_mace_off24_dir.pkl                          
+log file                       : local_mace_off24_dir.log                          
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:01:22 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+=================================================================================
+WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
+  model   : mace-off24 (MACE-OFF24 medium, wB97M-D3(BJ)/def2-TZVPPD (SPICE v1 + v2), gas phase, neutral organic molecules)
+  license : Academic Software License, https://github.com/gabor1/ASL
+  By using this model you accept the terms of the license. It may be used for academic,
+  non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
+=================================================================================
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/3nitrotyrosine.sdf
+
+--- mace_off24_gas (mace-off24) ---
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 02:01:25
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.08911     14.1 s
+  step    100  converged    0  active    1  failed   0  max fmax(active) 0.03208     27.9 s
+  step    150  converged    0  active    1  failed   0  max fmax(active) 0.02477     41.8 s
+  step    200  converged    0  active    1  failed   0  max fmax(active) 0.03902     55.6 s
+  step    250  converged    0  active    1  failed   0  max fmax(active) 0.02374     69.5 s
+  step    300  converged    0  active    1  failed   0  max fmax(active) 0.01028     83.5 s
+  step    327  converged    1  active    0  failed   0  max fmax(active) 0.00000     91.1 s
+Finished at 02:02:56: 1/1 converged, 0 failed, 91.3 s
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/ethanol.sdf
+
+--- mace_off24_gas (mace-off24) ---
+Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 02:02:56
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.00472      4.5 s
+  step     53  converged    1  active    0  failed   0  max fmax(active) 0.00000      4.8 s
+Finished at 02:03:01: 1/1 converged, 0 failed, 4.9 s
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/water.sdf
+
+--- mace_off24_gas (mace-off24) ---
+Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 02:03:01
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     29  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.9 s
+Finished at 02:03:02: 1/1 converged, 0 failed, 1.0 s
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/local_mace_off24_dir/local_mace_off24_dir.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                               calls     total s      self s      mean s   % of run
+--------------------------------  ------  ----------  ----------  ----------  ---------
+per input file                         3      98.555       0.009      32.852        0.0
+  model load                           3       1.376       1.376       0.459        1.4
+  optimization (batched)               3      97.169       0.089      32.390        0.1
+    model calls in the optimizer     412      97.080      97.080       0.236       98.5
+  write structures                     3       0.001       0.001       0.000        0.0
+--------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                        98.555                  100.0
+whole run                                     98.555                              100.0
+
+total run time: 1m 39s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  local_mace_off24_dir.log
+  local_mace_off24_dir.pkl
+  min_local/3nitrotyrosine_local_min.sdf
+  min_local/ethanol_local_min.sdf
+  min_local/water_local_min.sdf
+
+=================================================================================
+TEST: local_mace_omol_0_dir.yaml
+step          : local_mace_omol_0_dir.yaml
+command       : pergamonn --calc opt --config local_mace_omol_0_dir.yaml
+cleaned       : removed old local_mace_omol_0_dir/
+--- settings (local_mace_omol_0_dir.yaml, comment lines removed) ---
+inpdir: input_files  # this test: every SDF file in input_files/ (water.sdf, ethanol.sdf)
+model: aimnet  # this test: AIMNet2
+model_name: mace-omol-0  # this test: MACE-OMOL-0 extra-large (charge and spin)
+device: 'cpu'  # this test: CPU (runs on a laptop)
+Egas: True  # this test: gas-phase potential (MACE models are gas-phase)
+Esol: False  # this test: no CPCM potential
+ensemble: True  # this test: a single model: ensemble must stay True
+do_qbc: False  # this test: no QBC (single model)
+restrain: False  # this test: local optimization, nothing restrained
+fmax: 0.003  # this test: the default, written out
+pickle_out: local_mace_omol_0_dir.pkl  # this test: named after the test
+savedir: local_mace_omol_0_dir  # this test: one folder per test, named after it
+logfile: local_mace_omol_0_dir.log  # this test: named after the test
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
+started       : 02:03:02
+result        : PASS (exit code 0, 329 s)
+--- terminal output / errors ---
+=================================================================================
+WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
+  model   : mace-omol-0 (MACE-OMOL-0 extra-large, wB97M-V/def2-TZVPD (OMol25), gas phase, charge and spin)
+  license : Academic Software License, https://github.com/gabor1/ASL
+  By using this model you accept the terms of the license. It may be used for academic,
+  non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
+=================================================================================
+[02:08:15] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+--- test log: local_mace_omol_0_dir/local_mace_omol_0_dir.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files
+input files                    : ['3nitrotyrosine.sdf', 'ethanol.sdf', 'water.sdf']
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['mace_omol_0_gas: mace-omol-0 (MACE-OMOL-0 extra-large, wB97M-V/def2-TZVPD (OMol25), gas phase, charge and spin; MACE-omol-0-extra-large-1024.model)']
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+ensemble                       : True                                              
+do qbc                         : False                                             
+optimization                   : local (full)                                      
+engine                         : batched FIRE (all molecules at once)              
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 5000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/local_mace_omol_0_dir
+structures                     : min_local                                         
+output pickle                  : local_mace_omol_0_dir.pkl                         
+log file                       : local_mace_omol_0_dir.log                         
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:03:03 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/local_optimization
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+=================================================================================
+WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
+  model   : mace-omol-0 (MACE-OMOL-0 extra-large, wB97M-V/def2-TZVPD (OMol25), gas phase, charge and spin)
+  license : Academic Software License, https://github.com/gabor1/ASL
+  By using this model you accept the terms of the license. It may be used for academic,
+  non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
+=================================================================================
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/3nitrotyrosine.sdf
+
+--- mace_omol_0_gas (mace-omol-0) ---
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 02:03:05
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.02354     36.1 s
+  step    100  converged    0  active    1  failed   0  max fmax(active) 0.02517     72.1 s
+  step    150  converged    0  active    1  failed   0  max fmax(active) 0.03960    108.5 s
+  step    200  converged    0  active    1  failed   0  max fmax(active) 0.04473    145.2 s
+  step    250  converged    0  active    1  failed   0  max fmax(active) 0.01715    182.2 s
+  step    300  converged    0  active    1  failed   0  max fmax(active) 0.03068    219.1 s
+  step    350  converged    0  active    1  failed   0  max fmax(active) 0.01429    256.2 s
+  step    400  converged    0  active    1  failed   0  max fmax(active) 0.00415    293.3 s
+  step    421  converged    1  active    0  failed   0  max fmax(active) 0.00000    309.0 s
+Finished at 02:08:15: 1/1 converged, 0 failed, 309.7 s
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/ethanol.sdf
+
+--- mace_omol_0_gas (mace-omol-0) ---
+Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 02:08:15
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.00343     11.5 s
+  step     55  converged    1  active    0  failed   0  max fmax(active) 0.00000     12.6 s
+Finished at 02:08:28: 1/1 converged, 0 failed, 12.9 s
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/input_files/water.sdf
+
+--- mace_omol_0_gas (mace-omol-0) ---
+Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 02:08:28
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  step     24  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.7 s
+Finished at 02:08:31: 1/1 converged, 0 failed, 2.8 s
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/local_mace_omol_0_dir/local_mace_omol_0_dir.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                               calls     total s      self s      mean s   % of run
+--------------------------------  ------  ----------  ----------  ----------  ---------
+per input file                         3     327.034       0.009     109.011        0.0
+  model load                           3       1.613       1.613       0.538        0.5
+  optimization (batched)               3     325.410       0.118     108.470        0.0
+    model calls in the optimizer     503     325.292     325.292       0.647       99.5
+  write structures                     3       0.001       0.001       0.000        0.0
+--------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                       327.034                  100.0
+whole run                                    327.034                              100.0
+
+total run time: 5m 27s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  local_mace_omol_0_dir.log
+  local_mace_omol_0_dir.pkl
+  min_local/3nitrotyrosine_local_min.sdf
+  min_local/ethanol_local_min.sdf
+  min_local/water_local_min.sdf
+
+=================================================================================
+check_results.py: results of the tests that ran
+step          : check_results.py
+local_aimnet2_2025_m0_dir
+  PASS local_aimnet2_2025_m0_dir: 3nitrotyrosine: 1/1 input molecules in the results (nothing dropped)
+  PASS local_aimnet2_2025_m0_dir: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS local_aimnet2_2025_m0_dir: water: 1/1 input molecules in the results (nothing dropped)
+  PASS local_aimnet2_2025_m0_dir: no errors
+  PASS local_aimnet2_2025_m0_dir: 235719: converged (Converged_aimnet2_2025_gas_0)
+  PASS local_aimnet2_2025_m0_dir: 235719: E_aimnet2_2025_gas_0_hartrees finite
+  PASS local_aimnet2_2025_m0_dir: 235719: fmax_aimnet2_2025_gas_0_eV_per_A 0.00233 <= 0.003
+  PASS local_aimnet2_2025_m0_dir: ethanol: converged (Converged_aimnet2_2025_gas_0)
+  PASS local_aimnet2_2025_m0_dir: ethanol: E_aimnet2_2025_gas_0_hartrees finite
+  PASS local_aimnet2_2025_m0_dir: ethanol: fmax_aimnet2_2025_gas_0_eV_per_A 0.00171 <= 0.003
+  PASS local_aimnet2_2025_m0_dir: water: converged (Converged_aimnet2_2025_gas_0)
+  PASS local_aimnet2_2025_m0_dir: water: E_aimnet2_2025_gas_0_hartrees finite
+  PASS local_aimnet2_2025_m0_dir: water: fmax_aimnet2_2025_gas_0_eV_per_A 0.00138 <= 0.003
+local_mace_off24_dir
+  PASS local_mace_off24_dir: 3nitrotyrosine: 1/1 input molecules in the results (nothing dropped)
+  PASS local_mace_off24_dir: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS local_mace_off24_dir: water: 1/1 input molecules in the results (nothing dropped)
+  PASS local_mace_off24_dir: no errors
+  PASS local_mace_off24_dir: 235719: converged (Converged_mace_off24_gas)
+  PASS local_mace_off24_dir: 235719: E_mace_off24_gas_hartrees finite
+  PASS local_mace_off24_dir: 235719: fmax_mace_off24_gas_eV_per_A 0.00271 <= 0.003
+  PASS local_mace_off24_dir: ethanol: converged (Converged_mace_off24_gas)
+  PASS local_mace_off24_dir: ethanol: E_mace_off24_gas_hartrees finite
+  PASS local_mace_off24_dir: ethanol: fmax_mace_off24_gas_eV_per_A 0.00297 <= 0.003
+  PASS local_mace_off24_dir: water: converged (Converged_mace_off24_gas)
+  PASS local_mace_off24_dir: water: E_mace_off24_gas_hartrees finite
+  PASS local_mace_off24_dir: water: fmax_mace_off24_gas_eV_per_A 0.00165 <= 0.003
+local_mace_omol_0_dir
+  PASS local_mace_omol_0_dir: 3nitrotyrosine: 1/1 input molecules in the results (nothing dropped)
+  PASS local_mace_omol_0_dir: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS local_mace_omol_0_dir: water: 1/1 input molecules in the results (nothing dropped)
+  PASS local_mace_omol_0_dir: no errors
+  PASS local_mace_omol_0_dir: 235719: converged (Converged_mace_omol_0_gas)
+  PASS local_mace_omol_0_dir: 235719: E_mace_omol_0_gas_hartrees finite
+  PASS local_mace_omol_0_dir: 235719: fmax_mace_omol_0_gas_eV_per_A 0.00288 <= 0.003
+  PASS local_mace_omol_0_dir: ethanol: converged (Converged_mace_omol_0_gas)
+  PASS local_mace_omol_0_dir: ethanol: E_mace_omol_0_gas_hartrees finite
+  PASS local_mace_omol_0_dir: ethanol: fmax_mace_omol_0_gas_eV_per_A 0.00285 <= 0.003
+  PASS local_mace_omol_0_dir: water: converged (Converged_mace_omol_0_gas)
+  PASS local_mace_omol_0_dir: water: E_mace_omol_0_gas_hartrees finite
+  PASS local_mace_omol_0_dir: water: fmax_mace_omol_0_gas_eV_per_A 0.00039 <= 0.003
+SUMMARY: 3 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 3 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (5/5 passed, 0 skipped, total 438 s)
+         time  step
+PASS       1s  self_test_local_opt.py
+PASS       8s  local_aimnet2_2025_m0_dir.yaml
+PASS     100s  local_mace_off24_dir.yaml
+PASS     329s  local_mace_omol_0_dir.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/local_optimization/test_local_opt.log
+dashboard updated: /Users/gokcan/Documents/pergamonn-claude/test/tests_dashboard.html  (Local optimization: 5/5 passed, 1 run(s) kept)

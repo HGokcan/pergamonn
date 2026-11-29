@@ -1,2 +1,27 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+# ---------- Testing / coverage / type checking ----------
+.pytest_cache/
+
+
+
+# ---------- ML / training artifacts ----------
+*.jpt
+*.pt
+*.pth
+*.model
+
+# ---------- macOS ----------
 .DS_Store
-*.pyc
+.AppleDouble
+.LSOverride
+._*
+
+# ---------- Claude / local tooling ----------
+.claude/settings.local.json

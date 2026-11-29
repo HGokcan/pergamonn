@@ -1,0 +1,136 @@
+=================================================================================
+PERGAMONN MM + pocket tests (OpenMM minimization, spherical pocket with H caps)
+date          : 2026-11-29 02:21:44 CET
+host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
+test folder   : /Users/gokcan/Documents/pergamonn-claude/test/mm_pocket
+pergamonn     : pergamonn
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12
+python ver    : 3.12.16 (arm64)
+torch         : 2.12.1
+aimnet        : 0.2.6
+mace-torch    : 0.3.17
+torchani      : 2.8.4
+numpy         : 2.5.5
+rdkit         : 2026.09.3
+ase           : 3.30.0
+pyyaml        : 6.0.3
+CLEAN         : 1
+ONLY          : (all)
+QUICK         : 0
+
+cleaned       : removed old self_test_output/
+=================================================================================
+self_test_mm_pocket.py: MM minimization (OpenMM) and the spherical pocket with H caps
+step          : self_test_mm_pocket.py
+    (previous line repeated 1 more times)
+tyk2
+  states {ASP: 16, CYS: 10, GLU: 23, HID: 5, HIE: 7, HIP: 1, LYS: 19}
+  caps renamed ['UNK1177 -> NME', 'UNK890 -> ACE']; removed {}
+  PASS  tyk2: HIP ['HIS907A']
+  PASS  tyk2: 2 ACE / NME caps recognized
+  PASS  tyk2: one sphere for all 1 ligand(s): R = rcut + d = 16.16 A, 126 residues
+  jmc_23               charges nagl (openff-gnn-am1bcc-1.0.0.pt) E_MM       -37745.5 ->       -41944.2 kJ/mol   ligand RMSD 0.404 A   CA RMSD 0.194 A   [CPU (10 threads)]
+  PASS  tyk2 jmc_23: charges nagl (openff-gnn-am1bcc-1.0.0.pt)
+  PASS  tyk2 jmc_23: MM energy lowered
+  PASS  tyk2 jmc_23: CA RMSD 0.19 A, ligand RMSD 0.40 A
+  PASS  tyk2_jmc_23: 16 caps on cut bonds, right length and direction
+  PASS  tyk2_jmc_23: atom names unique in every residue
+  PASS  tyk2_jmc_23: pocket PDB round trip
+  PASS  tyk2_jmc_23: pocket charge 2 == sum of MM residue charges 2
+        pocket: {'rcut_A': 8.0, 'd_A': 8.15819883016466, 'R_sphere_A': 16.158198830164658, 'centre': [-3.782, 26.72795, -30.431600000000003], 'n_residues': 126, 'n_residues_in_sphere': 91, 'n_atoms': 2096, 'n_caps': 16, 'charge': 2}
+  tyk2: 8 s
+
+tyk2_cym
+  states {ASP: 16, CYM: 1, CYS: 9, GLU: 23, HID: 5, HIE: 7, HIP: 1, LYS: 19}
+  caps renamed ['UNK1177 -> NME', 'UNK890 -> ACE']; removed {}
+  PASS  tyk2_cym: CYM ['CYS1008A']
+  PASS  tyk2_cym: one sphere for all 1 ligand(s): R = rcut + d = 16.16 A, 126 residues
+  jmc_23               charges nagl (openff-gnn-am1bcc-1.0.0.pt) E_MM       -37905.6 ->       -42139.1 kJ/mol   ligand RMSD 0.427 A   CA RMSD 0.203 A   [CPU (10 threads)]
+  PASS  tyk2_cym jmc_23: charges nagl (openff-gnn-am1bcc-1.0.0.pt)
+  PASS  tyk2_cym jmc_23: MM energy lowered
+  PASS  tyk2_cym jmc_23: CA RMSD 0.20 A, ligand RMSD 0.43 A
+  PASS  tyk2_cym_jmc_23: 16 caps on cut bonds, right length and direction
+  PASS  tyk2_cym_jmc_23: atom names unique in every residue
+  PASS  tyk2_cym_jmc_23: pocket PDB round trip
+  PASS  tyk2_cym_jmc_23: pocket charge 1 == sum of MM residue charges 1
+        pocket: {'rcut_A': 8.0, 'd_A': 8.15819883016466, 'R_sphere_A': 16.158198830164658, 'centre': [-3.782, 26.72795, -30.431600000000003], 'n_residues': 126, 'n_residues_in_sphere': 91, 'n_atoms': 2095, 'n_caps': 16, 'charge': 1}
+  tyk2_cym: 5 s
+
+tyk2_am1bcc
+  states {ASP: 16, CYS: 10, GLU: 23, HID: 5, HIE: 7, HIP: 1, LYS: 19}
+  caps renamed ['UNK1177 -> NME', 'UNK890 -> ACE']; removed {}
+  PASS  tyk2_am1bcc: one sphere for all 1 ligand(s): R = rcut + d = 16.16 A, 126 residues
+  jmc_23               charges am1bcc (antechamber / sqm)   E_MM       -37777.7 ->       -41978.0 kJ/mol   ligand RMSD 0.406 A   CA RMSD 0.194 A   [CPU (10 threads)]
+  PASS  tyk2_am1bcc jmc_23: charges am1bcc (antechamber / sqm)
+  PASS  tyk2_am1bcc jmc_23: MM energy lowered
+  PASS  tyk2_am1bcc jmc_23: CA RMSD 0.19 A, ligand RMSD 0.41 A
+  PASS  tyk2_am1bcc_jmc_23: 16 caps on cut bonds, right length and direction
+  PASS  tyk2_am1bcc_jmc_23: atom names unique in every residue
+  PASS  tyk2_am1bcc_jmc_23: pocket PDB round trip
+  PASS  tyk2_am1bcc_jmc_23: pocket charge 2 == sum of MM residue charges 2
+        pocket: {'rcut_A': 8.0, 'd_A': 8.15819883016466, 'R_sphere_A': 16.158198830164658, 'centre': [-3.782, 26.72795, -30.431600000000003], 'n_residues': 126, 'n_residues_in_sphere': 91, 'n_atoms': 2096, 'n_caps': 16, 'charge': 2}
+  tyk2_am1bcc: 22 s
+
+bace with H-capped chain ends (NH2, aldehyde)
+/Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/openmm/app/internal/pdbstructure.py:538: UserWarning: WARNING: duplicate atom (HETATM 6049  HO  TLA A 502      31.563  11.171  -6.667  1.00  0.00           H  , HETATM 6047  HO  TLA A 502      30.643   8.634  -5.889  1.00  0.00           H  )
+  warnings.warn("WARNING: duplicate atom (%s, %s)" % (atom, old_atom._pdb_string(old_atom.serial_number, atom.alternate_location_indicator)))
+  PASS  bace_Hcapped: stops (); found: GLY58A: N-terminal N with 2 H (NH3+ needs 3); ILE447A: C-terminal aldehyde (H on C) (COO- needs OXT))
+
+bace without cofactor_sdf
+  PASS  bace: stops without cofactor_sdf (/Users/gokcan/Documents/pergamonn-claude/test/mm_pocket/input_files/bace_protein.pdb has h...)
+
+bace
+  states {ASP: 21, CYX: 6, GLU: 22, HID: 2, HIE: 4, HIP: 1, LYS: 15}
+  caps renamed []; removed {'HOH': 19}
+  PASS  bace: CYX ['CYS216A', 'CYS420A', 'CYS278A', 'CYS443A', 'CYS330A', 'CYS380A']
+  PASS  bace: cofactor SDF matched to ['TLA502A']
+  PASS  bace: one sphere for all 3 ligand(s): R = rcut + d = 16.75 A, 172 residues
+  CAT-13n              charges nagl (openff-gnn-am1bcc-1.0.0.pt) E_MM       -43195.2 ->       -52493.5 kJ/mol   ligand RMSD 0.405 A   CA RMSD 0.207 A   [CPU (10 threads)]
+  CAT-13i              charges nagl (openff-gnn-am1bcc-1.0.0.pt) E_MM       714960.1 ->       -52086.1 kJ/mol   ligand RMSD 0.710 A   CA RMSD 0.213 A   [CPU (10 threads)]
+  CAT-17f              charges nagl (openff-gnn-am1bcc-1.0.0.pt) E_MM       -41956.2 ->       -52142.4 kJ/mol   ligand RMSD 0.508 A   CA RMSD 0.218 A   [CPU (10 threads)]
+  PASS  bace CAT-13n: charges nagl (openff-gnn-am1bcc-1.0.0.pt)
+  PASS  bace CAT-13n: MM energy lowered
+  PASS  bace CAT-13n: CA RMSD 0.21 A, ligand RMSD 0.41 A
+  PASS  bace_CAT-13n: 25 caps on cut bonds, right length and direction
+  PASS  bace_CAT-13n: atom names unique in every residue
+  PASS  bace_CAT-13n: pocket PDB round trip
+  PASS  bace_CAT-13n: pocket charge -7 == sum of MM residue charges -7
+        pocket: {'rcut_A': 8.0, 'd_A': 8.750772417049824, 'R_sphere_A': 16.750772417049824, 'centre': [14.35775, -1.2897500000000002, -0.8372999999999999], 'n_residues': 172, 'n_residues_in_sphere': 128, 'n_atoms': 2688, 'n_caps': 25, 'charge': -7}
+  PASS  bace CAT-13i: charges nagl (openff-gnn-am1bcc-1.0.0.pt)
+  PASS  bace CAT-13i: MM energy lowered
+  PASS  bace CAT-13i: CA RMSD 0.21 A, ligand RMSD 0.71 A
+  PASS  bace_CAT-13i: 25 caps on cut bonds, right length and direction
+  PASS  bace_CAT-13i: atom names unique in every residue
+  PASS  bace_CAT-13i: pocket PDB round trip
+  PASS  bace_CAT-13i: pocket charge -7 == sum of MM residue charges -7
+        pocket: {'rcut_A': 8.0, 'd_A': 8.750772417049824, 'R_sphere_A': 16.750772417049824, 'centre': [14.35775, -1.2897500000000002, -0.8372999999999999], 'n_residues': 172, 'n_residues_in_sphere': 128, 'n_atoms': 2688, 'n_caps': 25, 'charge': -7}
+  PASS  bace CAT-17f: charges nagl (openff-gnn-am1bcc-1.0.0.pt)
+  PASS  bace CAT-17f: MM energy lowered
+  PASS  bace CAT-17f: CA RMSD 0.22 A, ligand RMSD 0.51 A
+  PASS  bace_CAT-17f: 25 caps on cut bonds, right length and direction
+  PASS  bace_CAT-17f: atom names unique in every residue
+  PASS  bace_CAT-17f: pocket PDB round trip
+  PASS  bace_CAT-17f: pocket charge -7 == sum of MM residue charges -7
+        pocket: {'rcut_A': 8.0, 'd_A': 8.750772417049824, 'R_sphere_A': 16.750772417049824, 'centre': [14.35775, -1.2897500000000002, -0.8372999999999999], 'n_residues': 172, 'n_residues_in_sphere': 128, 'n_atoms': 2688, 'n_caps': 25, 'charge': -7}
+  PASS  bace: every ligand gets the same pocket (172 residues, 2688 atoms, charge -7)
+  bace: 31 s
+
+gpu
+  jmc_23               charges nagl (openff-gnn-am1bcc-1.0.0.pt) E_MM       -37745.6 ->       -41942.0 kJ/mol   ligand RMSD 0.418 A   CA RMSD 0.197 A   [OpenCL (device 0: Apple M5, single precision; mixed precision failed on this GPU: No compatible OpenCL platform is available)]
+        gpu: OpenCL (device 0: Apple M5, single precision; mixed precision failed on this GPU: No compatible OpenCL platform is available), 1 s
+  jmc_23               charges nagl (openff-gnn-am1bcc-1.0.0.pt) E_MM       -37745.5 ->       -41946.6 kJ/mol   ligand RMSD 0.417 A   CA RMSD 0.198 A   [CPU (10 threads)]
+        cpu: CPU (10 threads), 6 s
+  PASS  gpu: ran on OpenCL (device 0: Apple M5, single precision; mixed precision failed on this GPU: No compatible OpenCL platform is available)
+  PASS  gpu: initial energy -37745.60 ~ CPU -37745.50 kJ/mol (difference -0.096, limit 1e-4 relative)
+  PASS  gpu: final energy -41942.0 ~ CPU -41946.6 kJ/mol
+
+SUMMARY: 57 check(s), 0 failed
+ALL PASSED
+result        : PASS (exit code 0, 73 s) 57 check(s), 0 failed
+=================================================================================
+SUMMARY (1/1 passed, 0 skipped, total 73 s)
+         time  step
+PASS      73s  self_test_mm_pocket.py
+
+full log: /Users/gokcan/Documents/pergamonn-claude/test/mm_pocket/test_mm_pocket.log
+dashboard updated: /Users/gokcan/Documents/pergamonn-claude/test/tests_dashboard.html  (MM minimization + pocket: 1/1 passed, 1 run(s) kept)

@@ -1,0 +1,49 @@
+# PERGAMONN --calc opt test: local (full) optimization with mace-off24, every SDF file of a folder
+# Model: mace-off24 (MACE-OFF24 medium (neutral molecules only); ASL licence: the run log shows the licence warning); batched FIRE
+# results per molecule: E_mace_off24_gas_hartrees, Converged_*, fmax_*_eV_per_A
+# check_results.py: every molecule converged with fmax <= 0.003 eV/A
+#
+# Run from this folder:
+#   python ../../pergamonn.py --calc opt --config local_mace_off24_dir.yaml
+
+# --- input ---
+# input folder: every *.sdf file in it is computed (one results block per file); give in_sdf or inpdir; no default
+inpdir: input_files  # this test: every SDF file in input_files/ (water.sdf, ethanol.sdf)
+
+# --- model ---
+# NNP family: aimnet (every model of mlip_models/registry.yaml) or ani (ANI-2x); default aimnet
+model: aimnet  # this test: AIMNet2
+# model (mlip_models/registry.yaml; files downloaded on first use): aimnet2-2025, b973c,
+# wb97m, aimnet2-nse, aimnet2-pd (CPCM, THF), mace-off24, mace-omol-0; with a gas model
+# the CPCM model is b973c_cpcm (water); default aimnet2-2025
+model_name: mace-off24  # this test: MACE-OFF24 medium (neutral molecules only)
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU (runs on a laptop)
+
+# --- what to compute ---
+# gas-phase energy / potential with the gas model; default True
+Egas: True  # this test: gas-phase potential (MACE models are gas-phase)
+# CPCM (implicit solvent) energy / potential with the CPCM model; default False
+Esol: False  # this test: no CPCM potential
+# gas model: True = the ensemble (mean of its 4 members), False = the single member
+# model_no; default True
+ensemble: True  # this test: a single model: ensemble must stay True
+# QBC: also compute with each of the 4 members of the gas ensemble; E_std = std of
+# their energies; default False
+do_qbc: False  # this test: no QBC (single model)
+
+# --- optimization ---
+# restrained optimization (True) or local, full optimization (False); default False
+restrain: False  # this test: local optimization, nothing restrained
+# convergence: largest force on any atom, eV/A; default 0.003
+fmax: 0.003  # this test: the default, written out
+
+# --- output ---
+# results file, written inside savedir; default pergamonn_<calc>_results.pkl
+pickle_out: local_mace_off24_dir.pkl  # this test: named after the test
+# output folder for the results pickle, the log and the structures; default: the folder you run from
+savedir: local_mace_off24_dir  # this test: one folder per test, named after it
+# log of the run, written inside savedir; default: none (printed to the terminal)
+logfile: local_mace_off24_dir.log  # this test: named after the test
+# True: replace the results pickle of an earlier run; False: merge into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

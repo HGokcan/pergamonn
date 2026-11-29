@@ -1,0 +1,85 @@
+# The PERGAMONN environment: one environment for every calculation type, with PERGAMONN
+# itself installed (editable) as the `pergamonn` command.
+#
+# From scratch (in this folder, the one with pyproject.toml), without install.sh:
+#   conda deactivate
+#   conda env remove -n pergamonn                # delete the old environment
+#   conda env create -f environment.yml         # (or: mamba env create -f environment.yml)
+#   conda activate pergamonn
+#   pergamonn --help
+#   pergamonn --test --clean --quick         # all test suites (or: bash test/run_all_tests.sh)
+#
+# Apple silicon (M1-M5): use a native arm64 conda (Miniforge, or an arm64 Anaconda); check with
+#   python -c "import platform; print(platform.machine())"      (must print arm64)
+#
+# PERGAMONN is installed with pip install -e . (editable): the code, mlip_models/registry.yaml
+# and the downloaded model files stay in this folder; edits to the code take effect without
+# reinstalling. Model files are downloaded on first use into mlip_models/ (or $PERGAMONN_MLIP_DIR).
+# AIMNet2 .pt models: aimnet (pip, needs pytorch >= 2.10); MACE models: mace-torch (pip).
+#
+# Recommended: bash install.sh (in this folder). It creates or updates this environment and
+# adds the GPU packages that fit the machine, which this file cannot do (conda environment files
+# have no per-machine sections):
+#   macOS            ocl_icd_wrapper_apple (OpenMM on the Mac GPU through OpenCL)
+#   Linux + NVIDIA   cuda-version=12, openmm and pytorch built for CUDA
+#   Linux + AMD      ocl-icd-system (OpenMM through OpenCL / ROCm)
+# bash install.sh --gpu requires a GPU, --cpu adds nothing, --help for the options.
+#
+# OpenEye toolkits (optional, rotor_source / conformer_engine: openeye) need a licence:
+#   export OE_LICENSE=/path/to/oe_license.txt     (e.g. in ~/.zshrc)
+# Without a licence, only the steps that use OpenEye fail.
+#
+# If the solve fails on your platform, comment out the heaviest / least portable packages
+# first (openmm-ml, openmm-torch, openeye-toolkits). ambertools is needed by --calc binding
+# (GAFF atom types; AM1-BCC charges when NAGL fails).
+name: pergamonn
+channels:
+  - conda-forge
+  - openeye
+dependencies:
+  - python=3.12
+
+  # NNPs (AIMNet2 .pt models: the aimnet package below, which needs pytorch >= 2.10)
+  - pytorch>=2.10
+  - torchani
+
+  # core scientific stack
+  - numpy
+  - scipy
+  - pandas
+  - scikit-learn
+  - psutil
+  - pyyaml
+  - matplotlib
+  - seaborn
+
+  # chemistry / structure handling
+  - ase
+  - openbabel
+  - rdkit
+  - biopython
+  - mdtraj
+  - openeye::openeye-toolkits
+
+  # MM / MD
+  - openmm
+  - openmm-torch
+  - openmm-ml
+  - openmmforcefields
+  - openff-toolkit
+  - openff-nagl         # NAGL partial charges for ligands (--calc binding, MM step)
+  - openff-nagl-models
+  - parmed
+  - ambertools         # antechamber / sqm: AM1-BCC charges if NAGL fails, GAFF atom types
+
+  # notebooks / visualisation
+  - ipython
+  - jupyterlab
+  - nglview
+
+  - pip
+  - pip:
+      - molecule-slide-generator
+      - aimnet               # AIMNet2 .pt models (github.com/isayevlab/aimnetcentral)
+      - mace-torch           # MACE-OFF24 / MACE-OMOL-0 (>= 0.3.14; models under the ASL licence)
+      - -e .                 # PERGAMONN itself (pyproject.toml): the pergamonn command

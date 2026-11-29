@@ -1,0 +1,14 @@
+PASS	5	self_test_pes.py	PES scan logic on model potentials
+PASS	8	angle_1D_aimnet2_2025_m0.yaml	8 s
+PASS	53	bond_1D_mace_off24.yaml	53 s
+PASS	105	bond_1D_mace_omol_0.yaml	105 s
+PASS	1	expect_error_angle_range.yaml	expected error: angle values must be in (0, 180] degrees, got 90.0..210.0
+PASS	1	expect_error_three_coords.yaml	expected error: a scan has 1 or 2 coordinates, got 3: [[6, 7, 8, 2], [6, 7, 9, 4], [6, 7, 8, 0]]
+PASS	14	torsion_1D_independent_no_jitter.yaml	14 s
+PASS	12	torsion_1D_independent.yaml	12 s
+PASS	36	torsion_1D_lowest_no_preopt.yaml	36 s
+PASS	35	torsion_1D_lowest_penalty.yaml	35 s
+PASS	30	torsion_1D_lowest.yaml	30 s
+PASS	14	torsion_1D_relaxed_no_preopt.yaml	14 s
+PASS	15	torsion_1D_relaxed.yaml	15 s
+PASS	0	check_results.py	10 test(s) checked, 0 failed check(s)

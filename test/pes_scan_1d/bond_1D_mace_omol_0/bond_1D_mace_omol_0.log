@@ -1,0 +1,142 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌─┐  ┌─┐┌─┐┌─┐┌┐┌
+├─┘├┤ └─┐  └─┐│  ├─┤│││
+┴  └─┘└─┘  └─┘└─┘┴ ┴┘└┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : -                                                 
+input files                    : ['hexafluoroacetone.sdf']                         
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['mace_omol_0_gas: mace-omol-0 (MACE-OMOL-0 extra-large, wB97M-V/def2-TZVPD (OMol25), gas phase, charge and spin; MACE-omol-0-extra-large-1024.model)']
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+do qbc                         : False                                             
+scan                           : 1D, 7 grid points                                 
+coordinates                    : ['bond [7, 8]: 1.4 .. 1.7 (7 values)']            
+starting structures            : relaxed                                           
+start jitter                   : 0.05 A (random displacement of starts built from the input, fixed seed)
+MMFF pre-optimization          : yes: MMFF94 on the input, then constrained MMFF at each grid value, before the NNP
+scan coordinates held          : exactly (constraint projection from the first step)
+restraint tolerance            : 0.0001 A                                          
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 5000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/bond_1D_mace_omol_0
+structures                     : pes_structures                                    
+output pickle                  : bond_1D_mace_omol_0.pkl                           
+plots                          : yes                                               
+log file                       : bond_1D_mace_omol_0.log                           
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:11:29 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+=================================================================================
+WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
+  model   : mace-omol-0 (MACE-OMOL-0 extra-large, wB97M-V/def2-TZVPD (OMol25), gas phase, charge and spin)
+  license : Academic Software License, https://github.com/gabor1/ASL
+  By using this model you accept the terms of the license. It may be used for academic,
+  non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
+=================================================================================
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/hexafluoroacetone.sdf
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+
+=== mace_omol_0_gas (mace-omol-0): 1 molecule(s) x 7 point(s), start: relaxed ===
+
+relaxed scan, wave 1/5: 1 optimization(s)
+Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 02:11:31
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  restraints: bond, held exactly from the start (constraint projection), tolerance 0.0001 A
+  exact constraint projection for 1 molecule(s), at most 5000 steps
+  constrained step    50  converged    0/1  max fmax(active) 0.03736     11.4 s
+  constrained step   100  converged    0/1  max fmax(active) 0.02285     22.6 s
+  constrained step   106  converged    1/1  max fmax(active) 0.00000     23.9 s
+Finished at 02:11:55: 1/1 converged, 0 failed, 24.1 s
+
+relaxed scan, wave 2/5: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 3/5: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 4/5: 1 optimization(s)
+  1 optimization(s): 1 converged, 0 failed
+
+relaxed scan, wave 5/5: 1 optimization(s)
+  1 optimization(s): 1 converged, 0 failed
+1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/bond_1D_mace_omol_0/pes_structures
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/bond_1D_mace_omol_0/bond_1D_mace_omol_0.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                               calls     total s      self s      mean s   % of run
+--------------------------------  ------  ----------  ----------  ----------  ---------
+per input file                         1     103.731       0.110     103.731        0.1
+  model load                           2       2.038       2.038       1.019        2.0
+  MMFF pre-optimization                2       0.141       0.141       0.070        0.1
+  optimization (batched)               5     101.442       0.223      20.288        0.2
+    model calls in the optimizer     362     101.219     101.219       0.280       97.5
+plots                                  1       0.063       0.063       0.063        0.1
+--------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                       103.794                  100.0
+whole run                                    103.794                              100.0
+
+total run time: 1m 44s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

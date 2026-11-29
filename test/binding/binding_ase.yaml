@@ -1,0 +1,25 @@
+# --calc binding with engine: ase (LBFGS + FixInternals for the restrained ligand) on tyk2
+# run from this folder:  pergamonn --calc binding --config binding_ase.yaml
+
+protein_pdb: input_files/tyk2_protein.pdb   # default: none
+in_sdf: input_files/tyk2_ligands.sdf        # default: none
+savedir: binding_ase         # relative to parentdir. default: parentdir; one folder per test
+logfile: binding_ase.log     # default: none
+pickle_out: binding_ase.pkl   # default: pergamonn_binding_results.pkl
+overwrite_pickle: True         # default: False; True so a rerun starts clean
+model_name: aimnet2-2025     # default: aimnet2-2025
+device: cpu                  # default: cpu
+engine: ase                  # ASE optimizers instead of the batched FIRE. default: batched; ase is what this
+                             #   test checks (the bound ligand; the local minimum is always batched)
+fmax_conformer: 0.03         # eV/A. default: 0.03
+# engine: ase only: the threshold of ASE's FixInternals projection. The torsions of one
+# rotatable bond come as several dihedrals, which makes the constraint set nearly linearly
+# dependent, so the run is repeated with epsilon x10 (up to 7 attempts) until it holds; the
+# the results report the value that worked as bound.ase_epsilon. default: 1.0e-7
+epsilon: 1.0e-7              # this test: the default; the tyk2 ligands need 1e-2 (6 attempts)
+max_iter: 20                 # 20 x 50 = 1000 steps. default: 500; same short ceiling as the other
+                             #   YAMLs (LBFGS with FixInternals needs more steps than the batched
+                             #   FIRE, so raise it if a ligand does not converge here)
+mm_nsteps: 100               # MM minimization steps. default: 1000; same as the other YAMLs, so the
+                             #   MM structures (and E(P), E(PL)) match the default test
+mm_device: cpu               # default: auto; cpu so E(P), E(PL) match the default test

@@ -1,0 +1,2 @@
+PASS	5	solvation_b973c_cpcm_dir.yaml	5 s
+PASS	0	check_results.py	1 test(s) checked, 0 failed check(s)

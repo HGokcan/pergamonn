@@ -1,0 +1,182 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌─┐  ┌─┐┌─┐┌─┐┌┐┌
+├─┘├┤ └─┐  └─┐│  ├─┤│││
+┴  └─┘└─┘  └─┘└─┘┴ ┴┘└┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : -                                                 
+input files                    : ['hexafluoroacetone.sdf']                         
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+do qbc                         : False                                             
+scan                           : 1D, 36 grid points                                
+coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 170 (36 values, periodic)']
+starting structures            : relaxed                                           
+start jitter                   : 0.05 A (random displacement of starts built from the input, fixed seed)
+MMFF pre-optimization          : no                                                
+scan coordinates held          : exactly (constraint projection from the first step)
+restraint tolerance            : 0.01 deg                                          
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 5000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_relaxed_no_preopt
+structures                     : pes_structures                                    
+output pickle                  : torsion_1D_relaxed_no_preopt.pkl                  
+plots                          : yes                                               
+log file                       : torsion_1D_relaxed_no_preopt.log                  
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:15:23 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/hexafluoroacetone.sdf
+Warp 1.19.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.19.0
+
+=== aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 36 point(s), start: relaxed ===
+
+relaxed scan, wave 1/19: 1 optimization(s)
+Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 02:15:25
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
+  exact constraint projection for 1 molecule(s), at most 5000 steps
+  constrained step    50  converged    0/1  max fmax(active) 0.09486      0.3 s
+  constrained step   100  converged    0/1  max fmax(active) 0.03976      0.5 s
+  constrained step   150  converged    0/1  max fmax(active) 0.06377      0.8 s
+  constrained step   165  converged    1/1  max fmax(active) 0.00000      0.9 s
+Finished at 02:15:26: 1/1 converged, 0 failed, 0.9 s
+
+relaxed scan, wave 2/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 3/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 4/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 5/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 6/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 7/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 8/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 9/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 10/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 11/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 12/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 13/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 14/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 15/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 16/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 17/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 18/19: 2 optimization(s)
+  2 optimization(s): 2 converged, 0 failed
+
+relaxed scan, wave 19/19: 1 optimization(s)
+  1 optimization(s): 1 converged, 0 failed
+1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_relaxed_no_preopt/pes_structures
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_relaxed_no_preopt/torsion_1D_relaxed_no_preopt.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                               calls     total s      self s      mean s   % of run
+--------------------------------  ------  ----------  ----------  ----------  ---------
+per input file                         1      11.175       0.221      11.175        1.9
+  model load                           2       2.026       2.026       1.013       17.8
+  optimization (batched)              19       8.928       0.890       0.470        7.8
+    model calls in the optimizer    1377       8.039       8.039       0.006       70.7
+plots                                  1       0.197       0.197       0.197        1.7
+--------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                        11.372                  100.0
+whole run                                     11.371                              100.0
+
+total run time: 11.37 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

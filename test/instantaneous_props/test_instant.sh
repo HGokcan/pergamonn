@@ -1,19 +1,19 @@
-echo "GAS, NO QBC, NO SOLVATION"
-python ../../pergamonn.py --calc instant --config gas_do_qbc_F_solvation_F_with_file.yaml 
+#!/usr/bin/env bash
+# PERGAMONN instantaneous property tests (wb97m, ensemble and member 0)
+# Writes ONE combined log: test_instant.log (and updates test/tests_dashboard.html).
+#
+# Usage (from anywhere):   bash test_instant.sh
+# Environment variables: CLEAN=1, ONLY=pattern, QUICK=1, PYTHON=..., DASHBOARD=0 (see ../lib_tests.sh)
+#
+# Steps: every *.yaml (--calc instant: one SDF file, and every SDF file of input_files/), then
+# check_results.py (every molecule computed, energies finite, charges sum to 0).
+cd "$(dirname "$0")" || exit 1
+SUITE_TITLE="PERGAMONN instantaneous property tests (wb97m, ensemble and member 0)"
+CALC=instant
+LOGNAME=test_instant.log
+source ../lib_tests.sh
 
-echo "SOL, NO QBC, NO SOLVATION"    
-python ../../pergamonn.py --calc instant --config sol_do_qbc_F_solvation_F_with_file.yaml
-
-echo "GAS AND SOLVENT, NO QBC, NO SOLVATION"     
-python ../../pergamonn.py --calc instant --config gas_sol_do_qbc_F_solvation_F_with_file.yaml
-
-echo "GAS, DO QBC, NO SOLVATION"
-python ../../pergamonn.py --calc instant --config gas_do_qbc_T_solvation_F_with_file.yaml  
-
-echo "GAS, DO QBC, COMPUTE SOLVATION"    
-python ../../pergamonn.py --calc instant --config gas_do_qbc_T_solvation_T_with_file.yaml 
-
-echo "GAS, DO QBC, COMPUTE SOLVATION FOR FILES UNDER DIRECTORY" 
-python ../../pergamonn.py --calc instant --config gas_do_qbc_T_solvation_T_with_dir.yaml
-
-
+suite_start
+for y in *.yaml; do run_yaml "$y"; done
+run_checks
+suite_end

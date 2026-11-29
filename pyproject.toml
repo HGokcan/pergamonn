@@ -1,0 +1,26 @@
+# PERGAMONN as an installed package with a `pergamonn` command:
+#   pip install -e .          (done by environment.yml; -e: editable, the code and
+#                              mlip_models/ stay in this folder)
+#   pergamonn --calc instant --config settings.yaml
+# The scientific dependencies (PyTorch, RDKit, OpenBabel, ...) come from environment.yml
+# (conda-forge); they are not repeated here so pip never replaces the conda builds.
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pergamonn"
+version = "0.2.0"
+description = "Molecular Structure Calculations with Neural Network Potentials"
+readme = "docs/TODO_documentation.md"
+requires-python = ">=3.11"
+authors = [{ name = "Hatice Gokcan" }]
+dependencies = []
+
+[project.scripts]
+pergamonn = "pergamonn:main"
+
+[tool.setuptools]
+py-modules = ["pergamonn"]
+packages = ["pergamonn_mlip", "pergamonn_opt_tools", "pergamonn_lcse", "pergamonn_utilities",
+            "pergamonn_mm", "pergamonn_protein_tools", "pergamonn_binding"]

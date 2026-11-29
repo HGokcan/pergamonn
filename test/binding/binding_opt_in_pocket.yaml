@@ -1,0 +1,36 @@
+# --calc binding, opt_in_pocket: True on tyk2: the pocket + ligand optimized together
+# run from this folder:  pergamonn --calc binding --config binding_opt_in_pocket.yaml
+# (the pocket has ~2500 atoms: on a CPU this takes a while; device: gpu if you have one)
+
+# ---- input ------------------------------------------------------------------------------------
+protein_pdb: input_files/tyk2_protein.pdb   # one pair: the protein (NH3+/COO- or ACE/NME
+                             #   termini). default: none
+in_sdf: input_files/tyk2_ligands.sdf  # its ligands / poses, with H (3 here). default: none
+savedir: binding_opt_in_pocket  # relative to parentdir. default: parentdir; one folder per test
+logfile: binding_opt_in_pocket.log # default: none
+pickle_out: binding_opt_in_pocket.pkl  # default: pergamonn_binding_results.pkl
+overwrite_pickle: True         # default: False; True so a rerun starts clean
+
+# ---- models -----------------------------------------------------------------------------------
+model_name: aimnet2-2025     # gas model. default: aimnet2-2025
+device: cpu                  # NNP device. default: cpu; change to gpu to run the pocket optimization on a GPU
+gpuid: null                  # GPU number for the NNP (cuda:N) and OpenMM (DeviceIndex). default: none (0 / the
+                             #   platform's choice)
+
+# ---- bound conformation -----------------------------------------------------------------------
+opt_in_pocket: True          # True: optimize pocket + ligand (b973c_cpcm_nb); the ligand and the side chains of
+                             #   the amino acids within the free sphere move, all else is frozen. default: False;
+                             #   True is what this test checks
+free_cutoff: 3.0             # A; free sphere R = free_cutoff + half the ligand-box diagonal (same centre as the
+                             #   pocket sphere). default: 3.0
+fmax_pocket: 0.01            # eV/A, pocket optimization convergence (free atoms only). default: 0.01
+frms_pocket: 0.005           # eV/A. default: 0.005
+engine: batched              # default: batched
+fmax_conformer: 0.03         # eV/A, local-minimum convergence. default: 0.03
+frms_conformer: 0.015        # eV/A. default: 0.015
+max_iter: 20                 # 20 x 50 = 1000 steps. default: 500; short test, as in the other YAMLs
+rcut: 8.0                    # A. default: 8.0
+
+# ---- MM step ----------------------------------------------------------------------------------
+mm_device: cpu               # default: auto; cpu so the frozen atoms match the default test's pocket exactly
+mm_nsteps: 100               # MM minimization steps. default: 1000; short test

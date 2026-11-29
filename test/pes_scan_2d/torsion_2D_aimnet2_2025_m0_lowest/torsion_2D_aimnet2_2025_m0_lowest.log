@@ -1,0 +1,145 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌─┐  ┌─┐┌─┐┌─┐┌┐┌
+├─┘├┤ └─┐  └─┐│  ├─┤│││
+┴  └─┘└─┘  └─┘└─┘┴ ┴┘└┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : -                                                 
+input files                    : ['hexafluoroacetone.sdf']                         
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+do qbc                         : False                                             
+scan                           : 2D, 144 grid points                               
+coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 150 (12 values, periodic)', 'dihedral [6, 7, 9, 4]: -180 .. 150 (12 values, periodic)']
+starting structures            : lowest (up to 3 sweeps, 0.01 kcal/mol)            
+start jitter                   : 0.05 A (random displacement of starts built from the input, fixed seed)
+MMFF pre-optimization          : yes: MMFF94 on the input, then constrained MMFF at each grid value, before the NNP
+scan coordinates held          : exactly (constraint projection from the first step)
+restraint tolerance            : 0.01 deg                                          
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 5000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest
+structures                     : pes_structures                                    
+output pickle                  : torsion_2D_aimnet2_2025_m0_lowest.pkl             
+plots                          : yes                                               
+log file                       : torsion_2D_aimnet2_2025_m0_lowest.log             
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:15:53 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/hexafluoroacetone.sdf
+Warp 1.19.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.19.0
+
+=== aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 144 point(s), start: lowest ===
+
+independent starts: 144 optimization(s)
+Batch FIRE optimization of 144 molecule(s), padded to 10 atoms, at 02:15:56
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
+  exact constraint projection for 144 molecule(s), at most 5000 steps
+  constrained step    50  converged    1/144  max fmax(active) 0.15740     14.5 s
+  constrained step   100  converged  142/144  max fmax(active) 0.00354     22.5 s
+  constrained step   101  converged  144/144  max fmax(active) 0.00000     22.5 s
+Finished at 02:16:19: 144/144 converged, 0 failed, 22.8 s
+
+sweep 1/3: outward from the lowest point, 12 wave(s)
+  4 optimization(s): 4 converged, 0 failed
+  8 optimization(s): 8 converged, 0 failed
+  12 optimization(s): 12 converged, 0 failed
+  16 optimization(s): 16 converged, 0 failed
+  20 optimization(s): 20 converged, 0 failed
+  22 optimization(s): 22 converged, 0 failed
+  20 optimization(s): 20 converged, 0 failed
+  16 optimization(s): 16 converged, 0 failed
+  12 optimization(s): 12 converged, 0 failed
+  8 optimization(s): 8 converged, 0 failed
+  4 optimization(s): 4 converged, 0 failed
+  1 optimization(s): 1 converged, 0 failed
+sweep 1: 143 restart(s), 0 point(s) improved
+1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest/pes_structures
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest/torsion_2D_aimnet2_2025_m0_lowest.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                                 calls     total s      self s      mean s   % of run
+----------------------------------  ------  ----------  ----------  ----------  ---------
+per input file                           1      44.024       0.125      44.024        0.3
+  model load                             2       2.023       2.023       1.012        4.5
+  MMFF pre-optimization                145       0.851       0.851       0.006        1.9
+  scan: independent points               1      23.513       0.008      23.513        0.0
+    optimization (batched)              13      41.007       0.870       3.154        1.9
+      model calls in the optimizer     883      40.138      40.138       0.045       89.8
+  scan: relaxed sweeps                   1      18.256       0.009      18.256        0.0
+plots                                    1       0.647       0.647       0.647        1.4
+----------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                          44.670                  100.0
+whole run                                       44.670                              100.0
+
+total run time: 44.67 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

@@ -1,0 +1,2 @@
+# packages to build the documentation (Read the Docs, or locally: pip install -r docs/requirements.txt)
+mkdocs>=1.5

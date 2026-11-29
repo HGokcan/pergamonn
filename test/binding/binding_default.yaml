@@ -1,0 +1,57 @@
+# --calc binding, default route: restrained ligand (opt_in_pocket: False), on tyk2
+# run from this folder:  pergamonn --calc binding --config binding_default.yaml
+#
+# E_binding_proxy = E_interaction (gas) + E_desolvation + E_conformation (CPCM); no entropy
+
+# ---- input ------------------------------------------------------------------------------------
+protein_pdb: input_files/tyk2_protein.pdb   # the protein, used as it is (NH3+/COO- or ACE/NME
+                             #   termini). Relative to parentdir, which defaults to the folder
+                             #   you run from. default: none
+in_sdf: input_files/tyk2_ligands.sdf  # its ligands / poses, with hydrogens (3 here: one pocket sphere
+                             #   over all three, the same residues for each). default: none
+                             #   (a whole folder of pairs would be inpdir: <name>_protein.pdb +
+                             #    <name>_ligands.sdf [+ <name>_cofactor.sdf]; bace is not run for now)
+savedir: binding_default     # output folder, relative to parentdir. default: parentdir
+                             #   one folder per test so the tests do not overwrite each other
+logfile: binding_default.log # log file inside savedir. default: none (print to the terminal); kept for the test
+pickle_out: binding_default.pkl  # results file inside savedir. default: pergamonn_binding_results.pkl
+overwrite_pickle: True         # replace an existing results pickle. default: False (new results are merged into it);
+                             #   True so a rerun of the test starts clean
+
+# ---- models -----------------------------------------------------------------------------------
+model: aimnet                # model family; binding uses the registry models. default: aimnet
+model_name: aimnet2-2025     # gas model for E(PL), E(P), E(L). default: aimnet2-2025 (the spec's gas model)
+ensemble: True               # ensemble average of the gas model. default: True (the production setting)
+device: cpu                  # NNP device: cpu | gpu | cuda | cuda:N. default: cpu; cpu so the test runs anywhere
+                             #   (CPCM models are fixed: b973c_cpcm for the ligand, b973c_cpcm_nb in the pocket)
+
+# ---- pocket -----------------------------------------------------------------------------------
+rcut: 8.0                    # A; sphere radius R = rcut + half the diagonal of the box over all ligands of
+                             #   the pair. default: 8.0; spelled out because the selection depends on it
+pocket_extend: 1             # residues added on each side of a selected residue along the chain. default: 1
+pocket_fill_gap: 3           # gaps of up to this many residues between selected ones are filled. default: 3
+
+# ---- bound conformation -----------------------------------------------------------------------
+opt_in_pocket: False         # False: restrained minimization of the ligand alone in CPCM, rotatable
+                             #   heavy-atom torsions held. default: False (this test checks the default route)
+engine: batched              # optimizer: batched (FIRE, CPU or GPU) | ase. default: batched
+fmax_conformer: 0.03         # eV/A, bound and local-minimum convergence. default: 0.03
+frms_conformer: 0.015        # eV/A. default: 0.015
+max_iter: 20                 # max steps = max_iter * opt_steps, so 20 x 50 = 1000 here.
+                             #   default: 500 (25000 steps); 20 keeps the test short and is
+                             #   still ten times what the tyk2 ligands need
+opt_steps: 50                # steps between progress reports. default: 50
+restrain_tol_deg: 0.01       # deg, allowed torsion deviation of the held torsions. default: 0.01
+only_inter: False            # True stops after E_interaction. default: False (all terms are tested here)
+
+# ---- MM step (OpenMM) -------------------------------------------------------------------------
+mm_device: cpu               # OpenMM platform: auto | cpu | gpu | cuda | hip | metal | opencl. default: auto;
+                             #   cpu so the MM result does not depend on the machine
+protein_ff: ff14sb           # protein force field. default: ff14sb
+ligand_ff: gaff-2.11         # ligand / cofactor force field: gaff-2.11 or openff-2.x. default: gaff-2.11
+charge_methods: [nagl, am1bcc]   # tried in order; am1bcc (sqm) only if NAGL fails. default: [nagl, am1bcc]
+implicit: obc2               # implicit solvent in the MM step (obc2 | none). default: obc2
+mm_restrain: backbone        # positional restraints in the MM step: backbone | heavy | none. default: backbone
+mm_nsteps: 100               # MM minimization steps. default: 1000; 100 for a short test
+                             #   (the MM energy still drops by most of its total)
+keep_water: False            # keep crystal waters. default: False (removed, as in the MM test)

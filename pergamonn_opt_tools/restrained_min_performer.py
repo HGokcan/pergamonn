@@ -1,15 +1,11 @@
 import os,sys
+from pathlib import Path
 import numpy as np
 
-import io
-import yaml
-import json
 import copy
 
 from ase import Atoms
-from ase import units
-from ase.io import read,write
-from ase.optimize import LBFGS,BFGS
+from ase.optimize import LBFGS
 from ase.constraints import FixInternals
 
 from rdkit import Chem
@@ -18,7 +14,9 @@ from rdkit.Geometry import Point3D
 
 
 from pergamonn_utilities.get_unique_conformers import get_valid_mols
-from pergamonn_opt_tools.omega_torsions import get_oe_rotors
+from pergamonn_utilities.units import EV2HARTREE
+# rotatable torsions: restraints.rdkit_torsions (default) or omega_torsions.get_oe_rotors
+# (OpenEye, rotor_source: 'openeye'); both imported only when all torsions are restrained
 ####
 
 class perform_restrained_minimization():
@@ -26,7 +24,10 @@ class perform_restrained_minimization():
     def __init__(self, in_config=None):
     
        self.config=in_config
-       self.fmax=0.003
+       self.fmax = 0.003
+       # largest number of LBFGS steps per molecule; the caller gives max_iter * opt_steps
+       # of the settings (in_config['max_steps']), 15000 if it does not
+       self.max_steps = 15000
        self.epsilon=1.e-7
        self.keep_aselogs=True
        self.bound_dir=os.getcwd()+'/restrain_min_aselogs/'
@@ -41,10 +42,6 @@ class perform_restrained_minimization():
        self.fix_torsions=True 
        self.fix_all_torsions=True
                  
-       #self.workdir=os.getcwd()
-       #molecular properties
-       hartree2ev = 27.211386245988
-       self.ev2Eh=1/hartree2ev
        
        self.input_mol=None
        self.rotor_dict=None
@@ -235,20 +232,15 @@ class perform_restrained_minimization():
     def ase_lbfgs(self,fname,atoms,charge,minlogfile):
 
        minoutxyz=str(fname)+"_min.xyz"
-       #minlogfile=str(fname)+"_min.ase.log"             
 
        if(self.nnp=='aimnet'):
-          #print(' resetting calculator, chg=',charge)
           self.calculator.do_reset()   
           self.calculator.set_charge(float(charge))   
 
        atoms.set_calculator(self.calculator) 
-       #print(' LBFGS\n')
-       #opt = LBFGS(atoms,logfile=minlogfile) 
-       opt = BFGS(atoms,logfile=minlogfile) 
-       opt.run(fmax=self.fmax,steps=15000)
+       opt = LBFGS(atoms,logfile=minlogfile) 
+       opt.run(fmax=self.fmax,steps=self.max_steps)
 
-       #return atoms,minlogfile
        return atoms
            
     def minimize(self,mol,ligid,ch):
@@ -258,7 +250,6 @@ class perform_restrained_minimization():
        if(self.fix_torsions and not self.fix_all_torsions):
           restrain_indices=self.config['restrain_dih']
        elif(self.fix_all_torsions):       
-          #print('fixing all torsions:')
           if(self.rotor_dict is None):
              Nrotatable,restrain_indices=self.get_tors(mol,getHydrogen=False)
           else:
@@ -277,39 +268,25 @@ class perform_restrained_minimization():
        attempting=True
        attempts=0
        maxattempt=7
-       #newminlog=None
        minlog=self.bound_dir+'/'+ligid+"_min.ase.log"
        mol_err=False
-       #print('\n')
-       #print('MIN ',ligid,'\n')
-       #print(' rdkit :',mol)
-       #print(' ase   :',asemol)
-       #print(' charge:',ch)
-       #print(' restrain_indices',restrain_indices)
-       #print('\n')
-       
+
        if(len(restrain_indices)!=0):
 
           out_indices,out_values,asemol=self.set_ase_constrains(asemol,fatoms=restrain_indices)
-          #print(' restrained indices',out_indices)
+
           while attempts < maxattempt: 
             attempting=True #update it for next try
             
             try:
-
-              #print(' run with epsilon=',self.epsilon)
               moltry=self.ase_lbfgs(ligid,asemol,ch,minlog)     
                                                                       
-            except:
+            except Exception:
               attempts+=1
-              #self.epsilon=self.epsilon*10 #change epsilon for next try
-              #self.set_ase_constrains(asemol,fatoms=torsions)
               self.epsilon=self.epsilon*10
               asemol=copy.copy(start_asemol)
               out_indices,out_values,asemol=self.set_ase_constrains(asemol,fatoms=restrain_indices)
-              
-              #print(' changed epsilon')
-              #print(' restrained indices',out_indices)
+
               
               attempting=False 
               
@@ -333,14 +310,12 @@ class perform_restrained_minimization():
           try:            
              moltry=self.ase_lbfgs(ligid,asemol,ch,minlog)
              asemol=copy.copy(moltry)
-          except:
+          except Exception:
              mol_err=True  
              asemol=copy.copy(start_asemol)
                   
-       #outputs=[asemol,restrain_indices,restrain_values,newminlog,self.epsilon]
-       #print('  err? ',ligid,mol_err,attempting) 
        outputs=[asemol,restrain_indices,restrain_values,minlog,self.epsilon,mol_err,attempting]
-       #print('\n')
+
        return outputs 
                   
     def run(self):
@@ -372,16 +347,17 @@ class perform_restrained_minimization():
           if('nnp' in self.config.keys()): self.nnp=self.config['nnp']          
           
           if('fmax' in self.config.keys()): self.fmax=float(self.config['fmax'])
+          if('max_steps' in self.config.keys()): self.max_steps=int(self.config['max_steps'])
           if('epsilon' in self.config.keys()): self.epsilon=float(self.config['epsilon'])
           if('keep_aselogs' in self.config.keys()): self.keep_aselogs=self.config['keep_aselogs']
           if('bound_dir' in self.config.keys()): 
               self.bound_dir=self.config['bound_dir']  
-              if(not os.path.exists(self.bound_dir)): os.mkdir(self.bound_dir)
+              os.makedirs(self.bound_dir, exist_ok=True)
  
           if('outsdf' in self.config.keys()): 
               self.outsdf=self.config['outsdf']
           else: 
-             self.outsdf=self.bound_dir+'/'+self.insdf.split('/')[-1].split('.')[0]+"_restrained_min.sdf"
+             self.outsdf=os.path.join(self.bound_dir, Path(self.insdf).stem+"_restrained_min.sdf")
  
           if('restrain_dih' in self.config):
               if(self.config['restrain_dih'] is not None): 
@@ -406,7 +382,17 @@ class perform_restrained_minimization():
           if(self.insdf is not None):                    
              suppl=Chem.SDMolSupplier(self.insdf,removeHs=False)
              bound_mols = [x for x in suppl] 
-             self.nrot_dict,self.rotor_dict=get_oe_rotors(self.insdf)
+             # rotatable torsions are needed only when all of them are restrained.
+             # rotor_source 'rdkit' (default): restraints.rdkit_torsions, the same
+             # torsions as the batched engine; 'openeye': omega_torsions (needs a licence)
+             if(self.fix_all_torsions):
+                if(self.config.get('rotor_source','rdkit')=='openeye'):
+                   from pergamonn_opt_tools.omega_torsions import get_oe_rotors
+                   self.nrot_dict,self.rotor_dict=get_oe_rotors(self.insdf)
+                else:
+                   from pergamonn_opt_tools.restraints import rdkit_torsions
+                   self.rotor_dict={m.GetProp('_Name'): rdkit_torsions(m) for m in bound_mols if m is not None}
+                   self.nrot_dict={k: len(v) for k, v in self.rotor_dict.items()}
           else:
              bound_mols=[self.input_mol] 
              
@@ -479,7 +465,7 @@ class perform_restrained_minimization():
 
                          with open(_outs[3]) as f:
                              iline=f.readlines()[-1].split()
-                             spenergy=float(iline[3].strip('*'))*self.ev2Eh
+                             spenergy=float(iline[3].strip('*'))* EV2HARTREE
                              flast=float(iline[4])
                        
                          current_dict['bound_final_fmax_eV/A']=flast
@@ -533,7 +519,7 @@ class perform_restrained_minimization():
        error_mol_names=[]     
        #write out runs with error
        if(len(error_in_run)>0):
-          err_out=self.outsdf.split('.')[0]+'_error_in_run.sdf'
+          err_out=os.path.splitext(self.outsdf)[0]+'_error_in_run.sdf'
           with Chem.SDWriter(err_out) as f:
              for mol in error_in_run:
                   f.write(mol)
@@ -541,7 +527,7 @@ class perform_restrained_minimization():
                                    
        #write out invalid mols
        if(len(invalid_mols)>0):
-          inval_out=self.outsdf.split('.')[0]+'_invalid_results.sdf'
+          inval_out=os.path.splitext(self.outsdf)[0]+'_invalid_results.sdf'
           with Chem.SDWriter(inval_out) as f:
              for mol in invalid_mols:
                   error_mol_names.append(mol.GetProp('_Name'))

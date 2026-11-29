@@ -1,0 +1,69 @@
+# PERGAMONN --calc pes test: 1D dihedral scan, aimnet2-2025 member 0, pes_start: independent, pes_preopt: mmff
+# Model: aimnet2-2025:0 (member 0, .pt)
+# results: {hexafluoroacetone: {"12695": {scan, pes_start, pes_preopt, start_point, results:
+#   {aimnet2_2025_gas_0: {E_hartrees, dE_kcal, Converged, fmax_eV_per_A, restraint_max_dev_deg,
+#   start_from, valid_structure, minimum, structures}}}}}   (arrays in grid-point order)
+# Structures and plot: savedir/pes_structures/
+# check_results.py: every point converged, dihedral within 0.01 deg, highest point < 30 kcal/mol
+#
+# Run from this folder:
+#   python ../../pergamonn.py --calc pes --config torsion_1D_independent.yaml
+
+# --- input ---
+# input molecules: SDF file(s) (comma-separate several files); give in_sdf or inpdir; no default
+in_sdf: hexafluoroacetone.sdf  # this test: hexafluoroacetone (10 atoms, neutral)
+
+# --- model ---
+# NNP family: aimnet (every model of mlip_models/registry.yaml) or ani (ANI-2x); default aimnet
+model: aimnet  # this test: AIMNet2
+# model (mlip_models/registry.yaml; files downloaded on first use): aimnet2-2025, b973c,
+# wb97m, aimnet2-nse, aimnet2-pd (CPCM, THF), mace-off24, mace-omol-0; with a gas model
+# the CPCM model is b973c_cpcm (water); default aimnet2-2025
+model_name: aimnet2-2025  # this test: aimnet2-2025, its member 0 (ensemble: False, model_no: 0)
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU (runs on a laptop)
+
+# --- what to compute ---
+# gas-phase energy / potential with the gas model; default True
+Egas: True  # this test: gas-phase potential
+# CPCM (implicit solvent) energy / potential with the CPCM model; default False
+Esol: False  # this test: no CPCM potential
+# gas model: True = the ensemble (mean of its 4 members), False = the single member
+# model_no; default True
+ensemble: False  # this test: one member, not the ensemble
+# member of the gas ensemble used when ensemble is False (0-3); default 0
+model_no: 0  # this test: member 0 of aimnet2-2025
+# QBC: also compute with each of the 4 members of the gas ensemble; E_std = std of
+# their energies; default False
+do_qbc: False  # this test: no QBC
+
+# --- optimization ---
+# restrained / scanned dihedral(s), 0-based atom indices [[i,j,k,l], ...]; no default
+restrain_dih: [[6,7,8,2]]  # this test: O6=C7-C8-F2: rotates one CF3 group about the C7-C8 bond
+# convergence: largest force on any atom, eV/A; default 0.003
+fmax: 0.003  # this test: the default, written out
+
+# --- scan grid and starts ---
+# first grid value (deg or A), one number or one per coordinate; no default
+scan_min_val: -180  # this test: -180 deg ...
+# last grid value (deg or A), included when min + n*step reaches it; no default
+scan_max_val: 180  # this test: ... to 180 deg: one full circle; 180 = -180 is not computed twice
+# grid spacing (deg or A); a dihedral range of 360 deg is one periodic circle; no default
+scan_step: 10  # this test: 10 deg -> 36 points
+# starting structures: independent (every point from the input), relaxed (outward from
+# the point nearest the input, each from an optimized neighbour) or lowest
+# (independent, then sweeps outward from the lowest point); default lowest
+pes_start: independent  # this test: every point from the (MMFF-preoptimized) input
+# pre-optimization of every start built from the input: mmff (MMFF94 with the scan
+# coordinates held, then the NNP) or none; default mmff
+pes_preopt: mmff  # this test: MMFF94 pre-optimization (the default)
+
+# --- output ---
+# results file, written inside savedir; default pergamonn_<calc>_results.pkl
+pickle_out: torsion_1D_independent.pkl  # this test: named after the test
+# output folder for the results pickle, the log and the structures; default: the folder you run from
+savedir: torsion_1D_independent  # this test: one folder per test, named after it
+# log of the run, written inside savedir; default: none (printed to the terminal)
+logfile: torsion_1D_independent.log  # this test: named after the test
+# True: replace the results pickle of an earlier run; False: merge into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

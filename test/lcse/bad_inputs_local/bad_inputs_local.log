@@ -1,0 +1,122 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┬  ┌─┐┌─┐┌─┐
+│  │  └─┐├┤
+┴─┘└─┘└─┘└─┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : -                                                 
+input files                    : ['bad_inputs.sdf']                                
+model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
+solvent                        : water (CPCM)                                      
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+LCSE type                      : local: bound - local minimum of the bound pose    
+bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
+local minimum                  : unrestrained, fmax / frms 0.0003 / 0.0002 eV/A    
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/lcse/bad_inputs_local
+structures                     : lcse_structures                                   
+output pickle                  : bad_inputs_local.pkl                              
+log file                       : bad_inputs_local.log                              
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:17:45 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/lcse
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/lcse/input_files/bad_inputs.sdf
+@ WARNING: molecule 2 (title '') is stored as 'mol_2'
+
+=== bound structures: 1 ligand(s), rotatable heavy-atom torsions held ===
+Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 02:17:46
+  convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
+  restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
+  exact constraint projection for 1 molecule(s), at most 10000 steps
+  constrained step    50  converged    0/1  max fmax(active) 0.01615      0.9 s
+  constrained step   100  converged    0/1  max fmax(active) 0.00108      1.7 s
+  constrained step   150  converged    0/1  max fmax(active) 0.00084      2.6 s
+  constrained step   200  converged    0/1  max fmax(active) 0.00041      3.4 s
+  constrained step   250  converged    0/1  max fmax(active) 0.00051      4.3 s
+  constrained step   273  converged    1/1  max fmax(active) 0.00000      4.7 s
+Finished at 02:17:50: 1/1 converged, 0 failed, 4.7 s
+
+=== local minima: unrestrained minimization of the bound structures ===
+Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 02:17:50
+  convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.03854      0.8 s
+  step    100  converged    0  active    1  failed   0  max fmax(active) 0.00187      1.6 s
+  step    150  converged    0  active    1  failed   0  max fmax(active) 0.00078      2.4 s
+  step    177  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.9 s
+Finished at 02:17:53: 1/1 converged, 0 failed, 2.9 s
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/lcse/bad_inputs_local/bad_inputs_local.pkl
+@ WARNING: 2 ligand(s) have errors (see "errors" in the results)
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                               calls     total s      self s      mean s   % of run
+--------------------------------  ------  ----------  ----------  ----------  ---------
+model load                             1       0.067       0.067       0.067        0.9
+per input file                         1       7.594       0.013       7.594        0.2
+  optimization (batched)               2       7.580       0.300       3.790        3.9
+    model calls in the optimizer     452       7.280       7.280       0.016       95.0
+  write structures                     1       0.001       0.001       0.001        0.0
+--------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                         7.660                  100.0
+whole run                                      7.660                              100.0
+
+total run time: 7.66 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

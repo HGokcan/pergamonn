@@ -1,0 +1,61 @@
+# PERGAMONN --calc opt test: 3-nitrotyrosine, batched engine
+# Model: aimnet2-2025:0 (member 0, .pt)
+# results per molecule: E_aimnet2_2025_gas_0_hartrees, Converged_*, fmax_*, constrained_*,
+#   constrained_*_values (targets), restraint_max_dev_aimnet2_2025_gas_0_<deg|A>
+# Structures: savedir/min_restrain/ethanol_restrained_min_0.sdf
+# check_results.py: converged, restrained coordinates within the tolerance
+#
+# Run from this folder:
+#   python ../../pergamonn.py --calc opt --config angle_m0.yaml
+
+# --- input ---
+# input molecules: SDF file(s) (comma-separate several files); give in_sdf or inpdir; no default
+in_sdf: input_files/3nitrotyrosine.sdf  # this test: 3-nitrotyrosine (26 atoms, neutral; heavy atoms:
+                                       #   O0-H24 phenol OH, O1-H25/O2 carboxyl, O3/O4 nitro,
+                                       #   N5 amine, N6 nitro, C7 CB, C8 CA, C9/C10/C11/C12/C13/C14
+                                       #   ring, C15 carboxyl. 4 rotatable bonds: N6-C12, C7-C8,
+                                       #   C7-C9, C8-C15; 7 torsions over them, so three bonds
+                                       #   carry two dihedrals each
+model: aimnet  # this test: AIMNet2
+# model (mlip_models/registry.yaml; files downloaded on first use): aimnet2-2025, b973c,
+# wb97m, aimnet2-nse, aimnet2-pd (CPCM, THF), mace-off24, mace-omol-0; with a gas model
+# the CPCM model is b973c_cpcm (water); default aimnet2-2025
+model_name: aimnet2-2025  # this test: aimnet2-2025, its member 0 (ensemble: False, model_no: 0)
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU (runs on a laptop)
+
+# --- what to compute ---
+# gas-phase energy / potential with the gas model; default True
+Egas: True  # this test: gas-phase potential
+# CPCM (implicit solvent) energy / potential with the CPCM model; default False
+Esol: False  # this test: no CPCM potential
+# gas model: True = the ensemble (mean of its 4 members), False = the single member
+# model_no; default True
+ensemble: False  # this test: one member, not the ensemble
+# member of the gas ensemble used when ensemble is False (0-3); default 0
+model_no: 0  # this test: member 0 of aimnet2-2025
+# QBC: also compute with each of the 4 members of the gas ensemble; E_std = std of
+# their energies; default False
+do_qbc: False  # this test: no QBC
+
+# --- optimization ---
+# restrained optimization (True) or local, full optimization (False); default False
+restrain: True
+restrain_angle: [[7,8,15]]  # this test: C7-C8-C15, CB-CA-C(carboxyl)  # this test: restrained optimization
+# restrained angle(s), 0-based atom indices [[i,j,k], ...]; no default
+engine: batched  # this test: the batched engine
+# convergence: largest force on any atom, eV/A; default 0.003
+fmax: 0.003  # this test: the default, written out
+# largest steps per molecule: max_iter * opt_steps; default 100 * 50 = 5000
+max_iter: 100  # this test: the default, written out
+opt_steps: 50  # this test: the default, written out (it is the factor of max_iter)
+
+# --- output ---
+# results file, written inside savedir; default pergamonn_<calc>_results.pkl
+pickle_out: nitrotyr_angle_m0.pkl  # this test: named after the test
+# output folder for the results pickle, the log and the structures; default: the folder you run from
+savedir: nitrotyr_angle_m0  # this test: one folder per test, named after it
+# log of the run, written inside savedir; default: none (printed to the terminal)
+logfile: nitrotyr_angle_m0.log  # this test: named after the test
+# True: replace the results pickle of an earlier run; False: merge into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

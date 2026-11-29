@@ -1,0 +1,162 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┬  ┌─┐┌─┐┌─┐
+│  │  └─┐├┤
+┴─┘└─┘└─┘└─┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : -                                                 
+input files                    : ['lig_test.sdf']                                  
+model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
+solvent                        : water (CPCM)                                      
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+LCSE type                      : global: bound - global minimum (conformer search); local LCSE also reported
+bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
+local minimum                  : unrestrained, fmax / frms 0.0003 / 0.0002 eV/A    
+conformers                     : rdkit, at most 50, RMS 0.3 A, seed 42             
+stage 1                        : fmax / frms 0.003 / 0.002 eV/A, early removal at forces < 0.01 / 0.005 and > 10.0 kcal/mol, keep 5.0 kcal/mol, 5000 steps max
+stage 2                        : fmax / frms 0.0003 / 0.0002 eV/A, early removal at forces < 0.001 / 0.005 and > 3.0 kcal/mol, window 2.0 kcal/mol, 10000 steps max
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/lcse/global_rdkit_lig_test
+structures                     : lcse_structures                                   
+output pickle                  : global_rdkit_lig_test.pkl                         
+log file                       : global_rdkit_lig_test.log                         
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:18:21 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/lcse
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/lcse/input_files/lig_test.sdf
+
+=== bound structures: 4 ligand(s), rotatable heavy-atom torsions held ===
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 02:18:21
+  convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
+  restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
+  exact constraint projection for 4 molecule(s), at most 10000 steps
+  constrained step    50  converged    0/4  max fmax(active) 0.04476      2.8 s
+  constrained step   100  converged    0/4  max fmax(active) 0.02961      5.7 s
+  constrained step   150  converged    2/4  max fmax(active) 0.09303      7.9 s
+  constrained step   200  converged    3/4  max fmax(active) 0.00199      9.2 s
+  constrained step   238  converged    4/4  max fmax(active) 0.00000     10.1 s
+Finished at 02:18:31: 4/4 converged, 0 failed, 10.2 s
+
+=== local minima: unrestrained minimization of the bound structures ===
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 02:18:31
+  convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
+  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.6 s
+  step    100  converged    0  active    4  failed   0  max fmax(active) 0.00544      5.3 s
+  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.0 s
+  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.4 s
+  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.5 s
+  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.5 s
+  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.5 s
+  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.6 s
+  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     12.8 s
+Finished at 02:18:44: 4/4 converged, 0 failed, 12.9 s
+
+=== global minima: 3 unique ligand(s) for 4 input structure(s) ===
+  NTM_2B7N_B_1002: RDKit ETKDGv3: 2 conformer(s) after RMS 0.3 A pruning; 2 valid (bonds and stereochemistry)
+  5RP_6MC0_B_301: RDKit ETKDGv3: 38 conformer(s) after RMS 0.3 A pruning; 38 valid (bonds and stereochemistry)
+  0HN_4DDK_A_401: RDKit ETKDGv3: 1 conformer(s) after RMS 0.3 A pruning; 1 valid (bonds and stereochemistry)
+
+--- stage 1: 45 structure(s) ---
+Batch FIRE optimization of 45 molecule(s), padded to 23 atoms, at 02:18:44
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
+  early removal: forces below fmax 0.01 / frms 0.005 eV/A and more than 10.0 kcal/mol above the lowest conformer of the same molecule
+  step     50  converged    4  active   41  failed   0  purged    0  max fmax(active) 0.23861     24.7 s
+  step    100  converged    6  active   39  failed   0  purged    0  max fmax(active) 0.16866     48.9 s
+  step    150  converged    7  active   38  failed   0  purged    0  max fmax(active) 0.05525     71.9 s
+  step    200  converged   12  active   33  failed   0  purged    0  max fmax(active) 0.04181     93.9 s
+  step    250  converged   22  active   23  failed   0  purged    0  max fmax(active) 0.24347    111.0 s
+  step    300  converged   29  active   16  failed   0  purged    0  max fmax(active) 0.08507    122.9 s
+  step    350  converged   36  active    9  failed   0  purged    0  max fmax(active) 0.07536    130.3 s
+  step    400  converged   40  active    4  failed   0  purged    1  max fmax(active) 0.06523    135.3 s
+  step    450  converged   40  active    4  failed   0  purged    1  max fmax(active) 0.12658    138.2 s
+  step    500  converged   42  active    2  failed   0  purged    1  max fmax(active) 0.13105    140.6 s
+  step    550  converged   43  active    1  failed   0  purged    1  max fmax(active) 0.00814    141.9 s
+  step    572  converged   44  active    0  failed   0  purged    1  max fmax(active) 0.00000    142.4 s
+Finished at 02:21:07: 44/45 converged, 0 failed, 1 removed early (high energy), 143.0 s
+
+--- stage 2: 9 structure(s) within 5.0 kcal/mol ---
+Batch FIRE optimization of 9 molecule(s), padded to 23 atoms, at 02:21:07
+  convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
+  early removal: forces below fmax 0.001 / frms 0.005 eV/A and more than 3.0 kcal/mol above the lowest conformer of the same molecule
+  step     50  converged    4  active    5  failed   0  purged    0  max fmax(active) 0.00355      4.1 s
+  step    100  converged    6  active    3  failed   0  purged    0  max fmax(active) 0.00302      7.0 s
+  step    150  converged    6  active    3  failed   0  purged    0  max fmax(active) 0.00171      9.3 s
+  step    200  converged    8  active    1  failed   0  purged    0  max fmax(active) 0.00067     11.5 s
+  step    227  converged    9  active    0  failed   0  purged    0  max fmax(active) 0.00000     12.1 s
+Finished at 02:21:19: 9/9 converged, 0 failed, 0 removed early (high energy), 12.2 s
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/lcse/global_rdkit_lig_test/global_rdkit_lig_test.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                               calls     total s      self s      mean s   % of run
+--------------------------------  ------  ----------  ----------  ----------  ---------
+model load                             1       0.067       0.067       0.067        0.0
+per input file                         1     178.278       0.031     178.278        0.0
+  optimization (batched)               4     178.204       1.133      44.551        0.6
+    model calls in the optimizer    1453     177.071     177.071       0.122       99.3
+  conformer generation                 3       0.042       0.042       0.014        0.0
+  write structures                     1       0.001       0.001       0.001        0.0
+--------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                       178.345                  100.0
+whole run                                    178.345                              100.0
+
+total run time: 2m 58s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

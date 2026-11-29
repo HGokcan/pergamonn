@@ -1,0 +1,111 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : -                                                 
+input files                    : ['3nitrotyrosine.sdf']                            
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+ensemble                       : False                                             
+do qbc                         : False                                             
+optimization                   : restrained: all rotatable torsions (rdkit)        
+engine                         : ASE LBFGS (one molecule at a time, CPU)           
+ASE epsilon                    : 1e-07                                             
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 5000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/nitrotyr_tors_all_m0_ase
+structures                     : min_restrain                                      
+output pickle                  : nitrotyr_tors_all_m0_ase.pkl                      
+log file                       : nitrotyr_tors_all_m0_ase.log                      
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:09:38 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+
+processing /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/input_files/3nitrotyrosine.sdf
+
+--- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
+Warp 1.19.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.19.0
+Restrained minimization for 235719 - final epsion=0.0000010
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/nitrotyr_tors_all_m0_ase/nitrotyr_tors_all_m0_ase.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                              calls     total s      self s      mean s   % of run
+-------------------------------  ------  ----------  ----------  ----------  ---------
+per input file                        1       4.953       0.011       4.953        0.2
+  model load                          1       1.938       1.938       1.938       39.1
+  restrained minimization (ASE)       1       3.004       3.004       3.004       60.7
+-------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                        4.953                  100.0
+whole run                                     4.953                              100.0
+
+total run time: 4.95 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

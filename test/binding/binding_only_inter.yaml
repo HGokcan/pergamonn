@@ -1,0 +1,20 @@
+# --calc binding, only_inter: True: stop after the gas-phase interaction energy; pairs given as a list
+# run from this folder:  pergamonn --calc binding --config binding_only_inter.yaml
+
+pairs:                       # [protein.pdb, ligands.sdf(, cofactor.sdf)] per pair. default: none;
+                             #   a list is the third way to give the input (after inpdir and
+                             #   protein_pdb + in_sdf). Only tyk2 for now
+  - [input_files/tyk2_protein.pdb, input_files/tyk2_ligands.sdf]
+savedir: binding_only_inter  # default: the current folder; one folder per test
+logfile: binding_only_inter.log   # default: none
+pickle_out: binding_only_inter.pkl # default: pergamonn_binding_results.pkl
+overwrite_pickle: True         # default: False; True so a rerun starts clean
+model_name: aimnet2-2025     # gas model. default: aimnet2-2025
+device: cpu                  # default: cpu
+only_inter: True             # stop after E_interaction (no desolvation, conformation, proxy). default: False;
+                             #   True is what this test checks
+opt_in_pocket: False         # default: False
+engine: batched              # default: batched (ASE is tested only by binding_ase.yaml)
+max_iter: 20                 # 20 x 50 = 1000 steps. default: 500; short test, as in the other YAMLs
+mm_nsteps: 100               # MM minimization steps. default: 1000; short test
+mm_device: cpu               # default: auto; cpu so the result does not depend on the machine

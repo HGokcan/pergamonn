@@ -1,0 +1,12 @@
+/* PERGAMONN docs: readable tables in the readthedocs theme */
+.rst-content table, .wy-nav-content table {
+  border-collapse: collapse; margin: 0 0 24px 0; width: auto; max-width: 100%;
+  font-size: 90%; display: block; overflow-x: auto;
+}
+.wy-nav-content th, .wy-nav-content td {
+  border: 1px solid #e1e4e5; padding: 6px 10px; vertical-align: top; text-align: left;
+}
+.wy-nav-content thead th { background: #f3f6f6; font-weight: 600; }
+.wy-nav-content tbody tr:nth-child(even) td { background: #fafafa; }
+.wy-nav-content td code { white-space: nowrap; }
+.wy-nav-content { max-width: 1000px; }

@@ -1,273 +1,216 @@
-import torch
-from torch import nn, Tensor
-import numpy as np
-from datetime import datetime
-from time import perf_counter
+"""Batched single-point (instantaneous) energies, forces and charges with NNPs.
+
+Two ways to use this module:
+
+* ``compute_properties(mols, engrad_fn, ...)`` returns plain numpy arrays and
+  is what ``calc_instantaneous`` uses.
+* ``batched_instantaneous(in_f, device, config, model_file).run()`` keeps the
+  old interface (pybel molecules with ``E_tot`` [Hartree], ``fmax`` [eV/A]
+  and ``partial_charges`` in ``mol.data``); ``pergamonn_binding`` relies on it.
+  ``batched_instantatenous`` is kept as an alias of the old (misspelled) name.
+
+Models are loaded once per (model, device) and cached (pergamonn_mlip).
+"""
 import os
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+import torch
 from openbabel import pybel
 
-kcal2ev=1/23.06
-hartree2ev = 27.211386245
-ev2hatree=1/hartree2ev
-####
-#FROM AUTO3D
+from pergamonn_utilities.units import EV2HARTREE
 
+from pergamonn_mlip import registry as mlip_registry
+from pergamonn_mlip.engrad import EnGrad_AIMNet, EnGrad_ANI  # noqa: F401  (re-exported)
+from pergamonn_mlip.engrad import load_engrad_fn as _mlip_load
+
+MODEL_DIR = mlip_registry.model_dir()
+DEFAULT_AIMNET_MODEL = 'b973c_cpcm'          # registry name of the AIMNet2-CPCM ensemble
+ANI_MODEL_NAMES = ('ani2x', 'ani2x_gas', 'ani')
+
+DEFAULT_GPU_BATCHSIZE_ATOMS = 24576
+
+
+# ---------------------------------------------------------------------------
+# devices
+# ---------------------------------------------------------------------------
+def resolve_device(device=None, gpuid=0):
+    """Return a torch.device from 'cpu', 'gpu', 'cuda', 'cuda:N' or a torch.device."""
+    if isinstance(device, torch.device):
+        return device
+    if device is None:
+        return torch.device('cpu')
+    name = str(device).strip().lower()
+    if name in ('gpu', 'cuda'):
+        name = f'cuda:{int(gpuid)}'
+    return torch.device(name)
+
+
+# ---------------------------------------------------------------------------
+# padding (adapted from Auto3D)
+# ---------------------------------------------------------------------------
 def padding_coords(lists, pad_value=0.0):
-    lengths = [len(lst) for lst in lists]
-    max_length = max(lengths)
-    pad_length = [max_length - len(lst) for lst in lists]
-    assert (len(pad_length) == len(lists))
-
-    lists_padded = []
-    for i in range(len(pad_length)):
-        lst_i = lists[i]
-        pad_i = [(pad_value, pad_value, pad_value) for _ in range(pad_length[i])]
-        lst_i_padded = lst_i + pad_i
-        lists_padded.append(lst_i_padded)
-    return lists_padded
+    max_length = max(len(lst) for lst in lists)
+    pad = (pad_value, pad_value, pad_value)
+    return [list(lst) + [pad] * (max_length - len(lst)) for lst in lists]
 
 
 def padding_species(lists, pad_value=-1):
-    lengths = [len(lst) for lst in lists]
-    max_length = max(lengths)
-    pad_length = [max_length - len(lst) for lst in lists]
-    assert (len(pad_length) == len(lists))
-
-    lists_padded = []
-    for i in range(len(pad_length)):
-        lst_i = lists[i]
-        pad_i = [pad_value for _ in range(pad_length[i])]
-        lst_i_padded = lst_i + pad_i
-        lists_padded.append(lst_i_padded)
-    return lists_padded
-    
-#####    
-
-class EnGrad_ANI(nn.Module):
-    """Wrapper for ANI"""
-    def __init__(self, model):
-        super().__init__()
-        self.module = model
-
-    def forward(self, coord, numbers, charge):
-        coord.requires_grad_(True)
-        e = self.module((numbers, coord)).energies * 27.211396641308
-        g = torch.autograd.grad([e.sum()], [coord])[0]
-        assert g is not None
-        coord.requires_grad_(False)
-        return e.to(torch.double), -g
-
-class EnGrad_AIMNet(nn.Module):
-    """Wrapper for AIMNet"""
-    def __init__(self, model):
-        super().__init__()
-        self.module = model
-
-    def forward(self, coord, numbers, charge):
-        coord.requires_grad_(True)
-        _in = dict(coord=coord, numbers=numbers, charge=charge)
-        with torch.jit.optimized_execution(False):
-            _out = self.module(_in)
-            e = _out['energy']
-            if 'disp_energy' in _out:
-                e = e + _out['disp_energy']
-            if 'forces' not in _out:
-                g = torch.autograd.grad([e.sum()], [coord])[0]
-                assert g is not None
-                f = -g
-            else:
-                f = _out['forces']
-            _partial_c= _out['charges']   
-        coord.requires_grad_(False)
-        
-        return e.to(torch.double), f, _partial_c
+    max_length = max(len(lst) for lst in lists)
+    return [list(lst) + [pad_value] * (max_length - len(lst)) for lst in lists]
 
 
+# ---------------------------------------------------------------------------
+# model loading
+# ---------------------------------------------------------------------------
+def model_path(model_file):
+    """Absolute path of a model file; bare names are looked up in the model folder (mlip_models/)."""
+    if model_file is None:
+        model_file = mlip_registry.resolve(DEFAULT_AIMNET_MODEL).members[0].file
+    return model_file if os.path.isabs(model_file) else os.path.join(mlip_registry.model_dir(), model_file)
+
+
+@lru_cache(maxsize=None)
+def _load_neurochem(info_file, device_str):
+    from torchani.models import BuiltinEnsemble
+    model = BuiltinEnsemble._from_neurochem_resources(info_file, periodic_table_index=True)
+    model = model.to(torch.device(device_str))
+    for p in model.parameters():
+        p.requires_grad_(False)
+    return EnGrad_ANI(model)
+
+
+def load_engrad_fn(model_file=None, device='cpu', engine='AIMNET'):
+    """Load (once) and return the energy/gradient wrapper of a model.
+
+    model_file: a registry name ('aimnet2-2025', 'aimnet2-2025:0', 'b973c_cpcm', 'ani2x'; see
+    mlip_models/registry.yaml) or a model file (.jpt / .pt; a bare file name is looked up in
+    mlip_models/). engine 'ANI' with no name or an ANI name gives ANI-2x."""
+    device = resolve_device(device)
+    if str(engine).upper() == 'ANI' and (model_file is None or model_file in ANI_MODEL_NAMES):
+        model_file = 'ani2x'
+    if model_file is not None and str(model_file).endswith('.info'):
+        return _load_neurochem(str(model_file), str(device))
+    return _mlip_load(DEFAULT_AIMNET_MODEL if model_file is None else model_file, device)
+
+
+# ---------------------------------------------------------------------------
+# batched evaluation
+# ---------------------------------------------------------------------------
 class BatchInst:
-    """ Instantaneous energy and force calculation for small molecules with neural network potentials."""
+    """Instantaneous energy, forces and charges for a padded batch of molecules.
 
-    def __init__(self, engrad_fn, coordinates, atomic_numbers, molecular_charge, 
-                       batchsize_atoms=24576, 
-                       model="AIMNET"):
-        """Args
-            engrad_fn: torch.nn.Module with forward signature `forward(coordinates, atomic_numbers, molecular_charge) -> energy, forces`
-            coordinates: np.array for torch.Tensor of shape (B, N, 3), in Angstrom
-            atomic_numbers: np.array for torch.Tensor of shape (B, N)
-            molecular_charge: np.array for torch.Tensor of shape (B, )
-                where B is number for molecules, and N is number of atoms in the molecules.
-            batchsize_atoms: will always try to run NNP model in batches. Batch size would be calculates as `floor(batchsize_atoms/(B*N))`
-        """
-        
+    Args:
+        engrad_fn: nn.Module, forward(coord, numbers, charge) -> (E, F, q)
+        coordinates: array (B, N, 3) in Angstrom
+        atomic_numbers: array (B, N)
+        molecular_charge: array (B,)
+        batchsize_atoms: maximum number of (padded) atoms sent to the model at once
+        multiplicity: array (B,) of spin multiplicities, or None (all 1); used by open-shell
+            models (aimnet2-nse) only
+    """
+
+    def __init__(self, engrad_fn, coordinates, atomic_numbers, molecular_charge,
+                 batchsize_atoms=DEFAULT_GPU_BATCHSIZE_ATOMS, multiplicity=None):
         self.engrad_fn = engrad_fn
         device = next(engrad_fn.parameters()).device
-        # convert input data to tensors and place on device
-        self.data = dict(coord=coordinates, numbers=atomic_numbers, charge=molecular_charge)
-        for k, v in self.data.items():
-            self.data[k] = torch.from_numpy(v).to(device)
-        # AIMNet does this internally. To be safe, convert to right dtype for ANI 
-        self.data['coord'] = self.data['coord'].to(torch.float32)
-        self.data['numbers'] = self.data['numbers'].to(torch.long)
-        self.data['charge'] = self.data['charge'].to(torch.float32)  # yup, charge could be non-integer. But it must not be.
+        self.data = {
+            'coord': torch.as_tensor(coordinates, dtype=torch.float32, device=device),
+            'numbers': torch.as_tensor(atomic_numbers, dtype=torch.long, device=device),
+            # charge could be non-integer in principle, but it must not be.
+            'charge': torch.as_tensor(molecular_charge, dtype=torch.float32, device=device),
+            'mult': torch.as_tensor(np.ones(len(molecular_charge)) if multiplicity is None
+                                    else multiplicity, dtype=torch.float32, device=device),
+        }
         self._natom = self.data['numbers'].shape[1]
         self.batchsize_atoms = batchsize_atoms
-        # init masks for molecules
-        self.mask = torch.ones_like(self.data['charge'], dtype=torch.bool)
-        # init energy tensor
-        #self._energy = torch.full_like(self.data['charge'], torch.inf, dtype=torch.float64)
 
-        self.model=model
-        
-    def _calc_engrad(self, mask):
-        _n = (mask.sum() * self._natom).item()
-        if _n > self.batchsize_atoms:
-            # evaluate model on batches
-            #e, f = [], []
-            e, f, pc = [], [], []
-            _idx = torch.where(mask)[0]
-            for batch_idx in _idx.split(int(np.ceil(self.batchsize_atoms / self._natom))):
-                _inp = (self.data[k][batch_idx] for k in ('coord', 'numbers', 'charge'))
-                _e, _f, _pc = self.engrad_fn(*_inp)
-                e.append(_e)
-                f.append(_f)
-                pc.append(_pc)
-            e = torch.cat(e)
-            f = torch.cat(f)   
-            pc= torch.cat(pc)
-        else:
-            # we can do all at once
-            _inp = (self.data[k][mask] for k in ('coord', 'numbers', 'charge'))
-            e, f,pc = self.engrad_fn(*_inp)
-            
-        return e, f,pc        
-
-    def run(self):     
-        if(self.model=="AIMNET"):
-          with torch.enable_grad():
-              e, f, partial_c = self._calc_engrad(self.mask)
-        else:
-          partial_c=torch.full_like(self.data['numbers'], 0.0, dtype=torch.float64)
-          with torch.enable_grad():
-              e, f = self._calc_engrad(self.mask)
-
-        e = e.detach().cpu().numpy() * 23.06
-        f = f.detach().cpu().numpy()
-        partial_c = partial_c.detach().cpu().numpy()  
-                                                
-        return e,f,partial_c
-           
-########################
-
-class batched_instantatenous(object):
-    def __init__(self, in_f, device, config=None,
-                       model_file=None,
-                       calculator=None):
-                       
-        self.in_f = in_f
-        self.in_model = "AIMNET"
-        self.device = device
-        self.config = config
-        
-        self.batchsize_atoms=24576
-        self.model=None
-
-        self.calculator=calculator
-        self.model_file=model_file
-            
     def run(self):
-
-      if(self.config is not None):
-          self.batchsize_atoms=self.config['batchsize_atoms']
-          self.in_model=self.config['optimizing_engine']
-                                 
-      device = self.device
-      if self.calculator is not None:
-         model=self.calculator
-         if(self.in_model == "AIMNET"): engrad_fn = EnGrad_AIMNet(model)
-         else: engrad_fn = EnGrad_ANI(model)
-          #NEED TO FIGURE OUT HOW TO DO THIS
-      else:  
-         
-         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-         model_path=os.path.join(root,'aimnet_models')
-         
-         if self.in_model == "AIMNET":
-             if(self.model_file is None): self.model_file='b973c_cpcm_ens_f.jpt'
-             self.model=os.path.join(model_path,self.model_file)
-             #print("MODEL: ",self.model)                 
-         if self.model.endswith('.info'):
-             from torchani.models import BuiltinEnsemble
-             info_file = self.model
-             model = BuiltinEnsemble._from_neurochem_resources(info_file, periodic_table_index=True).to(device)
-             for p in model.parameters():
-                 p.requires_grad_(False)
-             engrad_fn = EnGrad_ANI(model)
-         else:
-             model = torch.jit.load(self.model, map_location=device)
-             for p in model.parameters():
-                 p.requires_grad_(False) 
-             engrad_fn = EnGrad_AIMNet(model)
-     
-      # read all molecules as pybel.Molecule
-      inp_type=self.in_f.split('.')[-1]
-      mols = list(pybel.readfile(inp_type, self.in_f))
-
-      # create arrays
-      coord = [[a.coords for a in mol.atoms] for mol in mols]
-      numbers = [[a.atomicnum for a in mol.atoms] for mol in mols]
-      charge = np.array([mol.charge for mol in mols])
-      
-      if(len(set(len(mol.atoms) for mol in mols)) !=1):
-         #from auto3d
-         if self.in_model == "AIMNET":
-            coord_padded = padding_coords(coord, 0)
-            numbers_padded = padding_species(numbers, 0)
-         else:
-            coord_padded = padding_coords(coord, 0)
-            numbers_padded = padding_species(numbers, -1)
-            
-         coord=np.array(coord_padded)
-         numbers=np.array(numbers_padded)
-
-      else:
-         coord=np.array(coord)
-         numbers=np.array(numbers)
-
-      instant_vals=BatchInst(engrad_fn, coord, numbers, charge, 
-                             batchsize_atoms=self.batchsize_atoms,model=self.in_model)
-                             
-      e,f,partial_charges=instant_vals.run()
-      #print(partial_charges)
-      results=[]
-      for idx in range(len(e)):
-          mol = mols[idx]
-          for a, c in zip(mol.atoms, coord[idx].tolist()):
-              a.OBAtom.SetVector(*c)
-          mol.data['E_tot'] = e[idx]*kcal2ev*ev2hatree
-
-          _f = (f[idx] ** 2).sum(-1) ** 0.5
-          mol.data['fmax'] = _f.max()
-     
-          _pc=np.array([partial_charges[idx][i] for i in range(len(mol.atoms))])
-          #print(_pc)
-          mol.data['partial_charges']=_pc
-
-          results.append(mol)   
-
-      return results
+        """Return energies [eV], forces [eV/A] and charges [e] as numpy arrays."""
+        n_mol = self.data['numbers'].shape[0]
+        mols_per_batch = max(1, int(self.batchsize_atoms // max(self._natom, 1)))
+        e, f, q = [], [], []
+        with torch.enable_grad():
+            for idx in torch.arange(n_mol).split(mols_per_batch):
+                keys = ('coord', 'numbers', 'charge') + (
+                    ('mult',) if getattr(self.engrad_fn, 'open_shell', False) else ())
+                _e, _f, _q = self.engrad_fn(*(self.data[k][idx] for k in keys))
+                e.append(_e.detach())
+                f.append(_f.detach())
+                q.append(_q.detach())
+        return (torch.cat(e).cpu().numpy(),
+                torch.cat(f).cpu().numpy(),
+                torch.cat(q).cpu().numpy())
 
 
+def read_molecules(path):
+    """Read all molecules of a file (format from its extension) as pybel molecules."""
+    fmt = Path(path).suffix.lstrip('.').lower()
+    return list(pybel.readfile(fmt, str(path)))
 
-"""
-import sys      
-inp=sys.argv[1]
-optimizer=batched_instantatenous(inp,'cpu')
-results=optimizer.run()
 
-fout=inp.split('.')[0]+'_result.'+inp.split('.')[1]
+def compute_properties(mols, engrad_fn, engine='AIMNET',
+                       batchsize_atoms=DEFAULT_GPU_BATCHSIZE_ATOMS, mults=None):
+    """Single-point properties for a list of pybel molecules.
 
-with open(fout, 'w') as f_out:
-     for mol in results:
-         f_out.write(mol.write(inp.split('.')[1]))
+    Returns a dict of per-molecule lists:
+        energy_hartree (float), forces_eV_per_A (n_i x 3 array),
+        fmax_eV_per_A (float), charges (n_i array; zeros for ANI)
+    """
+    natoms = [len(mol.atoms) for mol in mols]
+    pad_species = -1 if str(engine).upper() == 'ANI' else 0
+    coord = np.array(padding_coords([[a.coords for a in m.atoms] for m in mols], 0.0),
+                     dtype=np.float32)
+    numbers = np.array(padding_species([[a.atomicnum for a in m.atoms] for m in mols],
+                                       pad_species), dtype=np.int64)
+    charge = np.array([mol.charge for mol in mols], dtype=np.float32)
 
-"""
+    e, f, q = BatchInst(engrad_fn, coord, numbers, charge,
+                        batchsize_atoms=batchsize_atoms, multiplicity=mults).run()
 
+    forces = [f[i, :n] for i, n in enumerate(natoms)]
+    return {
+        'energy_hartree': [float(x) * EV2HARTREE for x in e],
+        'forces_eV_per_A': forces,
+        'fmax_eV_per_A': [float(np.linalg.norm(fi, axis=-1).max()) for fi in forces],
+        'charges': [q[i, :n] for i, n in enumerate(natoms)],
+    }
+
+
+class batched_instantaneous:
+    """Backward-compatible wrapper (used by pergamonn_binding).
+
+    run() returns the pybel molecules with ``E_tot`` [Hartree], ``fmax`` [eV/A]
+    and ``partial_charges`` set in ``mol.data``.
+    """
+
+    def __init__(self, in_f, device, config=None, model_file=None, calculator=None):
+        self.in_f = in_f
+        self.device = resolve_device(device)
+        self.config = config or {}
+        self.model_file = model_file
+        self.calculator = calculator
+        self.in_model = str(self.config.get('optimizing_engine', 'AIMNET')).upper()
+        self.batchsize_atoms = self.config.get('batchsize_atoms', DEFAULT_GPU_BATCHSIZE_ATOMS)
+
+    def _engrad_fn(self):
+        if self.calculator is not None:
+            # a raw torch model was given
+            wrapper = EnGrad_AIMNet if self.in_model == 'AIMNET' else EnGrad_ANI
+            return wrapper(self.calculator)
+        return load_engrad_fn(self.model_file, self.device, self.in_model)
+
+    def run(self):
+        mols = read_molecules(self.in_f)
+        props = compute_properties(mols, self._engrad_fn(), engine=self.in_model,
+                                   batchsize_atoms=self.batchsize_atoms)
+        for i, mol in enumerate(mols):
+            mol.data['E_tot'] = props['energy_hartree'][i]
+            mol.data['fmax'] = props['fmax_eV_per_A'][i]
+            mol.data['partial_charges'] = props['charges'][i]
+        return mols
+
+
+# old (misspelled) name, kept for existing imports
+batched_instantatenous = batched_instantaneous

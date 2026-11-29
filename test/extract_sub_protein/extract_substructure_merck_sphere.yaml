@@ -1,6 +1,0 @@
-pdbdir: merck
-ligdir: merck
-spherical_selection: True
-substruct_cutoff: 10
-savedir: merck_substruct_10A_sphere
-logfile: merck_substruct_10A_sphere.log

@@ -1,0 +1,150 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌┐ ┬┌┐┌┌┬┐┬┌┐┌┌─┐  ┌─┐┌┐┌┌─┐┬─┐┌─┐┬ ┬  ┌─┐┬─┐┌─┐─┐ ┬┬ ┬
+├┴┐││││ │││││││ ┬  ├┤ │││├┤ ├┬┘│ ┬└┬┘  ├─┘├┬┘│ │┌┴┬┘└┬┘
+└─┘┴┘└┘─┴┘┴┘└┘└─┘  └─┘┘└┘└─┘┴└─└─┘ ┴   ┴  ┴└─└─┘┴ └─ ┴
+    
+---------------------------------------------------------------------------------
+
+
+
+pairs (protein, ligands, cofactor) : ['tyk2_protein.pdb + tyk2_ligands.sdf']           
+gas model (E_PL, E_P, E_L)     : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+CPCM model (bound, local min)  : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
+solvent                        : water (CPCM)                                      
+pocket sphere                  : rcut 8.0 A + half the diagonal of the box over all ligands
+bound conformation             : restrained minimization of the ligand (rotatable heavy-atom torsions held)
+optimizer engine               : batched                                           
+conformer fmax / frms (eV/A)   : 0.03 / 0.015                                      
+max steps                      : 1000                                              
+only interaction energy        : True                                              
+MM                             : ff14sb + gaff-2.11, charges nagl/am1bcc, implicit obc2, 100 steps, restraints backbone, device cpu
+NNP device                     : cpu                                               
+GPU number (gpuid)             : - (chosen by the platform)                        
+batchsize (atoms)              : 24576                                             
+model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+output directory               : /Users/gokcan/Documents/pergamonn-claude/test/binding/binding_only_inter
+structures                     : binding_structures                                
+output pickle                  : binding_only_inter.pkl                            
+log file                       : binding_only_inter.log                            
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-29 02:23:58 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/pergamonn-claude/test/binding
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+Warp 1.19.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.19.0
+
+==========================================================================================
+protein tyk2_protein.pdb, ligands tyk2_ligands.sdf
+protonation states: {ASP: 16, CYS: 10, GLU: 23, HID: 5, HIE: 7, HIP: 1, LYS: 19}; caps renamed ['UNK1177 -> NME', 'UNK890 -> ACE']
+STEP 0 pocket: one sphere for 3 ligand(s): R = 16.66 A (rcut 8.0 + d 8.66), 94 residues inside, 133 after extension / gap filling
+STEP 1 MM minimization + STEP 2 pocket
+  jmc_23               MM     -37745.5 ->     -41798.6 kJ/mol [CPU (10 threads)]  pocket 2217 atoms, charge +4, 16 caps
+  ejm_47               MM     -37439.3 ->     -41601.4 kJ/mol [CPU (10 threads)]  pocket 2217 atoms, charge +4, 16 caps
+  ejm_49               MM     -37560.6 ->     -41672.2 kJ/mol [CPU (10 threads)]  pocket 2217 atoms, charge +4, 16 caps
+STEP 3 bound conformation: restrained minimization of the ligands in CPCM (batched, rotatable heavy-atom torsions held)
+Batch FIRE optimization of 3 molecule(s), padded to 39 atoms, at 02:24:14
+  convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 1000 steps per molecule
+  restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
+  exact constraint projection for 3 molecule(s), at most 1000 steps
+  constrained step    50  converged    2/3  max fmax(active) 0.04683      3.4 s
+  constrained step    51  converged    3/3  max fmax(active) 0.00000      3.4 s
+Finished at 02:24:17: 3/3 converged, 0 failed, 3.5 s
+STEP 4 interaction energy, gas phase (aimnet2-2025)
+  jmc_23               E_int    -65.18 kcal/mol
+  ejm_47               E_int    -55.52 kcal/mol
+  ejm_49               E_int    -58.60 kcal/mol
+
+results written to /Users/gokcan/Documents/pergamonn-claude/test/binding/binding_only_inter/binding_only_inter.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the steps of the run, in order (they do not overlap)
+
+stage                                         calls     total s                  mean s   % of run
+-------------------------------------------  ------  ----------  ----------  ----------  ---------
+model load                                        1       2.642                   2.642        5.0
+read ligands + MM set-up of the protein           1       0.077                   0.077        0.1
+STEP 0 pocket selection                           1       0.254                   0.254        0.5
+STEP 1 MM minimization + STEP 2 pocket            1      12.318                  12.318       23.6
+model and charge checks                           1       0.001                   0.001        0.0
+STEP 3 bound conformation                         1       3.491                   3.491        6.7
+STEP 4 interaction energies, gas (PL, P, L)       1      33.478                  33.478       64.0
+assemble results + write structures               1       0.019                   0.019        0.0
+-------------------------------------------  ------  ----------  ----------  ----------  ---------
+stages together                                          52.280                              100.0
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                                          calls     total s      self s      mean s   % of run
+-------------------------------------------  ------  ----------  ----------  ----------  ---------
+model load                                        2       2.549       2.549       1.274        4.9
+one protein + its ligands                         1      49.731       0.667      49.731        1.3
+  protein cleanup (MM)                            1       0.004       0.004       0.004        0.0
+  force field setup (MM)                          1       0.016       0.016       0.016        0.0
+  MM minimization                                 3      11.993      11.109       3.998       21.2
+    ligand charges (MM)                           3       0.884       0.884       0.295        1.7
+  pocket extraction                               3       0.066       0.066       0.022        0.1
+  restrained minimization (batched)               1       3.491       0.001       3.491        0.0
+    optimization (batched)                        1       3.490       0.177       3.490        0.3
+      model calls in the optimizer               52       3.313       3.313       0.064        6.3
+  single points (gas/CPCM)                        1      33.477      33.477      33.477       64.0
+  write structures                                1       0.016       0.016       0.016        0.0
+-------------------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                                   52.280                  100.0
+whole run                                                52.280                              100.0
+
+total run time: 52.28 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
