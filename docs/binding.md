@@ -170,13 +170,13 @@ MM step can run on the CPU while the NNP runs on a GPU.
 
 | key | meaning | default |
 |---|---|---|
-| `inpdir` / `protein_pdb` + `in_sdf` + `cofactor_sdf` / `pairs`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PergamoNN](docs/usage.md)) | |
+| `inpdir` / `protein_pdb` + `in_sdf` + `cofactor_sdf` / `pairs`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PergamoNN](usage.md)) | |
 | `pickle_out` | file name | `pergamonn_binding_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
 | `structures_dir` | folder of the output structures (in `savedir`) | `binding_structures` |
 | `model` / `model_name` | `aimnet` / the **gas** model; CPCM is always `b973c_cpcm`. Both models should be at b97-3c level of theory. | `aimnet-b973c` / `aimnet2-2025 (default)` |
 | `ensemble`, `model_no` | gas model: the ensemble, or one member | `True`, `0` |
-| `device`, `gpuid`, `batchsize_atoms` | the NNP ([Running PergamoNN](docs/usage.md#device-and-batch-size)) | `cpu` |
+| `device`, `gpuid`, `batchsize_atoms` | the NNP ([Running PergamoNN](usage.md#device-and-batch-size)) | `cpu` |
 | `rcut` | pocket: R = `rcut` + half the ligand-box diagonal (Å) | `8.0` |
 | `pocket_extend`, `pocket_fill_gap` | chain repairs of the selection (residues) | `1`, `3` |
 | `opt_in_pocket` | optimize the pocket + ligand instead of the ligand alone | `False` |
@@ -259,7 +259,7 @@ with open('binding_out/pergamonn_binding_results.pkl', 'rb') as fh:
 ```
 
 Beside the input blocks the file has one reserved key, `timings`, with the stages and parts of
-the run and the machine it ran on ([Timings](docs/usage.md#timings)). Everything else at the top
+the run and the machine it ran on ([Timings](usage.md#timings)). Everything else at the top
 level is a protein name, so a reader that walks the results skips that one key:
 
 ```python
