@@ -617,6 +617,267 @@ Test YAMLs: every key commented (what it does, its default, why the test uses it
 
 ---
 
+## YAML keys per calculation type, and which test YAML covers each one
+
+One table per calculation type, listing every key that can be given in a YAML file:
+
+- **column 1** — the key, with the older names still read for it in brackets;
+- **column 2** — the test YAMLs that set the key (`<suite>/<file>.yaml`, only the suites that
+    run this calculation type), or, when no test sets it, its default and the other values it
+    accepts. A key with no default has to be given;
+- **column 3** — what the key controls.
+
+The second column doubles as test coverage: a key whose cell shows a default is a key no test
+exercises. Counts are given under each heading.
+
+### `--calc instant`
+
+23 keys, 18 of them set by at least one test YAML.
+
+| key | test YAML, or the default when no test sets it | what it controls |
+|---|---|---|
+| `parentdir` | no default | base of the relative input and output paths |
+| `inpdir` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `solvation/solvation_b973c_cpcm_dir.yaml` | folder: every `*.sdf` in it (wins over `in_sdf`) |
+| `in_sdf` | `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml`, `mlip_models/water_aimnet2_2025_m0.yaml`, `mlip_models/water_b973c_cpcm.yaml`, `mlip_models/water_mace_off24.yaml`, `qbc/qbc_aimnet2_2025_file.yaml` | input SDF file(s), comma separated or a YAML list |
+| `savedir` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | output folder |
+| `logfile` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | log file, in `savedir` |
+| `pickle_out` (`json_out`) | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | results pickle, in `savedir` |
+| `overwrite_pickle` (`overwrite_json`) | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | rewrite the results pickle instead of merging into it |
+| `model` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | model family (`aimnet` = every registry model) |
+| `model_name` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | registry model or alias ([Models](models.md)) |
+| `ensemble` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | gas ensemble (`False`: member `model_no`) |
+| `model_no` | `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml`, `mlip_models/water_aimnet2_2025_m0.yaml` | member used with `ensemble: False` |
+| `egas` (`Egas`) | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | gas-phase energy |
+| `esol` (`Esol`) | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | CPCM energy |
+| `do_qbc` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | the 4 gas members and their standard deviation |
+| `compute_solvation` | `solvation/solvation_b973c_cpcm_dir.yaml` | E(CPCM) − E(gas) |
+| `write_forces` | default `False` | forces and fmax in the results |
+| `device` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | compute device |
+| `gpuid` | default `0` | GPU used with `device: gpu` |
+| `batchsize_atoms` | no default | atoms per batch |
+| `mult` (`multiplicity`) | no default; int ≥ 1 | spin multiplicity of every molecule |
+| `gas_d3_range` | `instantaneous_props/wb97m_ensemble_dir.yaml` | DFT-D3 range of the `.pt` models: the whole sum, or aimnet's 15 Å cutoff |
+| `gas_smoothing_fraction` | `instantaneous_props/wb97m_ensemble_dir.yaml` | width of the D3 taper as a fraction of the cutoff; `0.0`: none |
+| `gas_lr_coulomb` | `instantaneous_props/wb97m_ensemble_dir.yaml` | long-range Coulomb method of the `.pt` models |
+
+### `--calc opt`
+
+42 keys, 25 of them set by at least one test YAML.
+
+| key | test YAML, or the default when no test sets it | what it controls |
+|---|---|---|
+| `parentdir` | no default | base of the relative input and output paths |
+| `inpdir` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` | folder: every `*.sdf` in it (wins over `in_sdf`) |
+| `in_sdf` | `restrained_optimization/angle_aimnet2_2025_m0.yaml`, `restrained_optimization/angle_aimnet2_2025_m0_ase.yaml`, `restrained_optimization/bond_aimnet2_2025_m0.yaml`, `restrained_optimization/bond_aimnet2_2025_m0_ase.yaml` *(+12 more)* | input SDF file(s), comma separated or a YAML list |
+| `savedir` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | output folder |
+| `logfile` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | log file, in `savedir` |
+| `pickle_out` (`json_out`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | results pickle, in `savedir` |
+| `overwrite_pickle` (`overwrite_json`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | rewrite the results pickle instead of merging into it |
+| `min_dir` | no default | optimized structures, in `savedir` |
+| `model` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | model family (`aimnet` = every registry model) |
+| `model_name` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | registry model or alias ([Models](models.md)) |
+| `egas` (`Egas`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* |  |
+| `esol` (`Esol`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* |  |
+| `ensemble` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | as in instant |
+| `model_no` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `restrained_optimization/angle_aimnet2_2025_m0.yaml`, `restrained_optimization/angle_aimnet2_2025_m0_ase.yaml` *(+14 more)* | as in instant |
+| `do_qbc` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | each of the 4 members optimizes separately |
+| `fmax` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | convergence: largest atomic force |
+| `frms` | default `0.002`; values: eV/Å | convergence: RMS force |
+| `max_iter` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `restrained_optimization/nitrotyr_angle_m0.yaml`, `restrained_optimization/nitrotyr_angle_m0_ase.yaml`, `restrained_optimization/nitrotyr_bond_m0.yaml` *(+5 more)* | rounds of `opt_steps` steps |
+| `opt_steps` | `restrained_optimization/nitrotyr_angle_m0.yaml`, `restrained_optimization/nitrotyr_angle_m0_ase.yaml`, `restrained_optimization/nitrotyr_bond_m0.yaml`, `restrained_optimization/nitrotyr_bond_m0_ase.yaml` *(+4 more)* | steps per round |
+| `device` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | compute device |
+| `gpuid` | default `0` | GPU used with `device: gpu` |
+| `batchsize_atoms` | no default | atoms per batch |
+| `restrain` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | restrained optimization |
+| `restrain_dih` | `restrained_optimization/nitrotyr_tors_sel_m0.yaml`, `restrained_optimization/nitrotyr_tors_sel_m0_ase.yaml`, `restrained_optimization/tors_sel_aimnet2_2025_m0.yaml`, `restrained_optimization/tors_sel_aimnet2_2025_m0_ase.yaml` | dihedrals to hold |
+| `restrain_angle` | `restrained_optimization/angle_aimnet2_2025_m0.yaml`, `restrained_optimization/angle_aimnet2_2025_m0_ase.yaml`, `restrained_optimization/nitrotyr_angle_m0.yaml`, `restrained_optimization/nitrotyr_angle_m0_ase.yaml` | angles to hold |
+| `restrain_bond` | `restrained_optimization/bond_aimnet2_2025_m0.yaml`, `restrained_optimization/bond_aimnet2_2025_m0_ase.yaml`, `restrained_optimization/nitrotyr_bond_m0.yaml`, `restrained_optimization/nitrotyr_bond_m0_ase.yaml` | bonds to hold |
+| `engine` (`restrain_engine`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `restrained_optimization/angle_aimnet2_2025_m0.yaml`, `restrained_optimization/angle_aimnet2_2025_m0_ase.yaml`, `restrained_optimization/bond_aimnet2_2025_m0.yaml` *(+13 more)* | batched \| ase (both local and restrained) |
+| `rotor_source` | default `rdkit`; values: `rdkit` / `openeye` | torsion detection for "all torsions" |
+| `restrain_k_dih` | default `20.0`; values: eV/rad² | dihedral restraint constant |
+| `restrain_k_angle` | default `50.0`; values: eV/rad² | angle restraint constant |
+| `restrain_k_bond` | default `50.0`; values: eV/Å² | bond restraint constant |
+| `restrain_tol_deg` | default `0.01` | tolerance of angles and dihedrals |
+| `restrain_tol_bond` | default `0.0001` | tolerance of bonds |
+| `restrain_max_rounds` | default `20` | augmented-Lagrangian rounds |
+| `epsilon` | default `1e-07` | ASE `FixInternals` tolerance |
+| `keep_aselogs` | default `False` | keep the ASE optimizer logs |
+| `ase_optimizer` | default `lbfgs`; values: `lbfgs` / `bfgs` | `engine: ase`: the ASE optimizer |
+| `gas_d3_range` | `local_optimization/local_aimnet2_2025_m0_dir.yaml` | DFT-D3 range of the `.pt` models: the whole sum, or aimnet's 15 Å cutoff |
+| `gas_smoothing_fraction` | `local_optimization/local_aimnet2_2025_m0_dir.yaml` | width of the D3 taper as a fraction of the cutoff; `0.0`: none |
+| `gas_lr_coulomb` | `local_optimization/local_aimnet2_2025_m0_dir.yaml` | long-range Coulomb method of the `.pt` models |
+| `check_structures` | default `True` | flag structures with broken or new bonds |
+| `mult` (`multiplicity`) | no default; int ≥ 1 | spin multiplicity of every molecule |
+
+### `--calc pes`
+
+53 keys, 28 of them set by at least one test YAML.
+
+| key | test YAML, or the default when no test sets it | what it controls |
+|---|---|---|
+| `pickle_out` (`json_out`) | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | results pickle, in `savedir` |
+| `restrain` | default `True` | always on |
+| `pes` | default `True` | always on |
+| `scan_step` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | grid step |
+| `scan_min_val` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | first grid value |
+| `scan_max_val` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | last grid value |
+| `pes_start` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/torsion_1D_independent.yaml` *(+10 more)* | starting structures |
+| `pes_preopt` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/torsion_1D_independent.yaml` *(+10 more)* | MMFF pre-optimization |
+| `pes_max_sweeps` | `pes_scan_1d/torsion_1D_lowest.yaml`, `pes_scan_1d/torsion_1D_lowest_no_preopt.yaml`, `pes_scan_1d/torsion_1D_lowest_penalty.yaml`, `pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest.yaml`, `pes_scan_2d/torsion_2D_ani_lowest.yaml` | sweeps of `lowest` |
+| `pes_improve_tol_kcal` | default `0.01`; values: kcal/mol | improvement threshold of a sweep |
+| `pes_plot` | default `True` | PNG plots |
+| `pes_constraint` | `pes_scan_1d/torsion_1D_lowest_penalty.yaml` | how the scan coordinates are held |
+| `pes_jitter` | `pes_scan_1d/torsion_1D_independent_no_jitter.yaml` | random displacement of the starts (`0` = off) |
+| `parentdir` | no default | base of the relative input and output paths |
+| `inpdir` | no default | folder: every `*.sdf` in it (wins over `in_sdf`) |
+| `in_sdf` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | input SDF file(s), comma separated or a YAML list |
+| `savedir` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | output folder |
+| `logfile` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | log file, in `savedir` |
+| `overwrite_pickle` (`overwrite_json`) | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | rewrite the results pickle instead of merging into it |
+| `min_dir` | no default |  |
+| `model` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | model family (`aimnet` = every registry model) |
+| `model_name` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+10 more)* | registry model or alias ([Models](models.md)) |
+| `egas` (`Egas`) | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* |  |
+| `esol` (`Esol`) | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/torsion_1D_independent.yaml` *(+10 more)* |  |
+| `ensemble` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* |  |
+| `model_no` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml`, `pes_scan_1d/expect_error_three_coords.yaml`, `pes_scan_1d/torsion_1D_independent.yaml` *(+8 more)* |  |
+| `do_qbc` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* |  |
+| `fmax` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/torsion_1D_independent.yaml` *(+10 more)* |  |
+| `frms` | default `0.002` |  |
+| `max_iter` | default `100` |  |
+| `opt_steps` | default `50` |  |
+| `device` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | compute device |
+| `gpuid` | default `0` | GPU used with `device: gpu` |
+| `batchsize_atoms` | no default | atoms per batch |
+| `restrain_dih` | `pes_scan_1d/expect_error_three_coords.yaml`, `pes_scan_1d/torsion_1D_independent.yaml`, `pes_scan_1d/torsion_1D_independent_no_jitter.yaml`, `pes_scan_1d/torsion_1D_lowest.yaml` *(+8 more)* | scan coordinates |
+| `restrain_angle` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` | scan coordinates |
+| `restrain_bond` | `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml` | scan coordinates |
+| `engine` (`restrain_engine`) | default `batched` | batched \| ase (both local and restrained) |
+| `rotor_source` | default `rdkit` | 'rdkit' (default) or 'openeye' (needs a licence) |
+| `restrain_k_dih` | default `20.0` | eV/rad^2 |
+| `restrain_k_angle` | default `50.0` | eV/rad^2 |
+| `restrain_k_bond` | default `50.0` | eV/A^2 |
+| `restrain_tol_deg` | default `0.01` |  |
+| `restrain_tol_bond` | default `0.0001` | A |
+| `restrain_max_rounds` | default `20` |  |
+| `epsilon` | default `1e-07` | ASE FixInternals tolerance |
+| `keep_aselogs` | default `False` |  |
+| `ase_optimizer` | default `lbfgs` | engine: ase -- lbfgs \| bfgs |
+| `gas_d3_range` | `pes_scan_1d/torsion_1D_lowest.yaml` | DFT-D3 range of the `.pt` models: the whole sum, or aimnet's 15 Å cutoff |
+| `gas_smoothing_fraction` | `pes_scan_1d/torsion_1D_lowest.yaml` | width of the D3 taper as a fraction of the cutoff; `0.0`: none |
+| `gas_lr_coulomb` | `pes_scan_1d/torsion_1D_lowest.yaml` | long-range Coulomb method of the `.pt` models |
+| `check_structures` | default `True` |  |
+| `mult` (`multiplicity`) | no default | spin multiplicity of every molecule (pergamonn_mlip.spin) |
+
+### `--calc lcse`
+
+36 keys, 13 of them set by at least one test YAML.
+
+| key | test YAML, or the default when no test sets it | what it controls |
+|---|---|---|
+| `parentdir` | no default | base of the relative input and output paths |
+| `inpdir` | no default | folder: every `*.sdf` in it (wins over `in_sdf`) |
+| `in_sdf` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | input SDF file(s), comma separated or a YAML list |
+| `savedir` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | output folder |
+| `logfile` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | log file, in `savedir` |
+| `pickle_out` (`json_out`, `out_json`) | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | results pickle, in `savedir` |
+| `overwrite_pickle` (`overwrite_json`) | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | rewrite the results pickle instead of merging into it |
+| `structures_dir` | default `lcse_structures` | output SDFs, in `savedir` |
+| `keep_conformers` | `lcse/global_rdkit_lig_test.yaml` | write the stage-2 conformers |
+| `model` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | model family (`aimnet` = every registry model) |
+| `model_name` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | registry model or alias ([Models](models.md)) |
+| `device` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | compute device |
+| `gpuid` | default `0` | GPU used with `device: gpu` |
+| `batchsize_atoms` | no default | atoms per batch |
+| `lcse_type` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | reference structure |
+| `conformer_engine` | `lcse/global_rdkit_lig_test.yaml` | conformer generator |
+| `nconf_max` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | conformers per unique ligand |
+| `conformer_rms` | default `0.3` | RMS pruning |
+| `conformer_seed` | `lcse/global_rdkit_lig_test.yaml` | random seed |
+| `omega_use_gpu` | default `False` | OMEGA on the GPU |
+| `restrain_tol_deg` | default `0.01` | tolerance of the held torsions |
+| `opt_steps` | default `50` | steps per round |
+| `fmax_1` (`fmax`) | default `0.003`; values: eV/Å | stage-1 convergence |
+| `frms_1` (`frms`) | default `0.002`; values: eV/Å | stage-1 convergence |
+| `pre_fmax_1` (`pre_fmax`) | default `0.01`; values: eV/Å | stage-1 early removal: force thresholds |
+| `pre_frms_1` (`pre_frms`) | default `0.005`; values: eV/Å | stage-1 early removal: force thresholds |
+| `pre_emax_1` (`pre_emax`) | default `10.0`; values: kcal/mol | stage-1 early removal: energy above the lowest |
+| `emax_1` (`emax`) | default `5.0`; values: kcal/mol | stage-1 window kept |
+| `max_iter_1` (`max_iter`) | default `100` | stage-1 rounds |
+| `fmax_2` | default `0.0003`; values: eV/Å | stage-2 convergence (also bound and local minimum) |
+| `frms_2` | default `0.0002`; values: eV/Å | stage-2 convergence (also bound and local minimum) |
+| `pre_fmax_2` | default `0.001`; values: eV/Å | stage-2 early removal: force thresholds |
+| `pre_frms_2` | default `0.005`; values: eV/Å | stage-2 early removal: force thresholds |
+| `pre_emax_2` | default `3.0`; values: kcal/mol | stage-2 early removal: energy above the lowest |
+| `emax_2` | default `2.0`; values: kcal/mol | stage-2 window |
+| `max_iter_2` | default `200` | stage-2 rounds |
+
+### `--calc binding`
+
+57 keys, 41 of them set by at least one test YAML.
+
+| key | test YAML, or the default when no test sets it | what it controls |
+|---|---|---|
+| `parentdir` | no default | base of the relative input and output paths |
+| `inpdir` | `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | folder of `<name>_protein.pdb` + `<name>_ligands.sdf` [+ `<name>_cofactor.sdf`] pairs |
+| `protein_pdb` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_opt_in_pocket.yaml` | one pair |
+| `in_sdf` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_opt_in_pocket.yaml` | one pair |
+| `cofactor_sdf` | no default | one pair |
+| `pairs` | `binding/binding_only_inter.yaml` | `[[protein.pdb, ligands.sdf(, cofactor.sdf)], ...]` |
+| `savedir` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | output folder |
+| `logfile` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | log file, in `savedir` |
+| `pickle_out` (`json_out`) | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | results pickle, in `savedir` |
+| `overwrite_pickle` (`overwrite_json`) | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | rewrite the results pickle instead of merging into it |
+| `structures_dir` | default `binding_structures` | output structures, in `savedir` |
+| `model` | `binding/binding_default.yaml` | model family (`aimnet` = every registry model) |
+| `model_name` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml` | registry model or alias ([Models](models.md)) |
+| `ensemble` | `binding/binding_default.yaml` | gas model: the ensemble, or one member |
+| `model_no` | default `0`; bool, int | gas model: the ensemble, or one member |
+| `device` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml` | compute device |
+| `gpuid` | `binding/binding_opt_in_pocket.yaml` | GPU used with `device: gpu` |
+| `batchsize_atoms` | no default | atoms per batch |
+| `gas_d3_range` | `binding/binding_default.yaml` | DFT-D3 range of the `.pt` models: the whole sum, or aimnet's 15 Å cutoff |
+| `gas_smoothing_fraction` | `binding/binding_default.yaml` | width of the D3 taper as a fraction of the cutoff; `0.0`: none |
+| `gas_lr_coulomb` | `binding/binding_default.yaml` | long-range Coulomb method of the `.pt` models |
+| `rcut` | `binding/binding_default.yaml`, `binding/binding_opt_in_pocket.yaml` | pocket sphere: R = `rcut` + half the ligand-box diagonal |
+| `pocket_extend` | `binding/binding_default.yaml` | residues added on each side along the chain |
+| `pocket_fill_gap` | `binding/binding_default.yaml` | gaps up to this many residues are filled |
+| `opt_in_pocket` | `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml` | optimize pocket + ligand instead of the ligand alone |
+| `free_cutoff` | `binding/binding_opt_in_pocket.yaml` | `opt_in_pocket`: free side chains within this sphere (+ d) |
+| `fmax_pocket` | `binding/binding_opt_in_pocket.yaml` | `opt_in_pocket`: convergence of the free atoms |
+| `frms_pocket` | `binding/binding_opt_in_pocket.yaml` | `opt_in_pocket`: convergence of the free atoms |
+| `engine` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml` | optimizer (use the default; see [Binding](binding.md#engines-and-devices)) |
+| `fmax_conformer` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_opt_in_pocket.yaml` | bound and local minimization (`frms`: batched only) |
+| `frms_conformer` | `binding/binding_default.yaml`, `binding/binding_opt_in_pocket.yaml` | bound and local minimization (`frms`: batched only) |
+| `max_iter` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml` | largest steps per molecule = `max_iter` × `opt_steps` |
+| `opt_steps` | `binding/binding_default.yaml` | largest steps per molecule = `max_iter` × `opt_steps` |
+| `restrain_tol_deg` | `binding/binding_default.yaml` | tolerance of the held torsions |
+| `epsilon` | `binding/binding_ase.yaml` | `engine: ase`: FixInternals projection threshold |
+| `rotor_source` | default `rdkit`; values: `rdkit` / `openeye` | which toolkit finds the torsions held in STEP 3 |
+| `perform_mm_min` | default `True` | `False`: the inputs are already minimized, no OpenMM is used ([Binding](binding.md#inputs-that-are-already-minimized-perform_mm_min-false)) |
+| `extract_pocket` | `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | `False`: the input PDB is the pocket already; implies `perform_mm_min: False`, and open backbone atoms are capped with H |
+| `pocket_residues` | default `[]` | the pocket with `perform_mm_min: False`: `[A:896, A:897, 900]`. Required then, ignored (with a warning) otherwise |
+| `protein_charge` | `score/score_default.yaml` | `perform_mm_min: False`: charge of the protein residues of the pocket. Required then |
+| `cofactor_charge` | no default; values: int / list | its charge(s); the pocket charge is `protein_charge + cofactor_charge` |
+| `cofactor_residue_no` | no default; values: int / list | `perform_mm_min: False`: the cofactor's residue number(s) in the PDB |
+| `cofactor_residue_name` | no default; values: name / list | its residue name(s), e.g. `HEM`. Given together with the number(s) |
+| `ase_optimizer` | default `lbfgs`; values: `lbfgs` / `bfgs` | `engine: ase`: the ASE optimizer, for the ligand and the pocket alike |
+| `only_inter` | `binding/binding_default.yaml`, `binding/binding_only_inter.yaml` | stop after `E_interaction` |
+| `mm_device` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml` | OpenMM platform (independent of `device`) |
+| `mm_precision` | default `mixed`; values: `mixed` / `single` / `double` | OpenMM precision (falls back to single) |
+| `protein_ff` | `binding/binding_default.yaml` | protein force field of the MM step |
+| `ligand_ff` | `binding/binding_default.yaml` | ligand / cofactor force field (`openff-2.x` selectable) |
+| `charge_methods` | `binding/binding_default.yaml` | charge methods, in order |
+| `implicit` | `binding/binding_default.yaml` | implicit solvent of the MM step |
+| `mm_restrain` | `binding/binding_default.yaml` | MM positional restraints |
+| `mm_k_restraint` | default `100.0`; values: kJ/mol/nm² | force constant of those restraints |
+| `mm_tolerance` | default `10.0`; values: kJ/mol/nm | MM convergence |
+| `mm_nsteps` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml` | MM minimization steps |
+| `keep_water` | `binding/binding_default.yaml` | keep the crystal waters |
+| `mm_verbose` | default `False` | let the OpenFF / openmmforcefields INFO lines through |
+
+---
+
 ## Editing the Markdown pages: previews that match GitHub (tooling note, not page content)
 
 The pages in `docs/` are read in three places (GitHub, the MkDocs site in
