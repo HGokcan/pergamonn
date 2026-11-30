@@ -38,6 +38,10 @@ What is new or different in this version of PergamoNN compared with the original
     `none (gas phase)`), and prints a licence warning for MACE models.
 - **One model interface.** The batched engines and the ASE engine use the same model
     wrapper, so they compute the same potential.
+- **A single member is labelled with its number.** `--calc instant` with
+    `ensemble: False` now writes `E_<model>_gas_<n>_hartrees` (and `atomic_charges_<model>_gas_<n>`)
+    instead of the ensemble's `E_<model>_gas_hartrees`, as `--calc opt` and `--calc pes` already
+    did. Results written before this change keep the old key.
 - **Four path keys, one output folder.** `inp_path` / `inp_dir` say where the inputs come
     from (default: `input_files` next to the config YAML) and `out_path` / `out_dir` where the
     outputs go (default: the stem of the config YAML next to it), the same in every calculation

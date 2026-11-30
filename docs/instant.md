@@ -5,7 +5,8 @@ any atom. For every molecule of every input file it can compute:
 
 | property | switch | result keys |
 |---|---|---|
-| gas-phase energy (ensemble or one member) | `Egas` (default on) | `E_<gas>_gas_hartrees` |
+| gas-phase energy, the ensemble | `Egas` (default on) | `E_<gas>_gas_hartrees` |
+| gas-phase energy, one member | `Egas` + `ensemble: False`, `model_no` | `E_<gas>_gas_<n>_hartrees` (the member number is in the label) |
 | implicit-solvent (CPCM) energy | `Esol` | `E_<cpcm>_hartrees` |
 | QBC: the 4 member energies and their standard deviation | `do_qbc` | `E_<gas>_gas_<n>_hartrees`, `Egas_std_hartrees`, `Egas_std_kcal` |
 | electronic solvation energy E(CPCM) − E(gas) | `compute_solvation` | `E_solvation_hartrees`, `E_solvation_kcal` |
@@ -66,6 +67,18 @@ Pd complexes in THF:
 in_sdf: pd_complexes.sdf
 model_name: aimnet2-pd        # a CPCM model: Esol only
 ```
+
+## Cross-checks against aimnetcentral and mace-torch
+
+The test suite checks the numbers against the packages that own the models, so an error in
+PergamoNN's own wrappers (units, batching, the long-range settings) shows up as a
+disagreement: `test/instantaneous_props/cross_check_models.py` compares the energy of
+`aimnet2-2025:0` with aimnetcentral's own `AIMNet2Calculator`, and of `mace-off24` with
+mace-torch's own `MACECalculator`, on water and ethanol. Both sides load the same model file
+and the same coordinates; the reference applies the same long-range settings PergamoNN asks
+for ([Models](models.md#long-range-terms-dispersion-and-coulomb)). The tolerance is
+2·10⁻⁶ hartree (0.0013 kcal/mol), which is the float32 noise of the `.pt` models and the
+packing of several molecules into one call. See [Tests](tests.md).
 
 ## Settings
 

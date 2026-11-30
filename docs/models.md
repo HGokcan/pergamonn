@@ -48,9 +48,10 @@ The AIMNet2 gas models and AIMNet2-Pd have four members, trained independently.
 
 - **The ensemble** (`ensemble: True`) is the mean of the four members: energy, forces and
     atomic charges.
-- **One member alone** is `name:n` in the logs and the result labels, e.g. `aimnet2-2025:0`. In
-    the YAML it is `ensemble: False, model_no: n`. A member is about four times faster than the
-    ensemble.
+- **One member alone** is `name:n` in the logs, e.g. `aimnet2-2025:0`, and its result keys
+    carry the member number (`E_aimnet2_2025_gas_0_hartrees`), so a single-member result is
+    never mistaken for an ensemble one. In the YAML it is `ensemble: False, model_no: n`. A
+    member is about four times faster than the ensemble.
 - **QBC** (`do_qbc: True`) evaluates the four members separately.
 
     - The standard deviation of their energies is the QBC uncertainty.
