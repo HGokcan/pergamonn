@@ -1,12 +1,13 @@
-# PergamoNN
-**Molecular structure calculations with neural network potentials.**
+<p align="center">
+  <img src="docs/pergamonn_logo.png" alt="PergamoNN" width="520">
+</p>
 
 > [!WARNING]
 > **THIS REPO IS CURRENTLY UNDER DEVELOPMENT.**
 > APIs, file formats and results may change without notice, and parts of the code have not yet been fully tested or validated. Use it at your own discretion, and check results carefully before relying on them in production or published work.
 
 
-PERGAMONN runs energies, geometry optimizations, potential energy surface scans and ligand
+PergamoNN runs energies, geometry optimizations, potential energy surface scans and ligand
 strain energies on small and drug-like molecules with machine-learned interatomic potentials
 (MLIPs): AIMNet2 (gas phase, implicit solvent, open-shell, Pd), MACE (MACE-OFF24,
 MACE-OMOL-0) and ANI-2x. Every calculation is set up in one YAML file and started from the
@@ -19,7 +20,7 @@ pergamonn --calc instant --config settings.yaml
 Many molecules are computed together: each run packs all molecules of all input files into
 padded batches and evaluates them at once, on the CPU or a CUDA GPU.
 
-## What PERGAMONN can do
+## What PergamoNN can do
 
 | `--calc` | what it computes | page |
 |---|---|---|
@@ -80,7 +81,7 @@ the log `water_out/water.log`.
 ## Contents
 
 - [Installation](docs/installation.md): environment, the `pergamonn` command, model files, OpenEye
-- [Running PERGAMONN](docs/usage.md): command line, YAML files, paths, devices, logs, warnings and errors
+- [Running PergamoNN](docs/usage.md): command line, YAML files, paths, devices, logs, warnings and errors
 - [Models](docs/models.md): the model registry, ensembles and members, QBC, CPCM, checks, licences, citations
 - [Single points (`--calc instant`)](docs/instant.md)
 - [Optimization (`--calc opt`)](docs/opt.md)
