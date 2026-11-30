@@ -8,8 +8,8 @@
 
 
 PergamoNN runs energies, geometry optimizations, potential energy surface scans, ligand
-strain energies on small and drug-like molecules and performs binding energy proxies for scoring 
-binding poses with machine-learned interatomic potentials
+strain energies on small and drug-like molecules, and computes binding energy proxies for scoring 
+ligands with machine-learned interatomic potentials
 (MLIPs): AIMNet2 (gas phase, implicit solvent, open-shell, Pd), MACE (MACE-OFF24,
 MACE-OMOL-0) and ANI-2x. Every calculation is set up in one YAML file and started from the
 command line:
