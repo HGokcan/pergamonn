@@ -21,6 +21,8 @@
 #                                                     --calc binding on their own (tyk2, bace)
 #   binding                   test_binding.sh         --calc binding (binding energy proxy, tyk2; the
 #                                                     ASE and opt_in_pocket YAMLs are skipped)
+#   score                     test_score.sh           --calc binding on prepared pockets
+#                                                     (extract_pocket: False, tyk2, two poses)
 #
 # Environment variables (passed on to every suite):
 #   SUITES='pes_scan_1d local_optimization'   run only these suites (default: all, in the order above)
@@ -45,7 +47,7 @@ LINE="==========================================================================
 # terminal and in the log
 HASHES="#################################################################################"
 
-ALL_SUITES="units mlip_models qbc instantaneous_props solvation local_optimization restrained_optimization pes_scan_1d pes_scan_2d lcse mm_pocket binding"
+ALL_SUITES="units mlip_models qbc instantaneous_props solvation local_optimization restrained_optimization pes_scan_1d pes_scan_2d lcse mm_pocket binding score"
 # runner script and log of each suite (plain functions: macOS ships bash 3.2, which has
 # no associative arrays)
 runner_of() {
@@ -62,6 +64,7 @@ runner_of() {
     lcse)                    echo test_lcse.sh ;;
     mm_pocket)               echo test_mm_pocket.sh ;;
     binding)                 echo test_binding.sh ;;
+    score)                   echo test_score.sh ;;
   esac
 }
 log_of() { r="$(runner_of "$1")"; [ -n "$r" ] && echo "${r%.sh}.log"; }

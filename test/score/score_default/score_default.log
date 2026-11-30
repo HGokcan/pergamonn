@@ -1,0 +1,182 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┌┐ ┬┌┐┌┌┬┐┬┌┐┌┌─┐  ┌─┐┌┐┌┌─┐┬─┐┌─┐┬ ┬  ┌─┐┬─┐┌─┐─┐ ┬┬ ┬
+├┴┐││││ │││││││ ┬  ├┤ │││├┤ ├┬┘│ ┬└┬┘  ├─┘├┬┘│ │┌┴┬┘└┬┘
+└─┘┴┘└┘─┴┘┴┘└┘└─┘  └─┘┘└┘└─┘┴└─└─┘ ┴   ┴  ┴└─└─┘┴ └─ ┴
+    
+---------------------------------------------------------------------------------
+
+
+
+pairs (protein, ligands, cofactor) : ['tyk2_protein_1.pdb + tyk2_ligand_1.sdf', 'tyk2_protein_2.pdb + tyk2_ligand_2.sdf']
+gas model (E_PL, E_P, E_L)     : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+gas D3 / Coulomb               : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+CPCM model (bound, local min)  : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
+solvent                        : water (CPCM)                                      
+pocket sphere                  : rcut 8.0 A + half the diagonal of the box over all ligands
+bound conformation             : restrained minimization of the ligand (rotatable heavy-atom torsions held)
+optimizer engine               : batched                                           
+torsions to hold               : rdkit                                             
+MM minimization                : no (perform_mm_min: False; the inputs are used as they are)
+pocket extraction              : no (extract_pocket: False; the input PDB is the pocket)
+pocket residues                : every residue of the input PDB                    
+pocket charge                  : +5 (protein), no cofactor                         
+conformer fmax / frms (eV/A)   : 0.03 / 0.015                                      
+max steps                      : 25000                                             
+only interaction energy        : False                                             
+MM                             : ff14sb + gaff-2.11, charges nagl/am1bcc, implicit obc2, 1000 steps, restraints backbone, device auto
+NNP device                     : cpu                                               
+GPU number (gpuid)             : - (chosen by the platform)                        
+batchsize (atoms)              : 24576                                             
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/score/score_default
+structures                     : binding_structures                                
+output pickle                  : score_default.pkl                                 
+log file                       : score_default.log                                 
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-11-30 16:53:13 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/score
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.0                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+@ WARNING: perform_mm_min: False -- the MM minimization is skipped, so the input protein and poses are taken as already minimized. NNPs are implicitly reactive: a steric clash left in the input is not relaxed here (only the ligand is minimized, the pocket is not), so it stays in the pocket + ligand single point as a very high energy, and E_interaction and the binding proxy come out wrong. Compare E_interaction across the ligands: one far from the others is the sign. Make sure the complexes were minimized beforehand
+Warp 1.19.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.19.0
+
+==========================================================================================
+protein tyk2_protein_1.pdb, ligands tyk2_ligand_1.sdf -> tyk2, conformation 1
+STEP 0-2 skipped (extract_pocket: False): tyk2_protein_1.pdb is taken as the pocket, 142 residue(s), 2368 atoms
+tyk2_protein_1.pdb: the backbone is capped already (H, or ACE / NME); nothing added
+tyk2_protein_1.pdb: protonation read from the side chains: HIS 1:4 -> HIE, HIS 1:18 -> HIP, HIS 1:67 -> HIE, HIS 1:69 -> HID, HIS 1:104 -> HID, HIS 1:132 -> HIE, HIS 1:208 -> HIE
+pocket: 2368 atoms, charge +5 (protein_charge +5), 0 cap(s) added
+STEP 3 bound conformation: restrained minimization of the ligands in CPCM (batched, rotatable heavy-atom torsions held, rdkit)
+Batch FIRE optimization of 1 molecule(s), padded to 32 atoms, at 16:53:38
+  convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 25000 steps per molecule
+  restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
+  exact constraint projection for 1 molecule(s), at most 25000 steps
+  constrained step    50  converged    0/1  max fmax(active) 0.03742      1.3 s
+  constrained step    57  converged    1/1  max fmax(active) 0.00000      1.5 s
+Finished at 16:53:39: 1/1 converged, 0 failed, 1.5 s
+STEP 4 interaction energy, gas phase (aimnet2-2025)
+STEP 5 desolvation: E_gas(L) - E_CPCM(L) of the bound ligands (b973c_cpcm)
+STEP 6 local minima of the bound ligands in CPCM (batched)
+Batch FIRE optimization of 1 molecule(s), padded to 32 atoms, at 16:53:51
+  convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 25000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.03823      1.3 s
+  step     61  converged    1  active    0  failed   0  max fmax(active) 0.00000      1.5 s
+Finished at 16:53:53: 1/1 converged, 0 failed, 1.6 s
+  ejm_31               E_int    -50.63  E_desolv    17.54  E_conf    3.18  E_binding_proxy    -29.91 kcal/mol
+
+==========================================================================================
+protein tyk2_protein_2.pdb, ligands tyk2_ligand_2.sdf -> tyk2, conformation 2
+STEP 0-2 skipped (extract_pocket: False): tyk2_protein_2.pdb is taken as the pocket, 142 residue(s), 2368 atoms
+tyk2_protein_2.pdb: the backbone is capped already (H, or ACE / NME); nothing added
+tyk2_protein_2.pdb: protonation read from the side chains: HIS 1:4 -> HIE, HIS 1:18 -> HIP, HIS 1:67 -> HIE, HIS 1:69 -> HID, HIS 1:104 -> HID, HIS 1:132 -> HIE, HIS 1:208 -> HIE
+pocket: 2368 atoms, charge +5 (protein_charge +5), 0 cap(s) added
+STEP 3 bound conformation: restrained minimization of the ligands in CPCM (batched, rotatable heavy-atom torsions held, rdkit)
+Batch FIRE optimization of 1 molecule(s), padded to 35 atoms, at 16:53:53
+  convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 25000 steps per molecule
+  restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
+  exact constraint projection for 1 molecule(s), at most 25000 steps
+  constrained step    47  converged    1/1  max fmax(active) 0.00000      1.5 s
+Finished at 16:53:54: 1/1 converged, 0 failed, 1.5 s
+STEP 4 interaction energy, gas phase (aimnet2-2025)
+STEP 5 desolvation: E_gas(L) - E_CPCM(L) of the bound ligands (b973c_cpcm)
+STEP 6 local minima of the bound ligands in CPCM (batched)
+Batch FIRE optimization of 1 molecule(s), padded to 35 atoms, at 16:54:06
+  convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 25000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.03791      1.4 s
+  step     61  converged    1  active    0  failed   0  max fmax(active) 0.00000      1.7 s
+Finished at 16:54:08: 1/1 converged, 0 failed, 1.7 s
+  ejm_42               E_int    -54.10  E_desolv    17.09  E_conf    2.97  E_binding_proxy    -34.05 kcal/mol
+
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/score/score_default/score_default.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the steps of the run, in order (they do not overlap)
+
+stage                                                  calls     total s                  mean s   % of run
+----------------------------------------------------  ------  ----------  ----------  ----------  ---------
+model load                                                 1      20.209                  20.209       37.6
+read ligands                                               2       0.012                   0.006        0.0
+STEP 0-2 skipped: the input is the pocket                  2       3.648                   1.824        6.8
+model and charge checks                                    2       0.001                   0.000        0.0
+STEP 3 bound conformation                                  2       2.965                   1.483        5.5
+STEP 4 interaction energies, gas (PL, P, L)                2      23.573                  11.787       43.9
+STEP 5 desolvation, bound ligand in CPCM                   2       0.005                   0.003        0.0
+STEP 6 local minima of the ligands in CPCM                 2       3.291                   1.645        6.1
+assemble results + write structures                        2       0.015                   0.007        0.0
+----------------------------------------------------  ------  ----------  ----------  ----------  ---------
+stages together                                                   53.719                              100.0
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                                                   calls     total s      self s      mean s   % of run
+----------------------------------------------------  ------  ----------  ----------  ----------  ---------
+model load                                                 2       7.359       7.359       3.679       13.7
+one protein + its ligands [model load]                     1      31.544      16.466      31.544       30.6
+  restrained minimization (batched)                        2       2.965       0.005       1.482        0.0
+    optimization (batched) [STEP 3]                        2       2.959       0.286       1.480        0.5
+      model calls in the optimizer [STEP 3]              106       2.674       2.674       0.025        5.0
+  single points (gas/CPCM)                                 2      23.573      23.573      11.787       43.9
+  optimization (batched) [STEP 6]                          2       3.290       0.025       1.645        0.1
+    model calls in the optimizer [STEP 6]                124       3.266       3.266       0.026        6.1
+  write structures                                         2       0.009       0.009       0.005        0.0
+one protein + its ligands [assemble results + writ~]       1      14.816       0.056      14.816        0.1
+----------------------------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                                            53.719                  100.0
+whole run                                                         53.719                              100.0
+
+total run time: 53.72 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

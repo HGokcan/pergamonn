@@ -56,6 +56,7 @@ SUITE_NAMES = {
     'units': 'Unit conversions',
     'mm_pocket': 'MM minimization + pocket',
     'binding': 'Binding energy proxy',
+    'score': 'Prepared pockets (no MM, no extraction)',
 }
 
 
