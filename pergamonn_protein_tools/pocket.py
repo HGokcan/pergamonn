@@ -48,9 +48,9 @@ ION_CHARGE = {'NA': 1, 'K': 1, 'LI': 1, 'CL': -1, 'BR': -1, 'I': -1, 'F': -1, 'M
 WATER = {'HOH', 'WAT', 'H2O', 'TIP3', 'SOL'}
 # protein residue names, protonation and terminal variants included (pergamonn_mm.complex_min
 # imports this set, so the MM step and the pocket agree on what a protein residue is)
-AMINO = {'ALA', 'ARG', 'ASN', 'ASP', 'ASH', 'CYS', 'CYX', 'CYM', 'GLN', 'GLU', 'GLH', 'GLY',
-         'HIS', 'HID', 'HIE', 'HIP', 'ILE', 'LEU', 'LYS', 'LYN', 'MET', 'PHE', 'PRO', 'SER',
-         'THR', 'TRP', 'TYR', 'VAL', 'ACE', 'NME'}
+AMINO = {'ALA', 'ARG', 'AR0', 'ARN', 'ASN', 'ASP', 'ASH', 'CYS', 'CYX', 'CYM', 'GLN', 'GLU',
+         'GLH', 'GLY', 'HIS', 'HID', 'HIE', 'HIP', 'HSD', 'HSE', 'HSP', 'ILE', 'LEU', 'LYS',
+         'LYN', 'MET', 'PHE', 'PRO', 'SER', 'THR', 'TRP', 'TYR', 'TYM', 'VAL', 'ACE', 'NME'}
 ATOMIC_NUMBER = {'H': 1, 'B': 5, 'C': 6, 'N': 7, 'O': 8, 'F': 9, 'NA': 11, 'MG': 12, 'SI': 14,
                  'P': 15, 'S': 16, 'CL': 17, 'K': 19, 'CA': 20, 'MN': 25, 'FE': 26, 'CO': 27,
                  'NI': 28, 'CU': 29, 'ZN': 30, 'SE': 34, 'BR': 35, 'I': 53}
@@ -338,42 +338,129 @@ def cap_structure(s, atoms=None):
 # ---------------------------------------------------------------------------------------------
 # charges of residues
 # ---------------------------------------------------------------------------------------------
-def residue_charge(s, r, ss_bonded=False):
-    """Formal charge of residue r from its atoms (standard PDB / OpenMM names).
+# The titratable side chains, identified by their own heavy atoms and not by the residue name:
+# a pocket prepared by hand often keeps the name HIS where the hydrogens say HID, HIE or HIP, and
+# the same happens with ASP/ASH, GLU/GLH, LYS/LYN, CYS/CYM, ARG/AR0 and TYR/TYM. Each entry is
+#   (kind, heavy atoms that identify the side chain, hydrogens of the protonated state, charge
+#    of the protonated state, charge without those hydrogens, name of each state)
+# and the state is decided by the hydrogens that are actually there (Amber naming; the CHARMM
+# names HSD / HSE / HSP, AR0 and TYM are understood as well).
+#
+#   ASP  OD1 + OD2 carboxylate       HD1 or HD2 -> ASH 0,   else ASP -1
+#   GLU  OE1 + OE2 carboxylate       HE1 or HE2 -> GLH 0,   else GLU -1
+#   HIS  ND1 + CE1 + NE2 + CD2 ring  HD1 and HE2 -> HIP +1, HD1 -> HID 0, HE2 -> HIE 0
+#   LYS  NZ ammonium                 HZ1 + HZ2 + HZ3 -> LYS +1, two of them -> LYN 0
+#   ARG  NE + CZ + NH1 + NH2         HE + HH11 + HH12 + HH21 + HH22 -> ARG +1, one missing -> AR0 0
+#   CYS  SG thiol                    HG -> CYS 0, no HG in a disulfide -> CYX 0, otherwise CYM -1
+#   TYR  CZ + OH phenol              HH -> TYR 0, else TYM -1
+#   SER  OG hydroxyl                 HG -> SER 0, else -1 (deprotonated serine)
+#   THR  OG1 hydroxyl                HG1 -> THR 0, else -1 (deprotonated threonine)
+TITRATABLE = (
+    # kind   heavy atoms              protonating H                                  qH  q-  states
+    ('HIS', {'ND1', 'CE1', 'NE2', 'CD2'}, ({'HD1', 'HE2'},),                          1, 0,
+     ('HIP', 'HIS')),
+    ('ASP', {'OD1', 'OD2'},               ({'HD1'}, {'HD2'}),                          0, -1,
+     ('ASH', 'ASP')),
+    ('GLU', {'OE1', 'OE2'},               ({'HE1'}, {'HE2'}),                          0, -1,
+     ('GLH', 'GLU')),
+    ('ARG', {'NE', 'CZ', 'NH1', 'NH2'},   ({'HE', 'HH11', 'HH12', 'HH21', 'HH22'},),   1, 0,
+     ('ARG', 'AR0')),
+    ('LYS', {'NZ'},                       ({'HZ1', 'HZ2', 'HZ3'},),                    1, 0,
+     ('LYS', 'LYN')),
+    ('CYS', {'SG'},                       ({'HG'},),                                   0, -1,
+     ('CYS', 'CYM')),
+    ('TYR', {'CZ', 'OH'},                 ({'HH'},),                                   0, -1,
+     ('TYR', 'TYM')),
+    ('SER', {'OG'},                       ({'HG'},),                                   0, -1,
+     ('SER', 'SER(-)')),
+    ('THR', {'OG1'},                      ({'HG1'},),                                  0, -1,
+     ('THR', 'THR(-)')),
+)
+# the HIS state when only one of HD1 / HE2 is there (neutral either way, but the name differs)
+HIS_SINGLE = {'HD1': 'HID', 'HE2': 'HIE'}
+# residue names of the states above, so a file that already uses them is not called unknown
+TITRATABLE_NAMES = {'ASP', 'ASH', 'GLU', 'GLH', 'HIS', 'HID', 'HIE', 'HIP', 'HSD', 'HSE', 'HSP',
+                    'LYS', 'LYN', 'ARG', 'AR0', 'ARN', 'CYS', 'CYM', 'CYX', 'TYR', 'TYM',
+                    'SER', 'THR'}
 
-    Side chains: ASP, GLU -1 unless protonated (HD2 / HE2 or HD1 / HE1: ASH, GLH); LYS +1
-    unless an amine H is missing (LYN); ARG +1; HIS +1 with both HD1 and HE2 (HIP); CYS -1
-    without HG when not in a disulfide (CYM). Termini: N-terminal N with 3 H (H1, H2, H3) +1,
-    C-terminal OXT without HXT -1. Waters 0, monatomic ions by element."""
+
+def residue_state(s, r, ss_bonded=False):
+    """(state, charge) of residue r, read from its atoms: the protonation state the hydrogens
+    show (HIP, HIE, ASH, AR0, CYM, ...) and the formal charge that goes with it.
+
+    The residue name is not trusted for the protonation state -- a hand-prepared pocket keeps
+    HIS for HID, HIE and HIP alike -- so the side chain decides (see TITRATABLE). The name is
+    still what identifies waters, ions and anything PERGAMONN does not know. Termini count on
+    top of the side chain: an N-terminal nitrogen with three hydrogens (H1 / H2 / H3) is +1, a
+    C-terminal OXT without HXT is -1. The state is None for a residue with no titratable side
+    chain."""
     chain, seq, ic, resn, atoms = s.residues[r]
     names = {s.name[i] for i in atoms}
-    rn = resn.upper()
+    rn = resn.strip().upper()
     if rn in WATER:
-        return 0
+        return None, 0
     if len(atoms) == 1 and s.element[atoms[0]] in ION_CHARGE:
-        return ION_CHARGE[s.element[atoms[0]]]
-    q = 0
-    if {'H1', 'H2', 'H3'} <= names or {'HN1', 'HN2', 'HN3'} <= names:
-        q += 1
-    if 'OXT' in names and 'HXT' not in names:
-        q -= 1
-    if rn in ('ASP', 'ASH'):
-        q -= 0 if names & {'HD1', 'HD2'} else 1
-    elif rn in ('GLU', 'GLH'):
-        q -= 0 if names & {'HE1', 'HE2'} else 1
-    elif rn in ('LYS', 'LYN'):
-        q += 1 if {'HZ1', 'HZ2', 'HZ3'} <= names else 0
-    elif rn == 'ARG':
-        q += 1
-    elif rn in ('HIS', 'HID', 'HIE', 'HIP'):
-        q += 1 if {'HD1', 'HE2'} <= names else 0
-    elif rn in ('CYS', 'CYM', 'CYX'):
-        if not ss_bonded and 'HG' not in names:
-            q -= 1
-    elif rn not in STANDARD_NEUTRAL:
+        return None, ION_CHARGE[s.element[atoms[0]]]
+    # the name says whether this is an amino acid at all (a cofactor or a ligand residue has to
+    # be declared with residue_charges); the atoms then say which protonation state it is in
+    if rn not in AMINO and rn not in TITRATABLE_NAMES and rn not in STANDARD_NEUTRAL:
         raise PocketError(f'unknown residue {resn} {chain}{seq}{ic}: give its charge with '
                           f'residue_charges')
-    return q
+    q = 0
+    if {'H1', 'H2', 'H3'} <= names or {'HN1', 'HN2', 'HN3'} <= names:
+        q += 1                                     # N-terminal ammonium
+    if 'OXT' in names and 'HXT' not in names:
+        q -= 1                                     # C-terminal carboxylate
+    for kind, heavy, protonated, q_h, q_deprot, (name_h, name_deprot) in TITRATABLE:
+        if not heavy <= names:
+            continue
+        if any(h <= names for h in protonated):
+            return name_h, q + q_h
+        if kind == 'HIS':                          # neutral: whichever nitrogen carries the H
+            for h, state in HIS_SINGLE.items():
+                if h in names:
+                    return state, q
+            return 'HIS(0H)', q                    # no HD1 and no HE2: the ring has no H at all
+        if kind == 'CYS' and ss_bonded:
+            return 'CYX', q                        # in a disulfide: neutral without HG
+        return name_deprot, q + q_deprot
+    return None, q
+
+
+def residue_charge(s, r, ss_bonded=False):
+    """Formal charge of residue r, from its atoms (see residue_state)."""
+    return residue_state(s, r, ss_bonded=ss_bonded)[1]
+
+
+def derived_charge(s, skip=(), ss_bonded=None):
+    """(total charge, [(label, residue name, state)]) of a whole structure, read from its atoms.
+
+    skip: residue indices left out of the sum (a declared cofactor, say). ss_bonded: the residue
+    indices in a disulfide, computed here when not given. The second return value lists the
+    titratable residues whose protonation state does not match their residue name (HIS that is
+    really HIP, ARG that is really AR0, ...), for the log."""
+    if ss_bonded is None:
+        ss_bonded = set()
+        for i, j in inter_residue_bonds(s):
+            if s.element[i] == 'S' and s.element[j] == 'S':
+                ss_bonded.update((int(s.res_index[i]), int(s.res_index[j])))
+    total, odd = 0, []
+    for r, (chain, seq, ic, resn, _atoms) in enumerate(s.residues):
+        if r in skip:
+            continue
+        state, q = residue_state(s, r, ss_bonded=r in ss_bonded)
+        total += q
+        rn = resn.strip().upper()
+        if state is not None and state != rn:
+            label = f'{chain}:{seq}{ic}'.strip() if chain else f'{seq}{ic}'.strip()
+            odd.append((label, rn, state))
+    return total, odd
+
+
+def state_text(odd, limit=12):
+    """'HIS 18 -> HIP, ARG 63 -> AR0 ... (14 in all)' for the log."""
+    shown = [f'{rn} {label} -> {state}' for label, rn, state in odd[:limit]]
+    return ', '.join(shown) + (f' ... ({len(odd)} in all)' if len(odd) > limit else '')
 
 
 STANDARD_NEUTRAL = {'ALA', 'ASN', 'GLN', 'GLY', 'ILE', 'LEU', 'MET', 'PHE', 'PRO', 'SER', 'THR',

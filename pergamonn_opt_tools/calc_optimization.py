@@ -60,6 +60,7 @@ from pergamonn_opt_tools.calc_instantaneous import (
     solvent_text)
 from pergamonn_opt_tools import restraints as rs
 from pergamonn_utilities import benchmark
+from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.ase_optimizers import ase_optimizer, check_ase_optimizer
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
@@ -92,6 +93,8 @@ YAML_KEYS = {
     'restrain_tol_bond': 'restrain_tol_bond', 'restrain_max_rounds': 'restrain_max_rounds',
     'epsilon': 'epsilon', 'keep_aselogs': 'keep_aselogs',
     'ase_optimizer': 'ase_optimizer',
+    'gas_d3_range': 'gas_d3_range', 'gas_smoothing_fraction': 'gas_smoothing_fraction',
+    'gas_lr_coulomb': 'gas_lr_coulomb',
     'check_structures': 'check_structures',
     'mult': 'mult', 'multiplicity': 'mult',
 }
@@ -135,6 +138,12 @@ class OptSettings:
     device: str = 'cpu'
     gpuid: int = 0
     batchsize_atoms: int = None
+    # long-range terms of the aimnet2_pt models: aimnet adds D3 and Coulomb, the .pt file has
+    # neither (pergamonn_utilities.long_range); the defaults ask for the whole D3 sum
+    gas_d3_range: str = lr.DEFAULT_D3_RANGE              # full (no cutoff) | default (15 A)
+    gas_smoothing_fraction: float = lr.DEFAULT_SMOOTHING   # taper width / cutoff; 0.0: none
+    gas_lr_coulomb: str = lr.DEFAULT_LR_COULOMB           # simple | dsf | ewald | pme
+    gas_long_range: object = None    # (cutoff, smoothing, method); filled by resolve()
 
     restrain: bool = False
     restrain_dih: list = None
@@ -211,7 +220,8 @@ class OptSettings:
             for key in ('model_no', 'gpuid', 'max_iter', 'opt_steps', 'restrain_max_rounds'):
                 setattr(self, key, int(float(getattr(self, key))))
             for key in ('fmax', 'frms', 'restrain_k_dih', 'restrain_k_angle', 'restrain_k_bond',
-                        'restrain_tol_deg', 'restrain_tol_bond', 'epsilon'):
+                        'restrain_tol_deg', 'restrain_tol_bond', 'epsilon',
+                        'gas_smoothing_fraction'):
                 setattr(self, key, float(getattr(self, key)))
             if self.batchsize_atoms is not None:
                 self.batchsize_atoms = int(float(self.batchsize_atoms))
@@ -293,6 +303,9 @@ class OptSettings:
                                    'built-in ANI-2x ensemble only (no Esol, do_qbc or single model)')
         if not 0 <= self.model_no <= 3:
             raise OptSettingsError(f'model_no must be 0-3, got {self.model_no}')
+        # the long-range settings, for the models this run will actually load
+        self.gas_long_range = lr.resolve_long_range(
+            self, [f for _, _, f, _ in model_plan(self)], OptSettingsError)
 
     def _resolve_restraints(self):
         given = {'dihedral': self.restrain_dih, 'angle': self.restrain_angle,
@@ -561,6 +574,7 @@ class calc_optimization:
             'potential': 'CPCM (implicit solvent)' if s.esol else 'gas phase',
             'solvent': solvent_text(s.sol_model_name) if s.esol else 'none (gas phase)',
             'models': [f'{label}: {mlip_registry.describe(f)}' for _, label, f, _ in self.plan],
+            'D3 / Coulomb': lr.long_range_text(s, s.gas_long_range),
             'model folder': mlip_registry.model_dir(),
             'ensemble': s.ensemble,
             'do qbc': s.do_qbc,
@@ -635,7 +649,7 @@ class calc_optimization:
             print(f'\n--- {label} ({model_file}) ---', flush=True)
             use_ase = s.engine == 'ase'
             engrad_fn = load_engrad_fn(model_file, 'cpu' if use_ase else s.torch_device,
-                                       'ANI' if s.model == 'ani' else 'AIMNET')
+                                       'ANI' if s.model == 'ani' else 'AIMNET', s.gas_long_range)
             elem = element_errors(engrad_fn, [[a.GetAtomicNum() for a in m.GetAtoms()]
                                               if m is not None else [] for m in mols], model_file,
                                   charges, mults)

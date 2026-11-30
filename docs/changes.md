@@ -38,6 +38,13 @@ What is new or different in this version of PERGAMONN compared with the original
     `none (gas phase)`), and prints a licence warning for MACE models.
 - **One model interface.** The batched engines and the ASE engine use the same model
     wrapper, so they compute the same potential.
+- **Protonation states are read from the side chains.** The formal charge of a pocket residue
+    comes from the hydrogens that are there, not from the residue name: a histidine named `HIS`
+    is typed HID, HIE or HIP from its ring hydrogens, and the same holds for `ASH`, `GLH`,
+    `LYN`, `AR0`, `CYM`, `CYX`, `TYM` and deprotonated serine or threonine. The original code
+    read ARG as +1 and TYR, SER and THR as neutral whatever hydrogens the file had. The log
+    lists the residues whose state differs from their name
+    ([Binding](<binding.md#inputs-that-are-already-minimized-perform_mm_min-false>)).
 - **Long-range terms are set by PERGAMONN.** The dispersion and long-range Coulomb energies of
     the `.pt` models are added by `aimnet`, which by default cuts DFT-D3 off at 15 Å with a
     taper from 12 Å. That cutoff does not cancel in an interaction energy over a protein

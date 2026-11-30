@@ -40,7 +40,7 @@ and the results pickle (savedir/pickle_out): {XXX: {Y: {energies, details}}}.
 The torsions held in the bound conformation come from rotor_source (rdkit, or openeye with a
 licence), as in --calc opt.
 perform_mm_min: False skips the MM step for inputs that are already minimized: no OpenMM at
-all, the pocket is the residues of pocket_residues (charges from the residue names) and the
+all, the pocket is the residues of pocket_residues (charges read from the side chains) and the
 poses are used as they are. With inpdir the inputs are then conformations of ONE protein,
 named <base>_protein_<n>.pdb + <base>_ligand_<n>.sdf, and the results are keyed <base>_<n>.
 """
@@ -826,20 +826,23 @@ class calc_binding:
                                  len(ref.residues))
         cof_list = self._check_pocket_residues(ref, sel, protein_pdb)
         q_cof = sum(q for _, _, q in cof_list)
-        # the same cross-check as the other route: the residue names against protein_charge
+        # the same cross-check as the other route: the side chains against protein_charge
         ss = set()
         for i, j in pk.inter_residue_bonds(ref):
             if ref.element[i] == 'S' and ref.element[j] == 'S':
                 ss.update((int(ref.res_index[i]), int(ref.res_index[j])))
         declared = {(no, nm) for no, nm, _q in cof_list}
-        derived = sum(pk.residue_charge(ref, r, ss_bonded=r in ss)
-                      for r in range(len(ref.residues))
-                      if (ref.residues[r][1], ref.residues[r][3].strip().upper()) not in declared)
+        skip = {r for r in range(len(ref.residues))
+                if (ref.residues[r][1], ref.residues[r][3].strip().upper()) in declared}
+        derived, odd = pk.derived_charge(ref, skip=skip, ss_bonded=ss)
+        # the protonation states read from the side chains, where they differ from the name
+        if odd:
+            print(f'{pdb}: protonation read from the side chains: {pk.state_text(odd)}', flush=True)
         if derived != int(s.protein_charge):
-            print(f'@ WARNING: protein_charge {s.protein_charge:+d}, but the residue names of '
-                  f'{pdb} add up to {derived:+d} (ASP/GLU/LYS/ARG/HIS/CYS protonation, termini, '
-                  f'ions). The given value is used; check the protonation of the input pocket if '
-                  f'that is not what you expect', flush=True)
+            print(f'@ WARNING: protein_charge {s.protein_charge:+d}, but the side chains of '
+                  f'{pdb} add up to {derived:+d} (the protonation of ASP/GLU/HIS/LYS/ARG/CYS/TYR, '
+                  f'the termini and any ion). The given value is used; check the protonation of '
+                  f'the input pocket if that is not what you expect', flush=True)
         pocket = pk.Pocket(ref, int(s.protein_charge) + q_cof,
                            [tuple(r[:4]) for r in ref.residues], caps, sel.centre,
                            None, None, None, len(ref.residues))
@@ -872,7 +875,7 @@ class calc_binding:
         """perform_mm_min: False -- the input protein and poses are used as they are.
 
         No OpenMM: the pocket is the pocket_residues of this PDB, its charge comes from the
-        residue names (pergamonn_protein_tools.pocket.residue_charge), and the ligand
+        side chains (pergamonn_protein_tools.pocket.residue_state), and the ligand
         coordinates are the ones in the SDF. One pocket serves every ligand of the file, since
         they all sit in the same protein conformation."""
         from pergamonn_protein_tools import pocket as pk
@@ -899,7 +902,7 @@ class calc_binding:
                 res[n]['errors'].append(msg)
             return res
         # the charges are the user's: protein_charge + the declared cofactor charges. The sum of
-        # the residue-name rules is only a cross-check (a typo, or an unexpected protonation)
+        # the side-chain rules is only a cross-check (a typo, or an unexpected protonation)
         q_cof = sum(q for _, _, q in cof_list)
         derived = int(pocket.charge) - q_cof
         pocket.charge = int(s.protein_charge) + q_cof
@@ -908,11 +911,18 @@ class calc_binding:
               + (f' + cofactor_charge {q_cof:+d}' if cof_list else '')
               + f'), {len(pocket.caps)} caps (one pocket for all {len(ok)} ligand(s) of this '
               f'file)', flush=True)
+        # the protonation states PERGAMONN reads from the side chains, where they differ from
+        # the residue name (a pocket prepared by hand keeps HIS for HID, HIE and HIP alike)
+        keep = {by_key[k] for k in sel.keys}
+        _q, odd = pk.derived_charge(ref, skip=set(range(len(ref.residues))) - keep)
+        if odd:
+            print(f'pocket protonation read from the side chains: {pk.state_text(odd)}', flush=True)
         if derived != int(s.protein_charge):
-            print(f'@ WARNING: protein_charge {s.protein_charge:+d}, but the residue names of the '
-                  f'pocket of {os.path.basename(protein_pdb)} add up to {derived:+d} (ASP/GLU/LYS/'
-                  f'ARG/HIS/CYS protonation, termini, ions). The given value is used; check the '
-                  f'protonation of the PDB if that is not what you expect', flush=True)
+            print(f'@ WARNING: protein_charge {s.protein_charge:+d}, but the side chains of the '
+                  f'pocket of {os.path.basename(protein_pdb)} add up to {derived:+d} (the '
+                  f'protonation of ASP/GLU/HIS/LYS/ARG/CYS/TYR, the termini and any ion). The '
+                  f'given value is used; check the protonation of the PDB if that is not what '
+                  f'you expect', flush=True)
         cofactors = [{'resname': nm, 'charge': q,
                       'n_atoms': int(sum(1 for x in pocket.structure.resname
                                          if x.strip().upper() == nm))}
@@ -1039,7 +1049,7 @@ class calc_binding:
             for what, z, q in (('the pocket + ligand', zp + zl, d['pocket'].charge + d['lig_charge']),
                                ('the ligand', zl, d['lig_charge']), ('the pocket', zp, d['pocket'].charge)):
                 if (sum(z) - q) % 2:
-                    src = 'the MM residue charges' if s.perform_mm_min else 'the residue names'
+                    src = 'the MM residue charges' if s.perform_mm_min else 'the side chains'
                     errs.append(f'{what} has an odd number of electrons ({sum(z) - q}): the charges '
                                 f'do not add up (pocket {d["pocket"].charge:+d} from {src}, ligand '
                                 f'{d["lig_charge"]:+d} from the SDF), and the models are '

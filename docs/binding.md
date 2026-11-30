@@ -117,9 +117,21 @@ PergamoNN still sums the residue-name rules as a check: if that sum differs from
 closed-shell check still applies, so a charge of the wrong parity stops that ligand with the
 odd-electron message.
 
+**The protonation state comes from the side chain, not from the residue name.** A pocket
+prepared by hand usually keeps the name `HIS` whether the residue is HID, HIE or HIP, and the
+same happens with `ASP`/`ASH`, `GLU`/`GLH`, `LYS`/`LYN`, `ARG`/`AR0`, `CYS`/`CYM` and
+`TYR`/`TYM`. PERGAMONN therefore reads the hydrogens that are actually there — HD1 and HE2 on a
+histidine ring means HIP, HD1 alone HID, HE2 alone HIE; a guanidinium missing one of HE, HH11,
+HH12, HH21, HH22 is neutral; a lysine without all three HZ is LYN; a cysteine without HG is CYM
+unless it is in a disulfide; a tyrosine without HH is TYM; and a serine or threonine without
+HG / HG1 is deprotonated. The residue name only says whether the residue is an amino acid at
+all (Amber and CHARMM state names are both understood). The log lists every residue whose state
+differs from its name, e.g. `protonation read from the side chains: HIS 1:18 -> HIP`, and the
+sum is what the `protein_charge` cross-check compares against.
+
 **Every residue of the pocket has to be accounted for.** Protein residues (protonation and
-terminal variants included: `ASH`, `GLH`, `LYN`, `HID`, `HIE`, `HIP`, `CYM`, `CYX`, `ACE`,
-`NME`) and water are known. Anything else — a cofactor, a metal, a second ligand left in the
+terminal variants included: `ASH`, `GLH`, `LYN`, `HID`, `HIE`, `HIP`, `AR0`, `CYM`, `CYX`,
+`TYM`, `ACE`, `NME`) and water are known. Anything else — a cofactor, a metal, a second ligand left in the
 PDB — stops the run with a message naming the residues and the three keys to give for them. A
 declared cofactor that is not in the pocket is an error too. Residues outside the pocket are
 not checked: they play no part in any energy.
@@ -132,7 +144,7 @@ cofactor the results hold no cofactor keys at all.
 |---|---|
 | format | `101`, `'101'`, `A:101`, `A:101B` (insertion code). Without a chain the residue must be in one chain only, otherwise the run stops and asks for the chain |
 | what is cut | exactly those residues, with cap hydrogens at the cut bonds. `rcut`, `pocket_extend` and `pocket_fill_gap` play no part, and the results report `rcut_A`, `d_A` and `R_sphere_A` as `None` with `selection: pocket_residues` |
-| charges | from the residue names (`ASP`/`GLU`/`LYS`/`ARG`/`HIS`/`CYS` protonation, termini, ions), not from an MM system. Check the protonation of your PDB: an odd electron count stops that ligand with a message naming both charges |
+| charges | read from the side chains (the protonation of `ASP`/`GLU`/`HIS`/`LYS`/`ARG`/`CYS`/`TYR`, the termini, ions), not from an MM system; the names in the file are not trusted for the state. Check the protonation of your PDB: an odd electron count stops that ligand with a message naming both charges |
 | every input | the same residues are cut from **every** input PDB, and the log says so. A PDB that does not hold one of them stops the run when the settings are read, before any model is loaded |
 | cofactor | a cofactor SDF is refused in this mode (its charge would need the MM parametrization). Keep the cofactor in the minimized PDB and name its residue in `pocket_residues` |
 | the results | `mm.performed: False`, with `charge_method` and `platform` `None`, and the bound conformation is compared with the input pose (`heavy_atom_rmsd_to_input_A` instead of `heavy_atom_rmsd_to_mm_A`) |

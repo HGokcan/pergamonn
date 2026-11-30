@@ -22,6 +22,14 @@ overwrite_pickle: True         # replace an existing results pickle. default: Fa
 model: aimnet                # model family; binding uses the registry models. default: aimnet
 model_name: aimnet2-2025     # gas model for E(PL), E(P), E(L). default: aimnet2-2025 (the spec's gas model)
 ensemble: True               # ensemble average of the gas model. default: True (the production setting)
+gas_d3_range: full           # DFT-D3 range of the gas model: full = the whole sum (no cutoff), default =
+                             #   aimnet's 15 A cutoff. default: full; spelled out because a 15 A cutoff does
+                             #   not cancel in E(PL) - E(P) - E(L) over a pocket wider than that
+gas_smoothing_fraction: 0.0  # width of the D3 taper, as a fraction of the cutoff (taper from
+                             #   cutoff * (1 - f) to cutoff). default: 0.0 = no taper, which is what
+                             #   gas_d3_range: full means; aimnet's own value is 0.2
+gas_lr_coulomb: simple       # long-range Coulomb of the gas model: simple | dsf | ewald | pme. default:
+                             #   simple = every pair, the right one for a pocket (the others are periodic)
 device: cpu                  # NNP device: cpu | gpu | cuda | cuda:N. default: cpu; cpu so the test runs anywhere
                              #   (CPCM models are fixed: b973c_cpcm for the ligand, b973c_cpcm_nb in the pocket)
 
