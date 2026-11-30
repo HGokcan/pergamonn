@@ -112,7 +112,7 @@ the warning says the one that applies:
 | `cofactor_charge` | its charge, `0` if not given (with a warning). Without a cofactor it is `0`, and a non-zero value with no cofactor is an error |
 | the pocket charge | `protein_charge + cofactor_charge`, printed in the log as `charge +1 (protein_charge +2 + cofactor_charge -1)` |
 
-PERGAMONN still sums the residue-name rules as a check: if that sum differs from your
+PergamoNN still sums the residue-name rules as a check: if that sum differs from your
 `protein_charge`, the log gets a warning with both numbers and **your** value is used. The
 closed-shell check still applies, so a charge of the wrong parity stops that ligand with the
 odd-electron message.
@@ -156,14 +156,14 @@ protein_charge: 2          # still required
     cofactor, and the residue check runs over the whole file — so a non-protein residue stops
     the run until it is declared, exactly as above. The residue-name cross-check of
     `protein_charge` runs too.
-- **Caps.** PERGAMONN checks whether the backbone is capped: a backbone `N` or `C` of a protein
+- **Caps.** PergamoNN checks whether the backbone is capped: a backbone `N` or `C` of a protein
     residue with only two bonds lost its peptide neighbour. An extra H there, or an `ACE` /
     `NME` residue next to it, counts as capped and nothing is touched. Anything still open is
     capped with a hydrogen (N–H 1.01 Å, C–H 1.09 Å, placed where the missing atom was), and the
     log says how many and where:
 
     > `@ WARNING: bare_protein_1.pdb has 14 open backbone atom(s) (no H and no ACE / NME next to
-    > them): PERGAMONN capped them with hydrogens at N of LYS A898, C of TYR A916, ... The capped
+    > them): PergamoNN capped them with hydrogens at N of LYS A898, C of TYR A916, ... The capped
     > pocket is what the models see and what is written to the structures; cap the input yourself
     > if you want other caps (ACE / NME)`
 
