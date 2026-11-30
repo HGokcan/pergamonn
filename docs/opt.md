@@ -97,8 +97,16 @@ ASE), with one optimizer state per molecule.
 
 `restrain_engine: ase`, for restrained optimization only:
 
-- **Optimizer.** ASE LBFGS with exact `FixInternals` constraints (tolerance `epsilon`), one
-    molecule at a time, on the CPU. The convergence criterion is `fmax`.
+- **Optimizer.** ASE `LBFGS` or `BFGS` (`ase_optimizer`) with exact `FixInternals`
+    constraints (tolerance `epsilon`), one molecule at a time, on the CPU. The convergence
+    criterion is `fmax`.
+
+    - `ase_optimizer: lbfgs` (default) is the limited-memory variant: cheap per step and the
+      usual choice for a drug-like molecule.
+    - `ase_optimizer: bfgs` uses the full Hessian: more memory and more work per step (it
+      grows with the atom count squared), but often fewer steps on a small, stiff system.
+    - The setting is read by the local and the restrained ASE paths alike. It does not touch
+      the batched engines, which use FIRE.
 - **Model.** The same model through an ASE calculator, so the results can be compared with
     the batched engine (the test suite does this).
 - **Limitations.**
@@ -154,6 +162,7 @@ Rules:
 | `restrain_tol_bond` | tolerance of bonds (Å) | `1e-4` |
 | `restrain_max_rounds` | augmented-Lagrangian rounds | `20` |
 | `epsilon` | ASE `FixInternals` tolerance | `1e-7` |
+| `ase_optimizer` | `engine: ase`: `lbfgs` or `bfgs` | `lbfgs` |
 | `keep_aselogs` | keep the ASE optimizer logs | `False` |
 | `check_structures` | check every optimized structure for broken / new bonds | `True` |
 | `mult` | spin multiplicity of every molecule | from each molecule |

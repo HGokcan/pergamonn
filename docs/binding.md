@@ -155,7 +155,9 @@ its local minimum (an unrestrained CPCM minimization found us the bound conforme
 
 `engine: batched` (default) optimizes every pose/ligand in a file at once (batched), on the CPU or a GPU.
 
-`engine: ase` runs ASE LBFGS, one molecule at a time, on the CPU. 
+`engine: ase` runs ASE, one molecule at a time, on the CPU: `FixInternals` for the restrained
+ligand and `FixAtoms` for the pocket optimization. `ase_optimizer` chooses the ASE optimizer
+for both — `lbfgs` (default) or `bfgs`. The batched engines are unaffected (they use FIRE). 
 
 For practical purposes, the use of `batched` engine is strongly suggested over `ase` engine.
 If restrained minimization fails with ASE, PergamoNN retries with `epsilon`×10 up to seven times.
@@ -187,6 +189,7 @@ MM step can run on the CPU while the NNP runs on a GPU.
 | `max_iter`, `opt_steps` | largest steps per molecule = `max_iter` × `opt_steps` | `500`, `50` |
 | `restrain_tol_deg` | tolerance of the held torsions (degrees) | `0.01` |
 | `epsilon` | `engine: ase`: FixInternals projection threshold | `1.0e-7` |
+| `ase_optimizer` | `engine: ase`: `lbfgs` or `bfgs`, for the ligand and the pocket alike | `lbfgs` |
 | `only_inter` | stop after `E_interaction` | `False` |
 | `protein_ff`, `ligand_ff` | MM force fields (`gaff-2.11` or `openff-2.x`) | `ff14sb`, `gaff-2.11` |
 | `charge_methods` | charge methods in MM parametrization of ligand/cofactor, in order | `[nagl, am1bcc]` |

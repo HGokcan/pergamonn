@@ -26,8 +26,9 @@ cofactor SDF), all in memory; structures are written once, at the end:
   STEP 7  E_binding_proxy = E_interaction + E_desolvation + E_conformation
   only_inter: True stops after step 4 (no desolvation, conformation or proxy).
 
-Optimizers: the batched optimizers (CPU or GPU) by default; engine: ase uses ASE (LBFGS with
-FixInternals for the restrained ligand, BFGS with FixAtoms for the pocket) instead.
+Optimizers: the batched optimizers (CPU or GPU) by default; engine: ase uses ASE instead
+(FixInternals for the restrained ligand, FixAtoms for the pocket). ase_optimizer selects the
+ASE optimizer for both: lbfgs (default) or bfgs.
 
 Outputs (savedir/structures_dir), XXX = protein PDB name without a trailing '_protein'
 (tyk2_protein.pdb -> tyk2), Y = ligand / pose name:
@@ -56,6 +57,7 @@ from pergamonn_opt_tools.batched_instantaneous import (
     DEFAULT_GPU_BATCHSIZE_ATOMS, padding_coords, padding_species, resolve_device)
 from pergamonn_opt_tools.calc_instantaneous import _as_bool, _under
 from pergamonn_utilities import benchmark
+from pergamonn_utilities.ase_optimizers import ase_optimizer, check_ase_optimizer
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import EV2HARTREE, HARTREE2KCAL
@@ -122,6 +124,7 @@ class BindingSettings:
     opt_steps: int = 50
     restrain_tol_deg: float = 0.01
     epsilon: float = 1.0e-7                   # engine: ase, FixInternals projection threshold
+    ase_optimizer: str = 'lbfgs'              # engine: ase -- lbfgs | bfgs
     only_inter: bool = False
 
     # MM step (pergamonn_mm.complex_min.MMSettings)
@@ -185,6 +188,7 @@ class BindingSettings:
                 self.batchsize_atoms = int(float(self.batchsize_atoms))
         except (TypeError, ValueError) as err:
             raise BindingSettingsError(f'invalid value in settings: {err}') from None
+        self.ase_optimizer = check_ase_optimizer(self.ase_optimizer, BindingSettingsError)
         self.engine = str(self.engine).lower()
         if self.engine not in ('batched', 'ase'):
             raise BindingSettingsError(f"engine must be 'batched' or 'ase', got {self.engine!r}")
@@ -408,7 +412,8 @@ class calc_binding:
                                    f'model {CPCM_NB_MODEL})' if s.opt_in_pocket else
                                    'restrained minimization of the ligand (rotatable heavy-atom '
                                    'torsions held)'),
-            'optimizer engine': s.engine,
+            'optimizer engine': s.engine + ('' if s.engine != 'ase'
+                                            else f' ({s.ase_optimizer.upper()})'),
             'conformer fmax / frms (eV/A)': f'{s.fmax_conformer} / {s.frms_conformer}',
             'max steps': s.max_iter * s.opt_steps,
             'only interaction energy': s.only_inter,
@@ -661,7 +666,8 @@ class calc_binding:
             data[i]['pocket_xyz'] = data[i]['pocket'].xyz
 
     def _ase_restrained(self, mol, xyz, charge, torsions):
-        """engine: ase -- the bound conformation with ASE: LBFGS with exact FixInternals
+        """engine: ase -- the bound conformation with ASE: LBFGS or BFGS (ase_optimizer)
+        with exact FixInternals
         constraints on the rotatable heavy-atom torsions.
 
         `epsilon` is FixInternals' own threshold for its position projection. The torsions of
@@ -676,8 +682,8 @@ class calc_binding:
         deviation is checked against restrain_tol_deg by the caller."""
         from ase import Atoms
         from ase.constraints import FixInternals
-        from ase.optimize import LBFGS
         s = self.settings
+        Optimizer, _ = ase_optimizer(s.ase_optimizer)
         err = None
         for k in range(EPSILON_TRIES if torsions else 1):
             eps = s.epsilon * 10 ** k
@@ -690,8 +696,8 @@ class calc_binding:
                     dihedrals_deg=[[v, list(map(int, t))] for t, v in zip(torsions, target)],
                     epsilon=eps))
             try:
-                conv = LBFGS(atoms, logfile=None).run(fmax=s.fmax_conformer,
-                                                      steps=s.max_iter * s.opt_steps)
+                conv = Optimizer(atoms, logfile=None).run(fmax=s.fmax_conformer,
+                                                          steps=s.max_iter * s.opt_steps)
             except Exception as e:                            # noqa: BLE001 (next epsilon)
                 err = f'{type(e).__name__}: {e}'
                 continue
@@ -756,13 +762,14 @@ class calc_binding:
         else:
             from ase import Atoms
             from ase.constraints import FixAtoms
-            from ase.optimize import BFGS
+            Optimizer, _ = ase_optimizer(s.ase_optimizer)
             for i, z, x, q, frozen, npk in jobs:
                 atoms = Atoms(numbers=z, positions=x)
                 atoms.calc = EnGradASE(self.nb_fn, q)
                 atoms.set_constraint(FixAtoms(indices=np.where(frozen)[0]))
                 try:
-                    conv = BFGS(atoms, logfile=None).run(fmax=s.fmax_pocket, steps=s.max_iter * s.opt_steps)
+                    conv = Optimizer(atoms, logfile=None).run(fmax=s.fmax_pocket,
+                                                              steps=s.max_iter * s.opt_steps)
                     pos = atoms.get_positions()
                     data[i]['bound'] = {'positions': pos[npk:], 'energy_complex': atoms.get_potential_energy()
                                         * EV2HARTREE, 'fmax': float(np.linalg.norm(atoms.get_forces(), axis=1).max()),

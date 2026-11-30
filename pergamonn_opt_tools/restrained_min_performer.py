@@ -5,7 +5,6 @@ import numpy as np
 import copy
 
 from ase import Atoms
-from ase.optimize import LBFGS
 from ase.constraints import FixInternals
 
 from rdkit import Chem
@@ -13,6 +12,7 @@ from rdkit.Chem.Lipinski import RotatableBondSmarts
 from rdkit.Geometry import Point3D
 
 
+from pergamonn_utilities.ase_optimizers import ase_optimizer
 from pergamonn_utilities.get_unique_conformers import get_valid_mols
 from pergamonn_utilities.units import EV2HARTREE
 # rotatable torsions: restraints.rdkit_torsions (default) or omega_torsions.get_oe_rotors
@@ -28,6 +28,7 @@ class perform_restrained_minimization():
        # largest number of LBFGS steps per molecule; the caller gives max_iter * opt_steps
        # of the settings (in_config['max_steps']), 15000 if it does not
        self.max_steps = 15000
+       self.ase_optimizer = 'lbfgs'             # lbfgs | bfgs (pergamonn_utilities.ase_optimizers)
        self.epsilon=1.e-7
        self.keep_aselogs=True
        self.bound_dir=os.getcwd()+'/restrain_min_aselogs/'
@@ -229,7 +230,10 @@ class perform_restrained_minimization():
        asemol.set_positions(rdkitcoord)
        return asemol
 
-    def ase_lbfgs(self,fname,atoms,charge,minlogfile):
+    def ase_minimize(self,fname,atoms,charge,minlogfile):
+       """ASE minimization of one molecule with the constraints already set on `atoms`.
+
+       The optimizer is LBFGS or BFGS, from the ase_optimizer setting."""
 
        minoutxyz=str(fname)+"_min.xyz"
 
@@ -238,7 +242,8 @@ class perform_restrained_minimization():
           self.calculator.set_charge(float(charge))   
 
        atoms.set_calculator(self.calculator) 
-       opt = LBFGS(atoms,logfile=minlogfile) 
+       Optimizer, _ = ase_optimizer(self.ase_optimizer)
+       opt = Optimizer(atoms,logfile=minlogfile) 
        opt.run(fmax=self.fmax,steps=self.max_steps)
 
        return atoms
@@ -279,7 +284,7 @@ class perform_restrained_minimization():
             attempting=True #update it for next try
             
             try:
-              moltry=self.ase_lbfgs(ligid,asemol,ch,minlog)     
+              moltry=self.ase_minimize(ligid,asemol,ch,minlog)     
                                                                       
             except Exception:
               attempts+=1
@@ -308,7 +313,7 @@ class perform_restrained_minimization():
        else:
           restrain_values=[np.nan]
           try:            
-             moltry=self.ase_lbfgs(ligid,asemol,ch,minlog)
+             moltry=self.ase_minimize(ligid,asemol,ch,minlog)
              asemol=copy.copy(moltry)
           except Exception:
              mol_err=True  
@@ -348,6 +353,7 @@ class perform_restrained_minimization():
           
           if('fmax' in self.config.keys()): self.fmax=float(self.config['fmax'])
           if('max_steps' in self.config.keys()): self.max_steps=int(self.config['max_steps'])
+          if('ase_optimizer' in self.config.keys()): self.ase_optimizer=self.config['ase_optimizer']
           if('epsilon' in self.config.keys()): self.epsilon=float(self.config['epsilon'])
           if('keep_aselogs' in self.config.keys()): self.keep_aselogs=self.config['keep_aselogs']
           if('bound_dir' in self.config.keys()): 

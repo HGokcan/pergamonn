@@ -64,14 +64,15 @@ log and ignored. Explanations are on the page of each calculation type.
 | `restrain_tol_bond` | Å | `1e-4` | tolerance of bonds |
 | `restrain_max_rounds` | int | `20` | augmented-Lagrangian rounds |
 | `epsilon` | | `1e-7` | ASE `FixInternals` tolerance |
+| `ase_optimizer` | `lbfgs` / `bfgs` | `lbfgs` | `engine: ase`: the ASE optimizer |
 | `keep_aselogs` | bool | `False` | keep the ASE optimizer logs |
 | `check_structures` | bool | `True` | flag structures with broken or new bonds |
 | `mult` (`multiplicity`) | int ≥ 1 | from each molecule | spin multiplicity of every molecule |
 
 ## `--calc pes`
 
-[PES scans](pes.md). Every `--calc opt` key except `rotor_source`, `epsilon` and
-`keep_aselogs`, plus the keys below. `pickle_out` default: `pergamonn_pes_results.pkl`;
+[PES scans](pes.md). Every `--calc opt` key except `rotor_source`, `epsilon`, `keep_aselogs`
+and `ase_optimizer` (the scans have no ASE path), plus the keys below. `pickle_out` default: `pergamonn_pes_results.pkl`;
 `min_dir` default: `pes_structures`.
 
 | key | type | default | meaning |
@@ -150,6 +151,7 @@ with `opt_in_pocket: True`.
 | `max_iter`, `opt_steps` | int | `500`, `50` | largest steps per molecule = `max_iter` × `opt_steps` |
 | `restrain_tol_deg` | degrees | `0.01` | tolerance of the held torsions |
 | `epsilon` | float | `1.0e-7` | `engine: ase`: FixInternals projection threshold |
+| `ase_optimizer` | `lbfgs` / `bfgs` | `lbfgs` | `engine: ase`: the ASE optimizer, for the ligand and the pocket alike |
 | `only_inter` | bool | `False` | stop after `E_interaction` |
 | `protein_ff` | name | `ff14sb` | protein force field of the MM step |
 | `ligand_ff` | name | `gaff-2.11` | ligand / cofactor force field (`openff-2.x` selectable) |

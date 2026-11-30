@@ -15,9 +15,10 @@ Engines (`engine`, the old key restrain_engine is still read):
                        (restraints.py), within restrain_tol_deg / restrain_tol_bond.
   * ase                ASE, one molecule at a time, on the CPU, with an ASE calculator around
                        the same model wrapper (pergamonn_mlip.engrad.EnGradASE):
-                       local       LBFGS, nothing constrained; convergence on fmax only
+                       local       LBFGS or BFGS (ase_optimizer), nothing constrained;
+                                   convergence on fmax only
                                    (frms is a batched-engine criterion)
-                       restrained  LBFGS with exact FixInternals constraints
+                       restrained  LBFGS or BFGS with exact FixInternals constraints
                                    (restrained_min_performer.py)
 
 Models: one potential energy surface per run, gas (Egas) or CPCM (Esol), from
@@ -60,6 +61,7 @@ from pergamonn_opt_tools.calc_instantaneous import (
 from pergamonn_opt_tools import restraints as rs
 from pergamonn_utilities import benchmark
 from pergamonn_utilities.environment import print_environment
+from pergamonn_utilities.ase_optimizers import ase_optimizer, check_ase_optimizer
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import EV2HARTREE, HARTREE2KCAL
 
@@ -89,6 +91,7 @@ YAML_KEYS = {
     'restrain_k_bond': 'restrain_k_bond', 'restrain_tol_deg': 'restrain_tol_deg',
     'restrain_tol_bond': 'restrain_tol_bond', 'restrain_max_rounds': 'restrain_max_rounds',
     'epsilon': 'epsilon', 'keep_aselogs': 'keep_aselogs',
+    'ase_optimizer': 'ase_optimizer',
     'check_structures': 'check_structures',
     'mult': 'mult', 'multiplicity': 'mult',
 }
@@ -146,6 +149,7 @@ class OptSettings:
     restrain_tol_bond: float = 1.0e-4     # A
     restrain_max_rounds: int = 20
     epsilon: float = 1.0e-7               # ASE FixInternals tolerance
+    ase_optimizer: str = 'lbfgs'          # engine: ase -- lbfgs | bfgs
     mult: int = None                      # spin multiplicity of every molecule (pergamonn_mlip.spin)
     keep_aselogs: bool = False
     check_structures: bool = True
@@ -200,6 +204,7 @@ class OptSettings:
             self.in_sdf = [f.strip() for f in self.in_sdf.split(',') if f.strip()]
         self.model = str(self.model).lower()
         self.model_name = str(self.model_name)
+        self.ase_optimizer = check_ase_optimizer(self.ase_optimizer, OptSettingsError)
         self.engine = str(self.engine).lower()
         self.rotor_source = str(self.rotor_source).lower()
         try:
@@ -562,7 +567,7 @@ class calc_optimization:
             'optimization': kind,
         }
         cfg['engine'] = ('batched FIRE (all molecules at once)' if s.engine == 'batched'
-                         else 'ASE LBFGS (one molecule at a time, CPU)')
+                         else f'ASE {s.ase_optimizer.upper()} (one molecule at a time, CPU)')
         if s.restrain:
             if s.engine == 'batched':
                 unit = 'eV/A^2' if s.restraint_kind == 'bond' else 'eV/rad^2'
@@ -703,15 +708,16 @@ class calc_optimization:
         return res
 
     def _run_ase_local(self, path, mols, errors, engrad_fn, suffix):
-        """Local (unrestrained) optimization with ASE: LBFGS, one molecule at a time, with an
+        """Local (unrestrained) optimization with ASE (LBFGS or BFGS, ase_optimizer), one
+        molecule at a time, with an
         ASE calculator around the same model wrapper as the batched engine. Convergence is on
         fmax alone (frms is a criterion of the batched optimizer), and the structures are
         written by _finish_structures, exactly as for the batched engine."""
         from ase import Atoms
-        from ase.optimize import LBFGS
         from rdkit import Chem
         from pergamonn_mlip.spin import rdkit_multiplicity
         s = self.settings
+        Optimizer, opt_name = ase_optimizer(s.ase_optimizer)
         res = [dict(error=errors[i]) for i in range(len(mols))]
         max_steps = s.max_iter * s.opt_steps
         for i, m in enumerate(mols):
@@ -728,7 +734,7 @@ class calc_optimization:
                 logfile = os.path.join(s.min_dir, f'{Path(path).stem}_{i}_ase_local{suffix}.log')
             t0 = perf_counter()
             try:
-                opt = LBFGS(atoms, logfile=logfile)
+                opt = Optimizer(atoms, logfile=logfile)
                 conv = opt.run(fmax=s.fmax, steps=max_steps)
                 f = float(np.linalg.norm(atoms.get_forces(), axis=1).max())
                 res[i].update(energy=atoms.get_potential_energy() * EV2HARTREE, fmax=f,
@@ -753,7 +759,8 @@ class calc_optimization:
         cfg = {'in_sdf': str(path), 'nnp': 'aimnet', 'calculator': EnGradASE(engrad_fn),
                'epsilon': s.epsilon, 'keep_aselogs': s.keep_aselogs, 'bound_dir': s.min_dir,
                'fmax': s.fmax, 'outsdf': out_sdf, 'workdir': s.min_dir,
-               'rotor_source': s.rotor_source, 'max_steps': s.max_iter * s.opt_steps}
+               'rotor_source': s.rotor_source, 'max_steps': s.max_iter * s.opt_steps,
+               'ase_optimizer': s.ase_optimizer}
         if s.restraint_indices is not None:
             cfg[{'dihedral': 'restrain_dih', 'angle': 'restrain_ang',
                  'bond': 'restrain_bond'}[s.restraint_kind]] = s.restraint_indices
