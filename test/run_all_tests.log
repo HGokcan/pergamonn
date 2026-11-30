@@ -1,5 +1,5 @@
 PERGAMONN: all test suites
-date          : 2026-11-30 21:01:51 CET
+date          : 2026-11-30 21:30:50 CET
 host          : Darwin arm64
 python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
 python arch   : arm64
@@ -9,7 +9,7 @@ settings      : CLEAN=0 QUICK=0 ASE=1 DASHBOARD=1
 
 
 #################################################################################
-#  SUITE 1/1: instantaneous_props   (test_instant.sh, started 21:01:52)
+#  SUITE 1/1: instantaneous_props   (test_instant.sh, started 21:30:50)
 #################################################################################
 
 SUMMARY: 2 test(s) checked, 0 failed check(s)
@@ -19,7 +19,7 @@ cross_check_models.py: PergamoNN vs aimnetcentral / mace-torch (cross_aimnet2_20
 step          : cross_check_models.py
     (previous line repeated 1 more times)
 [cross_aimnet2_2025_m0]
-[21:02:00] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+[21:31:01] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
@@ -36,7 +36,7 @@ Warp 1.19.0 initialized:
   PASS  water: the reference is the same with aimnet's own D3 cutoff (15 A) as with none (0.0e+00 hartree): nothing in this molecule reaches the cutoff, so the comparison is about the model and not about the settings
 
 [cross_mace_off24]
-[21:02:03] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+[21:31:03] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
 /Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
   _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
 /Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/mace/calculators/mace.py:274: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
@@ -55,22 +55,22 @@ cuequivariance or cuequivariance_torch is not available. Cuequivariance accelera
   water[0]                       -76.4797519126         -76.4797519124      -2.17e-10    -0.000000
   PASS  water[0]: PergamoNN = mace-torch to 2.2e-10 hartree (1.36e-07 kcal/mol, tolerance 2e-06)
 
-SUMMARY: 2 group(s) checked, 0 failed check(s)
-result        : PASS (exit code 0, 6 s) 2 group(s) checked, 0 failed check(s)
+SUMMARY: 2 group(s) checked, 0 failed check(s); written: cross_check.json
+result        : PASS (exit code 0, 6 s) 2 group(s) checked, 0 failed check(s); written: cross_check.json
 =================================================================================
-SUMMARY (4/4 passed, 0 skipped, total 14 s)
+SUMMARY (4/4 passed, 0 skipped, total 16 s)
          time  step
-PASS       5s  cross_aimnet2_2025_m0.yaml
-PASS       3s  cross_mace_off24.yaml
+PASS       6s  cross_aimnet2_2025_m0.yaml
+PASS       4s  cross_mace_off24.yaml
 PASS       0s  check_results.py
 PASS       6s  cross_check_models.py
 
 full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/test_instant.log
-suite result  : PASS (exit code 0, 14 s)
+suite result  : PASS (exit code 0, 17 s)
 
 =================================================================================
-ALL SUITES (1/1 passed, total 14 s)
-PASS       14s  instantaneous_props        : 2 test(s) checked, 0 failed check(s)
+ALL SUITES (1/1 passed, total 17 s)
+PASS       17s  instantaneous_props        : 2 test(s) checked, 0 failed check(s)
 
 this log : /Users/gokcan/Documents/GitRepos/pergamonn/test/run_all_tests.log
 details  : test/<suite>/<suite log>, dashboard: test/tests_dashboard.html

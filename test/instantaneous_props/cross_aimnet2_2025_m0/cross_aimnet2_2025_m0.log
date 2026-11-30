@@ -48,7 +48,7 @@ log file                       : cross_aimnet2_2025_m0.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 21:01:53 CET                           
+date                           : 2026-11-30 21:30:52 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -92,16 +92,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   2       2.123       0.101       1.062        4.7
-  read molecules (SDF)           2       0.000       0.000       0.000        0.0
-  model load                     2       2.002       2.002       1.001       94.3
-  single points (batched)        2       0.020       0.020       0.010        0.9
-  write structures               2       0.000       0.000       0.000        0.0
+per input file                   2       2.584       0.162       1.292        6.3
+  read molecules (SDF)           2       0.002       0.002       0.001        0.1
+  model load                     2       2.366       2.366       1.183       91.6
+  single points (batched)        2       0.053       0.053       0.026        2.0
+  write structures               2       0.001       0.001       0.000        0.0
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.123                  100.0
-whole run                                2.123                              100.0
+timed parts (self)                                   2.584                  100.0
+whole run                                2.584                              100.0
 
-total run time: 2.12 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.58 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

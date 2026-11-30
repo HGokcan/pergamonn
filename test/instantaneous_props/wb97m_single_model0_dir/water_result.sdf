@@ -1,5 +1,5 @@
 water
- OpenBabel11302620112D
+ OpenBabel11302621072D
 
   3  2  0  0  0  0  0  0  0  0999 V2000
     0.0000    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0
@@ -8,10 +8,10 @@ water
   1  2  1  0  0  0  0
   1  3  1  0  0  0  0
 M  END
->  <E_wb97m_gas_hartrees>
+>  <E_wb97m_gas_0_hartrees>
 -76.47703921218023
 
->  <atomic_charges_wb97m_gas>
+>  <atomic_charges_wb97m_gas_0>
 [-0.6939765810966492, 0.3469882905483246, 0.3469882905483246]
 
 $$$$

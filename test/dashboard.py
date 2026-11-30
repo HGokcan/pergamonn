@@ -336,6 +336,8 @@ def collect_run(suite_dir, summary_path, runlog_path, name, dashboard_dir):
         'runlog': clip(runlog),
         'docs': sorted(os.path.relpath(p, dashboard_dir) for p in glob.glob(os.path.join(suite_dir, '*.html'))),
         'comparison': read_json(os.path.join(suite_dir, 'engine_comparison.json')),   # batched vs ASE
+        # PergamoNN vs the packages that own the models (instantaneous_props)
+        'cross_check': read_json(os.path.join(suite_dir, 'cross_check.json')),
     }
 
 
@@ -661,11 +663,48 @@ function runView(key) {
     main.append(p);
   }
   if (run.comparison) main.append(...comparisonView(run.comparison));
+  if (run.cross_check) main.append(...crossCheckView(run.cross_check));
   main.append(el('h3', {text: 'Test Steps'}));
   const prevSteps = {}; if (prev) prev.steps.forEach(s => prevSteps[s.item] = s);
   run.steps.forEach(s => main.append(stepView(s, prevSteps[s.item])));
   if (run.runlog) main.append(el('h3', {text: 'Complete runner log'}),
     el('details', {}, el('summary', {text: 'show'}), el('div', {class: 'body'}, el('pre', {text: run.runlog}))));
+}
+
+function crossCheckView(c) {
+  const S = c.summary, f = (v, d) => v === null || v === undefined ? '-' : Number(v).toFixed(d);
+  const e = (v) => v === null || v === undefined ? '-' : Number(v).toExponential(1);
+  const out = [el('h3', {text: 'PergamoNN vs the packages that own the models'}),
+    el('p', {class: 'small muted', text: `The same model file and the same coordinates, evaluated by PergamoNN ` +
+      `and by the package the model comes from: aimnet2-2025:0 against aimnetcentral's own AIMNet2Calculator, ` +
+      `mace-off24 against mace-torch's own MACECalculator. d = E(PergamoNN) - E(reference). ` +
+      `OK: |d| <= ${e(S.tol_hartree)} hartree. A package that is not installed is skipped, not failed.`}),
+    el('div', {class: 'cards'},
+      el('div', {class: 'card'}, el('div', {class: 'v', text: `${S.n_ok}/${S.n_rows}`}), el('div', {class: 'k', text: `molecules that agree (${S.n_groups} group(s))`})),
+      el('div', {class: 'card'}, el('div', {class: 'v', text: e(S.max_abs_d_hartree)}), el('div', {class: 'k', text: 'largest |d| (hartree)'})),
+      el('div', {class: 'card'}, el('div', {class: 'v', text: e(S.max_abs_d_kcal)}), el('div', {class: 'k', text: 'largest |d| (kcal/mol)'})),
+      el('div', {class: 'card'}, el('div', {class: 'v', text: `${S.n_failed_checks}`}), el('div', {class: 'k', text: 'failed checks'})))];
+  c.groups.forEach(g => {
+    const bad = g.note || g.rows.some(r => !r.ok);
+    const sum = el('summary', {}, badge(g.note ? (g.note.startsWith('skipped') ? 'SKIP' : 'CHECK') : (bad ? 'CHECK' : 'OK')),
+      el('b', {text: g.test}), el('span', {class: 'muted small', text: g.note ? `  ${g.note}` :
+        `  ${g.model} (${g.label}) vs ${g.package}, ${g.rows.length} molecule(s)`}));
+    const body = el('div', {class: 'body'});
+    if (g.rows.length) {
+      const head = el('tr', {}, ...['file', 'molecule', 'E PergamoNN (Ha)', 'E reference (Ha)', 'd (Ha)',
+        'd (kcal/mol)', 'aimnet default D3 (Ha)'].map(h => el('th', {text: h})));
+      const rows = g.rows.map(r => el('tr', {class: r.ok ? '' : 'rowwarn'},
+        el('td', {text: r.file}), el('td', {class: 'num', text: String(r.molecule)}),
+        el('td', {class: 'num', text: f(r.E_pergamonn_hartree, 10)}),
+        el('td', {class: 'num', text: f(r.E_reference_hartree, 10)}),
+        el('td', {class: 'num', text: e(r.d_hartree)}),
+        el('td', {class: 'num', text: e(r.d_kcal)}),
+        el('td', {class: 'num', text: r.d_aimnet_default_hartree === undefined ? '-' : e(r.d_aimnet_default_hartree)})));
+      body.append(el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)));
+    }
+    out.push(el('details', {open: bad ? '' : null}, sum, body));
+  });
+  return out;
 }
 
 function comparisonView(c) {

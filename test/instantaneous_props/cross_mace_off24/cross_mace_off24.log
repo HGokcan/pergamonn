@@ -48,7 +48,7 @@ log file                       : cross_mace_off24.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 21:01:58 CET                           
+date                           : 2026-11-30 21:30:57 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -94,16 +94,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   2       2.155       0.101       1.077        4.7
+per input file                   2       2.715       0.104       1.358        3.8
   read molecules (SDF)           2       0.000       0.000       0.000        0.0
-  model load                     2       1.754       1.754       0.877       81.4
-  single points (batched)        2       0.299       0.299       0.149       13.9
+  model load                     2       2.299       2.299       1.149       84.7
+  single points (batched)        2       0.312       0.312       0.156       11.5
   write structures               2       0.001       0.001       0.000        0.0
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.155                  100.0
-whole run                                2.155                              100.0
+timed parts (self)                                   2.715                  100.0
+whole run                                2.715                              100.0
 
-total run time: 2.15 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.72 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

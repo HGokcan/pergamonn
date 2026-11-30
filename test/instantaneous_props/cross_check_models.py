@@ -17,6 +17,9 @@ Nothing is computed twice on the PergamoNN side: the energies come from the pick
 YAML runs wrote. The reference side loads the model itself, so the packages have to be
 installed (aimnet, mace-torch); a missing package is a SKIP, not a failure.
 
+Writes the table to the terminal and, for the dashboard, to cross_check.json next to this
+script (the dashboard shows it as its own section of the suite).
+
 Run from this folder, after the two YAML runs:
 
     python cross_check_models.py                      both groups
@@ -29,9 +32,11 @@ file into one call) and float32 arithmetic inside the AIMNet2 .pt models.
 """
 import argparse
 import glob
+import json
 import os
 import pickle
 import sys
+from datetime import datetime
 
 import numpy as np
 import yaml
@@ -138,12 +143,16 @@ def mace_reference(model_key, mols):
 
 # ---------------------------------------------------------------------------------------------
 def run_group(name, tol):
+    """Prints the comparison and returns the record of this group for the JSON."""
     print(f'\n[{name}]', flush=True)
+    group = {'test': name, 'package': None, 'model': None, 'label': None,
+             'tol_hartree': tol, 'rows': [], 'note': None}
     try:
         ours, label, indir, cfg = pergamonn_energies(name)
     except (FileNotFoundError, ValueError) as err:
         check(False, f'{name}: {err}')
-        return
+        group['note'] = str(err)
+        return group
     mols = molecules(indir)
     key = str(cfg.get('model_name'))
     if cfg.get('ensemble') is False:
@@ -163,10 +172,13 @@ def run_group(name, tol):
             ref_dflt = None
     except ImportError as err:
         print(f'  SKIP {pkg} is not installed ({err})', flush=True)
-        return
+        group['note'] = f'skipped: {pkg} is not installed'
+        return group
     except Exception as err:                                      # noqa: BLE001
         check(False, f'{name}: the {pkg} reference failed: {type(err).__name__}: {err}')
-        return
+        group['note'] = f'the {pkg} reference failed: {type(err).__name__}: {err}'
+        return group
+    group.update(package=pkg, model=key, label=label)
 
     print(f'  model {key} ({label}), reference: {pkg}')
     print(f'  {"molecule":22} {"PergamoNN (hartree)":>22} {"reference":>22} '
@@ -184,26 +196,45 @@ def run_group(name, tol):
                   f'{d * HARTREE2KCAL:12.6f}')
             check(abs(d) < tol, f'{stem}[{i}]: PergamoNN = {pkg} to {abs(d):.1e} hartree '
                                 f'({abs(d) * HARTREE2KCAL:.2e} kcal/mol, tolerance {tol:.0e})')
+            group['rows'].append({'file': stem, 'molecule': i, 'E_pergamonn_hartree': a,
+                                  'E_reference_hartree': b, 'd_hartree': d,
+                                  'd_kcal': d * HARTREE2KCAL, 'ok': bool(abs(d) < tol)})
         if ref_dflt is not None:
             worst = max(abs(x - y) for x, y in zip(ref[stem], ref_dflt[stem]))
+            for r in group['rows']:
+                if r['file'] == stem:
+                    r['d_aimnet_default_hartree'] = worst
             check(worst < tol, f'{stem}: the reference is the same with aimnet\'s own D3 cutoff '
                                f'(15 A) as with none ({worst:.1e} hartree): nothing in this '
                                f'molecule reaches the cutoff, so the comparison is about the '
                                f'model and not about the settings')
+    return group
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--tests', nargs='*', default=None, help=f'default: {" ".join(TESTS)}')
     ap.add_argument('--tol-hartree', type=float, default=TOL_HARTREE)
+    ap.add_argument('--json', default='cross_check.json',
+                    help='written next to this script, for the dashboard')
     a = ap.parse_args()
     names = a.tests or list(TESTS)
     bad = [n for n in names if n not in TESTS]
     if bad:
         sys.exit(f'unknown test(s) {bad}; choose from {TESTS}')
-    for name in names:
-        run_group(name, a.tol_hartree)
-    print(f'\nSUMMARY: {len(names)} group(s) checked, {len(FAILS)} failed check(s)', flush=True)
+    groups = [run_group(name, a.tol_hartree) for name in names]
+    rows = [r for g in groups for r in g['rows']]
+    worst = max((abs(r['d_hartree']) for r in rows), default=None)
+    out = {'generated': datetime.now().astimezone().isoformat(timespec='seconds'),
+           'summary': {'n_groups': len(groups), 'n_rows': len(rows),
+                       'n_ok': sum(r['ok'] for r in rows), 'n_failed_checks': len(FAILS),
+                       'tol_hartree': a.tol_hartree, 'max_abs_d_hartree': worst,
+                       'max_abs_d_kcal': worst * HARTREE2KCAL if worst is not None else None},
+           'groups': groups}
+    with open(os.path.join(HERE, a.json), 'w') as fh:
+        json.dump(out, fh, indent=1)
+    print(f'\nSUMMARY: {len(names)} group(s) checked, {len(FAILS)} failed check(s); '
+          f'written: {a.json}', flush=True)
     sys.exit(1 if FAILS else 0)
 
 

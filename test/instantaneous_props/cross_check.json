@@ -1,0 +1,72 @@
+{
+ "generated": "2026-11-30T21:31:05+01:00",
+ "summary": {
+  "n_groups": 2,
+  "n_rows": 4,
+  "n_ok": 4,
+  "n_failed_checks": 0,
+  "tol_hartree": 2e-06,
+  "max_abs_d_hartree": 6.960192422411637e-10,
+  "max_abs_d_kcal": 4.3675866863655006e-07
+ },
+ "groups": [
+  {
+   "test": "cross_aimnet2_2025_m0",
+   "package": "aimnetcentral (aimnet)",
+   "model": "aimnet2-2025:0",
+   "label": "aimnet2_2025_gas_0",
+   "tol_hartree": 2e-06,
+   "rows": [
+    {
+     "file": "ethanol",
+     "molecule": 0,
+     "E_pergamonn_hartree": -154.97009067922596,
+     "E_reference_hartree": -154.97009067922596,
+     "d_hartree": 0.0,
+     "d_kcal": 0.0,
+     "ok": true,
+     "d_aimnet_default_hartree": 0.0
+    },
+    {
+     "file": "water",
+     "molecule": 0,
+     "E_pergamonn_hartree": -76.398312137447,
+     "E_reference_hartree": -76.398312137447,
+     "d_hartree": 0.0,
+     "d_kcal": 0.0,
+     "ok": true,
+     "d_aimnet_default_hartree": 0.0
+    }
+   ],
+   "note": null
+  },
+  {
+   "test": "cross_mace_off24",
+   "package": "mace-torch",
+   "model": "mace-off24",
+   "label": "mace_off24_gas",
+   "tol_hartree": 2e-06,
+   "rows": [
+    {
+     "file": "ethanol",
+     "molecule": 0,
+     "E_pergamonn_hartree": -155.13911975912933,
+     "E_reference_hartree": -155.1391197584333,
+     "d_hartree": -6.960192422411637e-10,
+     "d_kcal": -4.3675866863655006e-07,
+     "ok": true
+    },
+    {
+     "file": "water",
+     "molecule": 0,
+     "E_pergamonn_hartree": -76.479751912633,
+     "E_reference_hartree": -76.4797519124159,
+     "d_hartree": -2.17099227484141e-10,
+     "d_kcal": -1.3623182205807863e-07,
+     "ok": true
+    }
+   ],
+   "note": null
+  }
+ ]
+}
