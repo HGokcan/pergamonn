@@ -201,6 +201,7 @@ class BindingSettings:
     epsilon: float = 1.0e-7                   # engine: ase, FixInternals projection threshold
     rotor_source: str = 'rdkit'               # torsions to hold: rdkit | openeye (licence)
     perform_mm_min: bool = True               # False: the inputs are already minimized
+    extract_pocket: bool = True               # False: the input PDB is the pocket already
     pocket_residues: list = field(default_factory=list)   # perform_mm_min: False -- the pocket
     protein_charge: object = None             # perform_mm_min: False -- charge of the pocket protein
     cofactor_charge: object = None            # ... of the cofactor(s); 0 without one
@@ -225,8 +226,10 @@ class BindingSettings:
 
     # filled by resolve()
     pair_list: list = field(default_factory=list)
+    pair_labels: list = field(default_factory=list)   # (results key, conformation no|None)
     pocket_keys: list = field(default_factory=list)   # (chain|None, resseq, icode) of pocket_residues
     cofactor_list: list = field(default_factory=list)   # [(resseq, resname, charge)] of the cofactors
+    given: set = field(default_factory=set)             # the keys the user actually gave
     picklefile: str = None
     torch_device: object = None
     gas_key: str = None
@@ -235,9 +238,11 @@ class BindingSettings:
     @classmethod
     def from_dict(cls, config, logfile=None):
         s = cls()
+        s.given = set(config or ())
         names = {f for f in cls.__dataclass_fields__ if f not in ('pair_list', 'picklefile', 'torch_device',
                                                                  'pocket_keys', 'cofactor_list',
-                                                                 'gas_key', 'warnings')}
+                                                                 'pair_labels', 'given', 'gas_key',
+                                                                 'warnings')}
         for key, value in (config or {}).items():
             # the results file used to be JSON: the old key names are still read
             k = {'Egas': None, 'egas': None, 'Esol': None, 'esol': None, 'do_qbc': None,
@@ -257,7 +262,7 @@ class BindingSettings:
     def resolve(self):
         try:
             for k in ('overwrite_pickle', 'ensemble', 'opt_in_pocket', 'only_inter', 'keep_water',
-                      'perform_mm_min',
+                      'perform_mm_min', 'extract_pocket',
                       'mm_verbose'):
                 setattr(self, k, _as_bool(getattr(self, k), k))
             for k in ('rcut', 'free_cutoff', 'fmax_pocket', 'frms_pocket', 'fmax_conformer',
@@ -283,11 +288,23 @@ class BindingSettings:
             raise BindingSettingsError('rotor_source: openeye, but OpenEye is not installed or '
                                        'not licensed (set OE_LICENSE, or use rotor_source: rdkit)')
         self.pocket_keys = parse_pocket_residues(self.pocket_residues, BindingSettingsError)
-        if not self.perform_mm_min and not self.pocket_keys:
+        if not self.perform_mm_min and self.extract_pocket and not self.pocket_keys:
             raise BindingSettingsError(
                 'perform_mm_min: False needs pocket_residues: without the MM step there is no '
                 'minimized complex to cut the pocket from, so the residues of the pocket have to '
-                'be given, e.g. pocket_residues: [A:101, A:102, 105]')
+                'be given, e.g. pocket_residues: [A:101, A:102, 105]. If the input PDB is already '
+                'the extracted pocket, set extract_pocket: False instead')
+        if not self.extract_pocket:
+            # the input IS the pocket: there is nothing to minimize and nothing to select
+            if self.perform_mm_min and 'perform_mm_min' in self.given:
+                self.warnings.append('extract_pocket: False and perform_mm_min: True cannot go '
+                                     'together (the input is the pocket, not the complex); '
+                                     'perform_mm_min is taken as False')
+            self.perform_mm_min = False
+            if self.pocket_keys:
+                self.warnings.append('pocket_residues is not used with extract_pocket: False: '
+                                     'the whole input PDB is the pocket; the list is ignored')
+                self.pocket_keys = []
         if not self.perform_mm_min:
             # what a clash does depends on whether the pocket is optimized with the ligand
             if self.opt_in_pocket:
@@ -466,7 +483,9 @@ class BindingSettings:
             raise BindingSettingsError(f'the protein names must be unique (they name the outputs; a '
                                        f'trailing "_protein" is dropped): {labels}')
         self.pair_list = pairs
-        if not self.perform_mm_min:                 # every input has to hold the given pocket
+        if not self.pair_labels:                    # one key per input file, as the file is named
+            self.pair_labels = [(protein_label(p[0]), None) for p in pairs]
+        if not self.perform_mm_min and self.extract_pocket:   # every input holds the given pocket
             from pergamonn_protein_tools import pocket as pk
             for pdb, _lig, _cof in pairs:
                 keys, missing, ambiguous = resolve_pocket_keys(pk.read_pdb(pdb), self.pocket_keys)
@@ -480,13 +499,14 @@ class BindingSettings:
         self.structures_dir = _under(self.savedir, self.structures_dir)
 
     def _conformation_pairs(self, d):
-        """perform_mm_min: False with inpdir -- <base>_protein_<n>.pdb + <base>_ligand_<n>.sdf.
+        """inpdir without the MM step -- <base>_protein_<n>.pdb + <base>_ligand_<n>.sdf.
 
         The inputs are conformations of ONE protein, so every file shares one <base>: a second
         base in the folder (bace next to tyk2) is an error, and so is a protein without its
         ligand file or a ligand file without its protein. The results are keyed <base>_<n>."""
         if not os.path.isdir(d):
             raise BindingSettingsError(f'inpdir does not exist: {d}')
+        mode = 'extract_pocket: False' if not self.extract_pocket else 'perform_mm_min: False'
         pat = re.compile(r'^(?P<base>.+)_protein_(?P<n>\d+)\.pdb$')
         lig_pat = re.compile(r'^(?P<base>.+)_ligands?_(?P<n>\d+)\.sdf$')
         prot, bases = {}, {}
@@ -494,15 +514,15 @@ class BindingSettings:
             m = pat.match(f)
             if not m:
                 raise BindingSettingsError(
-                    f'{f} does not follow the naming of perform_mm_min: False; every PDB of '
+                    f'{f} does not follow the naming of {mode}; every PDB of '
                     f'{os.path.basename(d)} must be <base>_protein_<n>.pdb (conformations of one '
                     f'protein, numbered)')
             prot[(m.group('base'), int(m.group('n')))] = os.path.join(d, f)
             bases.setdefault(m.group('base'), []).append(f)
         if not prot:
             raise BindingSettingsError(
-                f'no <base>_protein_<n>.pdb in {d}; perform_mm_min: False expects conformations of '
-                f'one protein: <base>_protein_1.pdb + <base>_ligand_1.sdf, _2, ...')
+                f'no <base>_protein_<n>.pdb in {d}; {mode} expects conformations of one protein: '
+                f'<base>_protein_1.pdb + <base>_ligand_1.sdf, _2, ...')
         ligs = {}
         for f in sorted(os.path.basename(x) for x in glob.glob(os.path.join(d, '*.sdf'))):
             m = lig_pat.match(f)
@@ -513,8 +533,8 @@ class BindingSettings:
             which = '; '.join(f'{b}: {", ".join(sorted(fs))}' for b, fs in sorted(bases.items()))
             raise BindingSettingsError(
                 f'{os.path.basename(d)} holds {len(bases)} different proteins ({which}). '
-                f'perform_mm_min: False takes conformations of ONE protein (the same pocket '
-                f'residues are cut from every input), so keep one <base> per folder')
+                f'{mode} takes conformations of ONE protein (the same pocket is used for every '
+                f'input), so keep one <base> per folder')
         lonely_p = sorted(k for k in prot if k not in ligs)
         lonely_l = sorted(k for k in ligs if k not in prot)
         if lonely_p or lonely_l:
@@ -524,7 +544,10 @@ class BindingSettings:
             for b, n in lonely_l:
                 msg.append(f'{os.path.basename(ligs[(b, n)])} has no {b}_protein_{n}.pdb')
             raise BindingSettingsError('unpaired input file(s): ' + '; '.join(msg))
-        return [(prot[k], ligs[k], None) for k in sorted(prot, key=lambda k: k[1])]
+        keys = sorted(prot, key=lambda k: k[1])
+        # one results key for the whole set: the conformations of one protein belong together
+        self.pair_labels = [(base, n) for base, n in keys]
+        return [(prot[k], ligs[k], None) for k in keys]
 
     def mm_settings(self):
         from pergamonn_mm.complex_min import MMSettings
@@ -629,11 +652,22 @@ class calc_binding:
             self.cpcm_fn = load_engrad_fn(CPCM_MODEL, s.torch_device)
             self.nb_fn = load_engrad_fn(CPCM_NB_MODEL, s.torch_device) if s.opt_in_pocket else None
             results = {}
-            for pair in s.pair_list:
-                stem = protein_label(pair[0])
+            for pair, (key, conf) in zip(s.pair_list, s.pair_labels):
                 print(f'\n{"=" * 90}\nprotein {os.path.basename(pair[0])}, ligands {os.path.basename(pair[1])}'
-                      + (f', cofactor {os.path.basename(pair[2])}' if pair[2] else ''), flush=True)
-                results[stem] = self.process_pair(*pair)
+                      + (f', cofactor {os.path.basename(pair[2])}' if pair[2] else '')
+                      + (f' -> {key}, conformation {conf}' if conf is not None else ''), flush=True)
+                block = self.process_pair(*pair, conformation=conf)
+                dest = results.setdefault(key, {})
+                for title, d in block.items():      # one key per protein: keep the titles apart
+                    name = title
+                    if name in dest:
+                        name = f'{title}_{conf}' if conf is not None else f'{title}_2'
+                        k = 2
+                        while name in dest:
+                            name, k = f'{title}_{conf}_{k}' if conf is not None else f'{title}_{k}', k + 1
+                        print(f'@ WARNING: the ligand title {title!r} is already in the results of '
+                              f'{key}; this one is kept as {name!r}', flush=True)
+                    dest[name] = d
             timings = benchmark.finish()
             results[benchmark.RESULTS_KEY] = timings
             self.write_pickle(results)
@@ -664,8 +698,11 @@ class calc_binding:
             'torsions to hold': s.rotor_source,
             'MM minimization': ('yes' if s.perform_mm_min else
                                 'no (perform_mm_min: False; the inputs are used as they are)'),
-            'pocket residues': (residue_text(s.pocket_keys, limit=8) if not s.perform_mm_min
-                                else f'from the ligands (rcut {s.rcut} + d)'),
+            'pocket extraction': ('yes' if s.extract_pocket else
+                                  'no (extract_pocket: False; the input PDB is the pocket)'),
+            'pocket residues': (f'from the ligands (rcut {s.rcut} + d)' if s.perform_mm_min else
+                                residue_text(s.pocket_keys, limit=8) if s.extract_pocket else
+                                'every residue of the input PDB'),
             **({'pocket charge': (f'{s.protein_charge:+d} (protein)'
                                   + (' + ' + ', '.join(f'{q:+d} ({nm} {no})'
                                                        for no, nm, q in s.cofactor_list)
@@ -745,6 +782,80 @@ class calc_binding:
             raise BindingSettingsError(' '.join(msg))
         return [(no, nm, q) for no, nm, q in s.cofactor_list]
 
+    def _pair_as_pocket(self, protein_pdb, ligands_sdf, stem, mols, names, res, ok):
+        """extract_pocket: False -- the input PDB is the pocket; the run starts at the energies.
+
+        No MM, no selection: every residue of the file is the pocket. Open backbone atoms are
+        capped here if the user has not capped them (H, or ACE / NME residues), the charge is
+        protein_charge + the declared cofactor charges, and the poses are used as they are."""
+        from pergamonn_protein_tools import pocket as pk
+        from rdkit import Chem
+        s = self.settings
+        benchmark.stage('STEP 0-2 skipped: the input is the pocket')
+        ref = pk.read_pdb(protein_pdb)
+        pdb = os.path.basename(protein_pdb)
+        print(f'STEP 0-2 skipped (extract_pocket: False): {pdb} is taken as the pocket, '
+              f'{len(ref.residues)} residue(s), {len(ref)} atoms', flush=True)
+        open_atoms = pk.open_backbone(ref)
+        if open_atoms:
+            ref, caps = pk.cap_structure(ref, open_atoms)
+            print(f'@ WARNING: {pdb} has {len(caps)} open backbone atom(s) (no H and no ACE / NME '
+                  f'next to them): PERGAMONN capped them with hydrogens at '
+                  f'{", ".join(t for _i, t in caps[:6])}'
+                  f'{" ..." if len(caps) > 6 else ""}. The capped pocket is what the models see '
+                  f'and what is written to the structures; cap the input yourself if you want '
+                  f'other caps (ACE / NME)', flush=True)
+        else:
+            caps = []
+            print(f'{pdb}: the backbone is capped already (H, or ACE / NME); nothing added',
+                  flush=True)
+        sel = pk.PocketSelection([tuple(r[:3]) for r in ref.residues],
+                                 (ref.xyz.min(0) + ref.xyz.max(0)) / 2, None, None, None,
+                                 len(ref.residues))
+        cof_list = self._check_pocket_residues(ref, sel, protein_pdb)
+        q_cof = sum(q for _, _, q in cof_list)
+        # the same cross-check as the other route: the residue names against protein_charge
+        ss = set()
+        for i, j in pk.inter_residue_bonds(ref):
+            if ref.element[i] == 'S' and ref.element[j] == 'S':
+                ss.update((int(ref.res_index[i]), int(ref.res_index[j])))
+        declared = {(no, nm) for no, nm, _q in cof_list}
+        derived = sum(pk.residue_charge(ref, r, ss_bonded=r in ss)
+                      for r in range(len(ref.residues))
+                      if (ref.residues[r][1], ref.residues[r][3].strip().upper()) not in declared)
+        if derived != int(s.protein_charge):
+            print(f'@ WARNING: protein_charge {s.protein_charge:+d}, but the residue names of '
+                  f'{pdb} add up to {derived:+d} (ASP/GLU/LYS/ARG/HIS/CYS protonation, termini, '
+                  f'ions). The given value is used; check the protonation of the input pocket if '
+                  f'that is not what you expect', flush=True)
+        pocket = pk.Pocket(ref, int(s.protein_charge) + q_cof,
+                           [tuple(r[:4]) for r in ref.residues], caps, sel.centre,
+                           None, None, None, len(ref.residues))
+        print(f'pocket: {len(ref)} atoms, charge {pocket.charge:+d} '
+              f'(protein_charge {s.protein_charge:+d}'
+              + (f' + cofactor_charge {q_cof:+d}' if cof_list else '')
+              + f'), {len(caps)} cap(s) added', flush=True)
+        cofactors = [{'resname': nm, 'charge': q,
+                      'n_atoms': int(sum(1 for x in ref.resname if x.strip().upper() == nm))}
+                     for _no, nm, q in cof_list]
+        free_keys = set()
+        if s.opt_in_pocket:                 # the free side chains, around the poses themselves
+            centre, _rad, d, _p1, _p2 = pk.ligand_sphere(
+                [mols[i].GetConformer().GetPositions() for i in ok], 0.0)
+            fr, _ = pk.select_residues(ref, centre, s.free_cutoff + d, extend=0, fill_gap=0,
+                                       keep_water=s.keep_water)
+            free_keys = {tuple(ref.residues[r][:3]) for r in fr}
+            print(f'       free side chains: {len(free_keys)} residue(s) within R = '
+                  f'{s.free_cutoff + d:.2f} A of the poses (free_cutoff {s.free_cutoff} + d)',
+                  flush=True)
+        data = {}
+        for i in ok:
+            data[i] = {'mm': None, 'full': ref, 'pocket': pocket, 'cofactors': cofactors,
+                       'lig_xyz': np.asarray(mols[i].GetConformer().GetPositions()),
+                       'lig_charge': Chem.GetFormalCharge(mols[i])}
+        return self._finish_pair(stem, ligands_sdf, mols, names, res, ok, data, sel, None,
+                                 free_keys, {nm for _no, nm, _q in cof_list})
+
     def _pair_without_mm(self, protein_pdb, ligands_sdf, stem, mols, names, res, ok):
         """perform_mm_min: False -- the input protein and poses are used as they are.
 
@@ -803,7 +914,7 @@ class calc_binding:
                                  set(), set())
 
     # -----------------------------------------------------------------------------------------
-    def process_pair(self, protein_pdb, ligands_sdf, cofactor_sdf):
+    def process_pair(self, protein_pdb, ligands_sdf, cofactor_sdf, conformation=None):
         from pergamonn_mm.complex_min import AMINO, ComplexMinimizer, MMError, read_sdf
         from pergamonn_protein_tools import pocket as pk
         from rdkit import Chem
@@ -813,6 +924,7 @@ class calc_binding:
         mols, titles = read_sdf(ligands_sdf)
         names = _unique(titles)
         res = {n: {'errors': []} for n in names}
+        self._conformation = conformation           # written into every block of this pair
         ok = [i for i, m in enumerate(mols) if m is not None]
         for i, m in enumerate(mols):
             if m is None:
@@ -822,6 +934,8 @@ class calc_binding:
         ok = [i for i in ok if not res[names[i]]['errors']]
         if not ok:
             return res
+        if not s.extract_pocket:
+            return self._pair_as_pocket(protein_pdb, ligands_sdf, stem, mols, names, res, ok)
         if not s.perform_mm_min:
             return self._pair_without_mm(protein_pdb, ligands_sdf, stem, mols, names, res, ok)
 
@@ -1195,24 +1309,24 @@ class calc_binding:
         e_pl, e_p, e_l = d['E_PL'], d['E_P'], d['E_L']
         e_int = e_pl - e_p - e_l
         out.update({'E_PL_gas_hartrees': e_pl, 'E_P_gas_hartrees': e_p, 'E_L_gas_hartrees': e_l})
-        if not s.only_inter:
-            e_cpcm = d['E_L_cpcm']
-            loc = d['local']
-            e_loc = loc['energy']
-            out['E_L_cpcm_hartrees'] = e_cpcm
-            out['E_L_local_min_cpcm_hartrees'] = e_loc
+        # the block has the same keys whatever the settings: a step that did not run gives None
+        loc = d.get('local') or {}
+        e_cpcm = d.get('E_L_cpcm') if not s.only_inter else None
+        e_loc = loc.get('energy') if not s.only_inter else None
+        out['E_L_cpcm_hartrees'] = e_cpcm
+        out['E_L_local_min_cpcm_hartrees'] = e_loc
         out['E_interaction_gas_hartrees'] = e_int
         out['E_interaction_gas_kcal'] = _kcal(e_int)
+        e_des = e_l - e_cpcm if e_cpcm is not None else None
+        e_conf = e_cpcm - e_loc if (e_cpcm is not None and e_loc is not None) else None
+        proxy = e_int + e_des + e_conf if (e_des is not None and e_conf is not None) else None
+        out['E_desolvation_hartrees'] = e_des
+        out['E_desolvation_kcal'] = _kcal(e_des)
+        out['E_conformation_hartrees'] = e_conf
+        out['E_conformation_kcal'] = _kcal(e_conf)
+        out['E_binding_proxy_hartrees'] = proxy
+        out['E_binding_proxy_kcal'] = _kcal(proxy)
         if not s.only_inter:
-            e_des = e_l - e_cpcm
-            e_conf = e_cpcm - e_loc if e_loc is not None else None
-            out['E_desolvation_hartrees'] = e_des
-            out['E_desolvation_kcal'] = _kcal(e_des)
-            out['E_conformation_hartrees'] = e_conf
-            out['E_conformation_kcal'] = _kcal(e_conf)
-            proxy = e_int + e_des + e_conf if e_conf is not None else None
-            out['E_binding_proxy_hartrees'] = proxy
-            out['E_binding_proxy_kcal'] = _kcal(proxy)
             if e_conf is not None and _kcal(e_conf) < -0.01:
                 d.setdefault('notes', []).append(
                     f'E_conformation {_kcal(e_conf):.3f} kcal/mol < 0: the local minimum is above the bound '
@@ -1226,10 +1340,18 @@ class calc_binding:
                           'L': mol.GetNumAtoms()}
         out['models'] = {'gas': s.gas_key, 'cpcm': CPCM_MODEL,
                          **({'pocket_optimization': CPCM_NB_MODEL} if s.opt_in_pocket else {})}
-        rmsd_key = 'heavy_atom_rmsd_to_mm_A' if s.perform_mm_min else 'heavy_atom_rmsd_to_input_A'
-        out['bound'] = {'method': 'pocket optimization' if s.opt_in_pocket else 'restrained minimization',
-                        'engine': s.engine, 'converged': b.get('converged'), 'fmax_eV_per_A': b.get('fmax'),
-                        rmsd_key: _rmsd(b['positions'][heavy], d['lig_xyz'][heavy])}
+        out['bound'] = {
+            'method': 'pocket optimization' if s.opt_in_pocket else 'restrained minimization',
+            'engine': s.engine,
+            'converged': b.get('converged'),
+            'fmax_eV_per_A': b.get('fmax'),
+            'heavy_atom_rmsd_A': _rmsd(b['positions'][heavy], d['lig_xyz'][heavy]),
+            # what that RMSD is measured against: the MM pose, or the input pose
+            'rmsd_reference': 'MM-minimized pose' if s.perform_mm_min else 'input pose',
+            'n_torsions_held': None, 'torsion_max_dev_deg': None, 'ase_epsilon': None,
+            'n_free_pocket_atoms': None, 'max_move_free_pocket_atoms_A': None,
+            'max_move_frozen_pocket_atoms_A': None,
+        }
         if s.opt_in_pocket:
             move = np.linalg.norm(np.asarray(d['pocket_xyz']) - p.xyz, axis=1)
             fm = d['free_mask']
@@ -1250,11 +1372,12 @@ class calc_binding:
                     f'restrain_tol_deg {s.restrain_tol_deg}'
                     + (f' (ASE needed epsilon {b["epsilon"]:.0e}; engine: batched holds them '
                        f'exactly)' if s.engine == 'ase' and b.get('epsilon') else ''))
-        if not s.only_inter:
-            loc = d['local']
-            out['local_min'] = {'converged': loc['converged'], 'fmax_eV_per_A': loc['fmax'],
-                                'heavy_atom_rmsd_to_bound_A': (_rmsd(loc['positions'][heavy], b['positions'][heavy])
-                                                               if loc['positions'] is not None else None)}
+        out['local_min'] = {
+            'converged': loc.get('converged'),
+            'fmax_eV_per_A': loc.get('fmax'),
+            'heavy_atom_rmsd_to_bound_A': (_rmsd(loc['positions'][heavy], b['positions'][heavy])
+                                           if loc.get('positions') is not None else None),
+        }
         mm = d['mm']
         # the cofactors that ended up inside the pocket: they are part of P
         cof = [c for c in d['cofactors'] if c['n_atoms']]
@@ -1262,23 +1385,22 @@ class calc_binding:
         n_cof = sum(c['n_atoms'] for c in cof)
         out['mm'] = {
             'performed': mm is not None,
-            'charge_method': mm['charge_method'] if mm else NO_COFACTOR,
-            'platform': mm['platform'] if mm else NO_COFACTOR,
+            'charge_method': mm['charge_method'] if mm else None,
+            'platform': mm['platform'] if mm else None,
+            'cofactor': NO_COFACTOR,                        # the cofactor SDF, filled in once written
+            'cofactor_charge': q_cof if cof else NO_COFACTOR,
             'protein_charge': int(p.charge) - q_cof,        # pocket charge without the cofactors
             'N_protein_atoms': len(p.structure) - n_cof,
+            'N_cofactor_atoms': n_cof if cof else NO_COFACTOR,
         }
-        if cof or mm is not None:                           # no cofactor keys when there is none
-            out['mm'].update({
-                'cofactor': NO_COFACTOR,                    # the cofactor SDF, filled in once written
-                'cofactor_charge': q_cof if cof else NO_COFACTOR,
-                'N_cofactor_atoms': n_cof if cof else NO_COFACTOR,
-            })
         out['pocket'] = {k: v for k, v in p.summary().items() if k not in ('n_caps', 'charge')}
         out['pocket']['rcut_A'] = sel.rcut
-        out['pocket']['selection'] = ('ligand sphere (rcut + d)' if s.perform_mm_min
-                                      else 'pocket_residues')
-        if not s.perform_mm_min:
-            out['pocket']['residues'] = [f'{c}:{q}{i}' for c, q, i in sel.keys]
+        out['pocket']['selection'] = ('ligand sphere (rcut + d)' if s.perform_mm_min else
+                                      'pocket_residues' if s.extract_pocket else
+                                      'the input PDB is the pocket (extract_pocket: False)')
+        out['pocket']['residues'] = [f'{c}:{q}{i}' for c, q, i in sel.keys]
+        out['pocket']['caps_added'] = len(p.caps)
+        out['conformation'] = getattr(self, '_conformation', None)   # <n> of a numbered input
         out['notes'] = d.get('notes', [])
         return out
 

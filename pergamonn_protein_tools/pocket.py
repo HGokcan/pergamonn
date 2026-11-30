@@ -253,6 +253,88 @@ def select_residues(s, centre, radius, bonds=None, extend=1, fill_gap=3, keep_wa
     return sorted(inside), sorted(direct)
 
 
+def bonded_neighbours(s):
+    """{atom index: [bonded atom indices]} from distances, hydrogens included."""
+    from scipy.spatial import cKDTree
+    out = {i: [] for i in range(len(s))}
+    keep = [i for i, e in enumerate(s.element) if e not in METALS and s.resname[i] not in WATER]
+    if len(keep) < 2:
+        return out
+    idx = np.array(keep, dtype=np.int64)
+    tree = cKDTree(s.xyz[idx])
+    rmax = 2 * max(COV_RADII.values()) + BOND_TOL
+    for a, b in tree.query_pairs(rmax, output_type='ndarray'):
+        i, j = int(idx[a]), int(idx[b])
+        cut = COV_RADII.get(s.element[i], 0.77) + COV_RADII.get(s.element[j], 0.77) + BOND_TOL
+        if np.linalg.norm(s.xyz[i] - s.xyz[j]) <= cut:
+            out[i].append(j)
+            out[j].append(i)
+    return out
+
+
+def open_backbone(s):
+    """Backbone N and C atoms of protein residues whose peptide neighbour is missing.
+
+    A pocket that was cut by hand has dangling backbone atoms: the N of the first residue of a
+    fragment lost the C before it, the C of the last one lost the N after it. Both end up with
+    two bonds instead of three, which is what this looks for, so a fragment that is already
+    capped -- an extra H on the N or the C, or an ACE / NME residue next to it -- is not
+    reported. Returns [(atom index, element)]."""
+    nb = bonded_neighbours(s)
+    out = []
+    for i, nm in enumerate(s.name):
+        if s.resname[i].strip().upper() not in AMINO or nm.strip() not in ('N', 'C'):
+            continue
+        if len(nb[i]) < 3:
+            out.append((i, s.element[i]))
+    return out
+
+
+def cap_structure(s, atoms=None):
+    """A copy of `s` with one H added to every open backbone atom (open_backbone).
+
+    The H sits where the missing atom was, estimated as the direction opposite the atom's
+    other bonds, at the X-H distance of CAP_BOND (N-H 1.01 A, C-H 1.09 A). Returns
+    (structure, caps) with caps = [(index in the new structure, residue text)]; an empty list
+    means the input needed nothing."""
+    todo = open_backbone(s) if atoms is None else atoms
+    if not todo:
+        return s, []
+    nb = bonded_neighbours(s)
+    add = {}
+    for i, el in todo:
+        if el not in CAP_BOND:
+            raise PocketError(f'cannot cap {s.name[i]} of {s.resname[i]} '
+                              f'{s.chain[i]}{s.resseq[i]}{s.icode[i]}: no X-H distance for {el}')
+        if nb[i]:
+            v = -sum((s.xyz[j] - s.xyz[i]) / np.linalg.norm(s.xyz[j] - s.xyz[i]) for j in nb[i])
+            n = np.linalg.norm(v)
+            v = v / n if n > 1e-6 else np.array([0.0, 0.0, 1.0])
+        else:
+            v = np.array([0.0, 0.0, 1.0])
+        add.setdefault(int(s.res_index[i]), []).append((i, el, s.xyz[i] + CAP_BOND[el] * v))
+
+    rec, name, resn, ch, seq, ic, el_, xyz, src, caps = [], [], [], [], [], [], [], [], [], []
+    for r, (chain, rs, icode, rname, atoms_of_r) in enumerate(s.residues):
+        used = {s.name[i].strip() for i in atoms_of_r}
+        for i in atoms_of_r:
+            rec.append(s.record[i]); name.append(s.name[i]); resn.append(rname); ch.append(chain)
+            seq.append(rs); ic.append(icode); el_.append(s.element[i]); xyz.append(s.xyz[i])
+            src.append(i)
+        for i, e, h in add.get(r, []):
+            base, k = 'HX' + e[0], 2
+            nm = base
+            while nm in used:
+                nm, k = f'{base}{k}', k + 1
+            used.add(nm)
+            rec.append(s.record[i]); name.append(nm); resn.append(rname); ch.append(chain)
+            seq.append(rs); ic.append(icode); el_.append('H'); xyz.append(h); src.append(-1)
+            caps.append((len(name) - 1, f'{s.name[i].strip()} of {rname} {chain}{rs}{icode}'))
+    sub = Structure(rec, name, resn, ch, seq, ic, el_, np.array(xyz, dtype=float),
+                    source=src).build_residues()
+    return sub, caps
+
+
 # ---------------------------------------------------------------------------------------------
 # charges of residues
 # ---------------------------------------------------------------------------------------------

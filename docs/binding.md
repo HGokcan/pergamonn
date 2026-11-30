@@ -137,8 +137,44 @@ cofactor the results hold no cofactor keys at all.
 | cofactor | a cofactor SDF is refused in this mode (its charge would need the MM parametrization). Keep the cofactor in the minimized PDB and name its residue in `pocket_residues` |
 | the results | `mm.performed: False`, with `charge_method` and `platform` `None`, and the bound conformation is compared with the input pose (`heavy_atom_rmsd_to_input_A` instead of `heavy_atom_rmsd_to_mm_A`) |
 
-**The file names in this mode.** With `inpdir`, the inputs are conformations of **one** protein,
-numbered, and each protein has its own ligand file:
+### The input is already the pocket (`extract_pocket: False`)
+
+If the PDB you give **is** the extracted pocket, `extract_pocket: False` starts the run at the
+energies: no MM step, no selection, STEP 0 to 2 are skipped and every residue of the file is
+the pocket.
+
+```yaml
+extract_pocket: False      # the input PDB is the pocket
+protein_charge: 2          # still required
+```
+
+- `perform_mm_min` is taken as `False` (the input is a pocket, not a complex); saying
+    `perform_mm_min: True` as well gets a warning and is overruled. All the checks of that mode
+    apply, and the same skip-MM warning is logged.
+- `pocket_residues` is not needed and is ignored with a warning if given.
+- `protein_charge` is required, the cofactor keys are needed only if the pocket holds a
+    cofactor, and the residue check runs over the whole file — so a non-protein residue stops
+    the run until it is declared, exactly as above. The residue-name cross-check of
+    `protein_charge` runs too.
+- **Caps.** PERGAMONN checks whether the backbone is capped: a backbone `N` or `C` of a protein
+    residue with only two bonds lost its peptide neighbour. An extra H there, or an `ACE` /
+    `NME` residue next to it, counts as capped and nothing is touched. Anything still open is
+    capped with a hydrogen (N–H 1.01 Å, C–H 1.09 Å, placed where the missing atom was), and the
+    log says how many and where:
+
+    > `@ WARNING: bare_protein_1.pdb has 14 open backbone atom(s) (no H and no ACE / NME next to
+    > them): PERGAMONN capped them with hydrogens at N of LYS A898, C of TYR A916, ... The capped
+    > pocket is what the models see and what is written to the structures; cap the input yourself
+    > if you want other caps (ACE / NME)`
+
+    The number ends up in the results as `pocket.caps_added`, and `pocket.selection` reads
+    `the input PDB is the pocket (extract_pocket: False)`.
+- With `opt_in_pocket: True` the free side chains are chosen around the poses themselves
+    (`free_cutoff` + half the pose-box diagonal), since there is no selection sphere.
+
+**The file names in both modes.** `perform_mm_min: False` and `extract_pocket: False` read
+`inpdir` the same way: the inputs are conformations of **one** protein (whole complexes in the
+first case, pockets in the second), numbered, each with its own ligand file:
 
 ```
 tyk2_protein_1.pdb   tyk2_ligand_1.sdf
@@ -146,8 +182,11 @@ tyk2_protein_2.pdb   tyk2_ligand_2.sdf
 tyk2_protein_3.pdb   tyk2_ligand_3.sdf
 ```
 
-The results are keyed `tyk2_1`, `tyk2_2`, `tyk2_3`. These are errors, not warnings, because
-each of them would otherwise compare numbers that are not comparable:
+All of them land under **one** results key, `tyk2`, like any other protein, and each ligand
+block says which conformation it came from in `conformation` (`1`, `2`, `3`; `None` when the
+input was not numbered). A ligand title that appears in more than one conformation is kept
+apart by a suffix (`jmc_23`, `jmc_23_2`, `jmc_23_3`) and the log says so. These are errors, not
+warnings, because each of them would otherwise compare numbers that are not comparable:
 
 - a second protein in the folder (`bace_protein_1.pdb` next to `tyk2_protein_1.pdb`): the
     message names both sets of files. One `<base>` per folder;
@@ -276,6 +315,7 @@ MM step can run on the CPU while the NNP runs on a GPU.
 | `free_cutoff` | `opt_in_pocket`: free side chains within this sphere (Å, + d) | `3.0` |
 | `fmax_pocket`, `frms_pocket` | `opt_in_pocket`: convergence of the free atoms (eV/Å) | `0.01`, `0.005` |
 | `perform_mm_min` | run the MM minimization; `False`: the inputs are already minimized | `True` |
+| `extract_pocket` | cut the pocket out of the input; `False`: the input PDB is the pocket (implies `perform_mm_min: False`) | `True` |
 | `pocket_residues` | `perform_mm_min: False`: the residues of the pocket, e.g. `[A:896, 900]` | — (required then) |
 | `protein_charge` | `perform_mm_min: False`: charge of the protein residues of the pocket | — (required then) |
 | `cofactor_residue_no`, `cofactor_residue_name` | `perform_mm_min: False`: the cofactor residue in the PDB (both, or lists of both) | `None` |
@@ -331,15 +371,22 @@ results
 | `E_binding_proxy_hartrees` / `_kcal` | the sum of the three |
 | `ligand_charge`, `pocket_charge`, `n_atoms` | charges, and the atom counts of PL, P and L |
 | `models` | the models used (gas, cpcm, and the pocket model with `opt_in_pocket`) |
-| `bound` | `method`, `engine`, `converged`, `fmax_eV_per_A`, `heavy_atom_rmsd_to_mm_A`, and either `n_torsions_held` / `torsion_max_dev_deg` / `ase_epsilon`, or `n_free_pocket_atoms` / `max_move_free_pocket_atoms_A` / `max_move_frozen_pocket_atoms_A` |
+| `bound` | `method`, `engine`, `converged`, `fmax_eV_per_A`, `heavy_atom_rmsd_A`, `rmsd_reference` (`MM-minimized pose` or `input pose`), `n_torsions_held`, `torsion_max_dev_deg`, `ase_epsilon`, `n_free_pocket_atoms`, `max_move_free_pocket_atoms_A`, `max_move_frozen_pocket_atoms_A` |
+| `conformation` | the `<n>` of a numbered input, `None` otherwise |
 | `local_min` | `converged`, `fmax_eV_per_A`, `heavy_atom_rmsd_to_bound_A` |
 | `mm` | `performed` (`False` with `perform_mm_min: False`, and then `charge_method` and `platform` are `None`), `charge_method`, `platform`, `cofactor` (the SDF, or `None`), `cofactor_charge`, `protein_charge`, `N_protein_atoms`, `N_cofactor_atoms` |
 | `pocket` | `rcut_A`, `d_A`, `R_sphere_A`, `centre`, `n_residues`, `n_residues_in_sphere`, `n_atoms`, `selection` (`ligand sphere (rcut + d)` or `pocket_residues`; then the three sphere values are `None` and `residues` lists the pocket) |
 | `files` | the structures written for this ligand, relative to `savedir` |
 | `notes`, `errors` | warnings about this ligand, and what went wrong |
 
-With `only_inter: True` the desolvation, conformation and proxy keys, and `local_min`, are
-absent.
+**Every block has the same keys, whatever the settings.** A step that did not run leaves its
+values `None` rather than dropping the key: with `only_inter: True` the desolvation,
+conformation and proxy energies and the whole `local_min` block are `None`; with
+`opt_in_pocket: False` the three pocket-movement keys of `bound` are `None` and the torsion
+keys are filled, and the other way round; `ase_epsilon` is `None` unless `engine: ase`; the
+three cofactor keys of `mm` are `None` without a cofactor; `rcut_A`, `d_A` and `R_sphere_A` are
+`None` when the pocket was not chosen from a sphere. So one reader works for every mode, and
+`mm.performed`, `pocket.selection` and `conformation` say which one produced the file.
 
 A ligand that failed keeps its block with the reason in `errors` and without the blocks that
 were never reached. `pocket` is the same sphere for every ligand of one input file, so those

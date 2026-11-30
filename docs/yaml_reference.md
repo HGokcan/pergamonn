@@ -154,6 +154,7 @@ with `opt_in_pocket: True`.
 | `ase_optimizer` | `lbfgs` / `bfgs` | `lbfgs` | `engine: ase`: the ASE optimizer, for the ligand and the pocket alike |
 | `rotor_source` | `rdkit` / `openeye` | `rdkit` | which toolkit finds the torsions held in STEP 3 |
 | `perform_mm_min` | bool | `True` | `False`: the inputs are already minimized, no OpenMM is used ([Binding](binding.md#inputs-that-are-already-minimized-perform_mm_min-false)) |
+| `extract_pocket` | bool | `True` | `False`: the input PDB is the pocket already; implies `perform_mm_min: False`, and open backbone atoms are capped with H |
 | `pocket_residues` | list | — | the pocket with `perform_mm_min: False`: `[A:896, A:897, 900]`. Required then, ignored (with a warning) otherwise |
 | `protein_charge` | int | — | `perform_mm_min: False`: charge of the protein residues of the pocket. Required then |
 | `cofactor_residue_no` | int / list | `None` | `perform_mm_min: False`: the cofactor's residue number(s) in the PDB |
