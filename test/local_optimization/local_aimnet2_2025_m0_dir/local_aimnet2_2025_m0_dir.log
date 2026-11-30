@@ -49,7 +49,7 @@ log file                       : local_aimnet2_2025_m0_dir.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:12:13 CET                           
+date                           : 2026-11-30 21:52:48 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -85,31 +85,31 @@ Warp 1.19.0 initialized:
      "cpu"      : "arm"
    Kernel cache:
      /Users/gokcan/Library/Caches/warp/1.19.0
-Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 20:12:15
+Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 21:52:52
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     50  converged    0  active    1  failed   0  max fmax(active) 0.04123      0.4 s
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.04123      0.5 s
   step    100  converged    0  active    1  failed   0  max fmax(active) 0.06712      0.9 s
   step    150  converged    0  active    1  failed   0  max fmax(active) 0.02957      1.3 s
   step    200  converged    0  active    1  failed   0  max fmax(active) 0.00564      1.7 s
   step    250  converged    0  active    1  failed   0  max fmax(active) 0.00990      2.1 s
   step    286  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.4 s
-Finished at 20:12:18: 1/1 converged, 0 failed, 2.4 s
+Finished at 21:52:54: 1/1 converged, 0 failed, 2.5 s
 
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/ethanol.sdf
 
 --- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
-Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 20:12:18
+Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 21:52:54
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   step     50  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.2 s
-Finished at 20:12:18: 1/1 converged, 0 failed, 0.2 s
+Finished at 21:52:54: 1/1 converged, 0 failed, 0.2 s
 
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/water.sdf
 
 --- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
-Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 20:12:18
+Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 21:52:54
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   step     23  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.1 s
-Finished at 20:12:18: 1/1 converged, 0 failed, 0.1 s
+Finished at 21:52:54: 1/1 converged, 0 failed, 0.1 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/local_aimnet2_2025_m0_dir/local_aimnet2_2025_m0_dir.pkl
 
@@ -121,16 +121,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         3       4.673       0.009       1.558        0.2
-  model load                           3       1.936       1.936       0.645       41.4
-  optimization (batched)               3       2.724       0.051       0.908        1.1
-    model calls in the optimizer     362       2.673       2.673       0.007       57.2
-  write structures                     3       0.005       0.005       0.002        0.1
+per input file                         3       4.960       0.014       1.653        0.3
+  model load                           3       2.219       2.219       0.740       44.7
+  optimization (batched)               3       2.723       0.051       0.908        1.0
+    model calls in the optimizer     362       2.672       2.672       0.007       53.9
+  write structures                     3       0.004       0.004       0.001        0.1
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                         4.673                  100.0
-whole run                                      4.674                              100.0
+timed parts (self)                                         4.960                  100.0
+whole run                                      4.960                              100.0
 
-total run time: 4.67 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 4.96 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

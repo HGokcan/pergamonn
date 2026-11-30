@@ -7,8 +7,10 @@
 #
 # Steps: self_test_local_opt.py (batched optimizer on model potentials, no NNP), every *.yaml
 # (--calc opt, local) -- each batched YAML followed by its *_ase.yaml twin, if there is one --
-# then check_results.py (converged, fmax) and compare_engines.py (batched vs ASE: energy and
-# structure of the same local minima).
+# then check_results.py (converged, fmax), compare_engines.py (batched vs ASE: energy and
+# structure of the same local minima) and cross_check_opt.py (PergamoNN vs aimnetcentral and
+# mace-torch: the package's energy of the converged structure, and an independent ASE
+# optimization that has to reach the same minimum).
 # QUICK=1 skips the MACE runs (the MACE models are slow on a CPU).
 cd "$(dirname "$0")" || exit 1
 SUITE_TITLE="PERGAMONN local optimization tests (aimnet2-2025 member 0, MACE)"
@@ -35,5 +37,16 @@ run_checks
 if [ ${#ASE_RAN[@]} -gt 0 ]; then
   run_step "compare_engines.py" "batched vs ASE on the same local minima" \
     "$PYTHON" ../compare_engines.py . --kind local --tests "${ASE_RAN[@]}"
+fi
+# the cross-checks against the packages that own the models, for the runs that produced results
+CROSS=()
+for t in "${RAN[@]}"; do
+  case "$t" in
+    local_aimnet2_2025_m0_dir|local_mace_off24_dir) CROSS+=("$t") ;;
+  esac
+done
+if [ ${#CROSS[@]} -gt 0 ]; then
+  run_step "cross_check_opt.py" "PergamoNN vs aimnetcentral / mace-torch (${CROSS[*]})" \
+    "$PYTHON" cross_check_opt.py --tests "${CROSS[@]}"
 fi
 suite_end

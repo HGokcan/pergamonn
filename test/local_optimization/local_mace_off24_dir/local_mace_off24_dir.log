@@ -49,7 +49,7 @@ log file                       : local_mace_off24_dir.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:12:21 CET                           
+date                           : 2026-11-30 21:52:57 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -87,33 +87,33 @@ processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/in
 
 --- mace_off24_gas (mace-off24) ---
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
-Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 20:12:23
+Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 21:52:59
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   step     50  converged    0  active    1  failed   0  max fmax(active) 0.08911     14.4 s
-  step    100  converged    0  active    1  failed   0  max fmax(active) 0.03208     28.6 s
-  step    150  converged    0  active    1  failed   0  max fmax(active) 0.02477     42.8 s
-  step    200  converged    0  active    1  failed   0  max fmax(active) 0.03902     57.0 s
-  step    250  converged    0  active    1  failed   0  max fmax(active) 0.02374     71.2 s
-  step    300  converged    0  active    1  failed   0  max fmax(active) 0.01028     85.4 s
-  step    327  converged    1  active    0  failed   0  max fmax(active) 0.00000     93.1 s
-Finished at 20:13:56: 1/1 converged, 0 failed, 93.4 s
+  step    100  converged    0  active    1  failed   0  max fmax(active) 0.03208     28.7 s
+  step    150  converged    0  active    1  failed   0  max fmax(active) 0.02477     43.1 s
+  step    200  converged    0  active    1  failed   0  max fmax(active) 0.03902     57.4 s
+  step    250  converged    0  active    1  failed   0  max fmax(active) 0.02374     71.8 s
+  step    300  converged    0  active    1  failed   0  max fmax(active) 0.01028     86.3 s
+  step    327  converged    1  active    0  failed   0  max fmax(active) 0.00000     94.0 s
+Finished at 21:54:34: 1/1 converged, 0 failed, 94.3 s
 
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/ethanol.sdf
 
 --- mace_off24_gas (mace-off24) ---
-Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 20:13:56
+Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 21:54:34
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     50  converged    0  active    1  failed   0  max fmax(active) 0.00472      4.6 s
-  step     53  converged    1  active    0  failed   0  max fmax(active) 0.00000      4.9 s
-Finished at 20:14:01: 1/1 converged, 0 failed, 5.0 s
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.00472      4.7 s
+  step     53  converged    1  active    0  failed   0  max fmax(active) 0.00000      5.0 s
+Finished at 21:54:39: 1/1 converged, 0 failed, 5.1 s
 
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/water.sdf
 
 --- mace_off24_gas (mace-off24) ---
-Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 20:14:01
+Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 21:54:39
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     29  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.9 s
-Finished at 20:14:02: 1/1 converged, 0 failed, 1.0 s
+  step     29  converged    1  active    0  failed   0  max fmax(active) 0.00000      1.0 s
+Finished at 21:54:40: 1/1 converged, 0 failed, 1.0 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/local_mace_off24_dir/local_mace_off24_dir.pkl
 
@@ -125,16 +125,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         3     100.717       0.009      33.572        0.0
-  model load                           3       1.390       1.390       0.463        1.4
-  optimization (batched)               3      99.318       0.085      33.106        0.1
-    model calls in the optimizer     412      99.233      99.233       0.241       98.5
-  write structures                     3       0.001       0.001       0.000        0.0
+per input file                         3     102.115       0.009      34.038        0.0
+  model load                           3       1.659       1.659       0.553        1.6
+  optimization (batched)               3     100.440       0.089      33.480        0.1
+    model calls in the optimizer     412     100.352     100.352       0.244       98.3
+  write structures                     3       0.006       0.006       0.002        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                       100.717                  100.0
-whole run                                    100.718                              100.0
+timed parts (self)                                       102.115                  100.0
+whole run                                    102.115                              100.0
 
-total run time: 1m 41s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 1m 42s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

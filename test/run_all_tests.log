@@ -1,76 +1,82 @@
 PERGAMONN: all test suites
-date          : 2026-11-30 21:30:50 CET
+date          : 2026-11-30 21:52:45 CET
 host          : Darwin arm64
 python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
 python arch   : arm64
 pergamonn     : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/pergamonn
-suites        : instantaneous_props
+suites        : local_optimization
 settings      : CLEAN=0 QUICK=0 ASE=1 DASHBOARD=1
 
 
 #################################################################################
-#  SUITE 1/1: instantaneous_props   (test_instant.sh, started 21:30:50)
+#  SUITE 1/1: local_optimization   (test_local_opt.sh, started 21:52:45)
 #################################################################################
 
-SUMMARY: 2 test(s) checked, 0 failed check(s)
-result        : PASS (exit code 0, 0 s) 2 test(s) checked, 0 failed check(s)
+SUMMARY: 3 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 3 test(s) checked, 0 failed check(s)
 =================================================================================
-cross_check_models.py: PergamoNN vs aimnetcentral / mace-torch (cross_aimnet2_2025_m0 cross_mace_off24)
-step          : cross_check_models.py
+cross_check_opt.py: PergamoNN vs aimnetcentral / mace-torch (local_aimnet2_2025_m0_dir local_mace_off24_dir)
+step          : cross_check_opt.py
     (previous line repeated 1 more times)
-[cross_aimnet2_2025_m0]
-[21:31:01] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+[local_aimnet2_2025_m0_dir]
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
      /Users/gokcan/Library/Caches/warp/1.19.0
-  model aimnet2-2025:0 (aimnet2_2025_gas_0), reference: aimnetcentral (aimnet)
-  molecule                  PergamoNN (hartree)              reference     difference     kcal/mol
-  ethanol[0]                    -154.9700906792        -154.9700906792       0.00e+00     0.000000
-  PASS  ethanol[0]: PergamoNN = aimnetcentral (aimnet) to 0.0e+00 hartree (0.00e+00 kcal/mol, tolerance 2e-06)
-  PASS  ethanol: the reference is the same with aimnet's own D3 cutoff (15 A) as with none (0.0e+00 hartree): nothing in this molecule reaches the cutoff, so the comparison is about the model and not about the settings
-  water[0]                       -76.3983121374         -76.3983121374       0.00e+00     0.000000
-  PASS  water[0]: PergamoNN = aimnetcentral (aimnet) to 0.0e+00 hartree (0.00e+00 kcal/mol, tolerance 2e-06)
-  PASS  water: the reference is the same with aimnet's own D3 cutoff (15 A) as with none (0.0e+00 hartree): nothing in this molecule reaches the cutoff, so the comparison is about the model and not about the settings
+  model aimnet2-2025:0 (aimnet2_2025_gas_0), reference: aimnetcentral (aimnet), fmax 0.003 eV/A
+  molecule                E PergamoNN (Ha)    E reference (Ha)     d (Ha)  dE min (kcal)  RMSD (A)
+  235719                   -834.1718206902     -834.1718206085  -8.17e-08         0.0002    0.0116
+  PASS  3nitrotyrosine/235719: the aimnetcentral (aimnet) energy of the optimized structure = PergamoNN to 8.2e-08 hartree (5.13e-05 kcal/mol, tolerance 2e-06)
+  PASS  3nitrotyrosine/235719: an independent aimnetcentral (aimnet) + ASE LBFGS optimization reaches the same minimum (dE +0.0002 kcal/mol < 0.1, heavy-atom RMSD 0.0116 A < 0.1)
+[22:00:27] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+  ethanol                  -154.9721348128     -154.9721348770   6.42e-08         0.0001    0.0002
+  PASS  ethanol/ethanol: the aimnetcentral (aimnet) energy of the optimized structure = PergamoNN to 6.4e-08 hartree (4.03e-05 kcal/mol, tolerance 2e-06)
+  PASS  ethanol/ethanol: an independent aimnetcentral (aimnet) + ASE LBFGS optimization reaches the same minimum (dE +0.0001 kcal/mol < 0.1, heavy-atom RMSD 0.0002 A < 0.1)
+  water                     -76.3983734808      -76.3983734931   1.23e-08         0.0000    0.0001
+  PASS  water/water: the aimnetcentral (aimnet) energy of the optimized structure = PergamoNN to 1.2e-08 hartree (7.70e-06 kcal/mol, tolerance 2e-06)
+  PASS  water/water: an independent aimnetcentral (aimnet) + ASE LBFGS optimization reaches the same minimum (dE +0.0000 kcal/mol < 0.1, heavy-atom RMSD 0.0001 A < 0.1)
 
-[cross_mace_off24]
-[21:31:03] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+[local_mace_off24_dir]
 /Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
   _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
 /Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/mace/calculators/mace.py:274: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
   torch.load(f=model_path, map_location=device)
 INFO:root:Using CPU
 INFO:root:Using head Default out of  ['Default']
-/Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/mace/calculators/mace.py:274: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
-  torch.load(f=model_path, map_location=device)
-INFO:root:Using CPU
-INFO:root:Using head Default out of  ['Default']
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
-  model mace-off24 (mace_off24_gas), reference: mace-torch
-  molecule                  PergamoNN (hartree)              reference     difference     kcal/mol
-  ethanol[0]                    -155.1391197591        -155.1391197584      -6.96e-10    -0.000000
-  PASS  ethanol[0]: PergamoNN = mace-torch to 7.0e-10 hartree (4.37e-07 kcal/mol, tolerance 2e-06)
-  water[0]                       -76.4797519126         -76.4797519124      -2.17e-10    -0.000000
-  PASS  water[0]: PergamoNN = mace-torch to 2.2e-10 hartree (1.36e-07 kcal/mol, tolerance 2e-06)
+  model mace-off24 (mace_off24_gas), reference: mace-torch, fmax 0.003 eV/A
+  molecule                E PergamoNN (Ha)    E reference (Ha)     d (Ha)  dE min (kcal)  RMSD (A)
+  235719                   -835.1024501952     -835.1024501629  -3.23e-08         0.0010    0.0149
+  PASS  3nitrotyrosine/235719: the mace-torch energy of the optimized structure = PergamoNN to 3.2e-08 hartree (2.03e-05 kcal/mol, tolerance 2e-06)
+  PASS  3nitrotyrosine/235719: an independent mace-torch + ASE LBFGS optimization reaches the same minimum (dE +0.0010 kcal/mol < 0.1, heavy-atom RMSD 0.0149 A < 0.1)
+[22:01:27] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+  ethanol                  -155.1410631344     -155.1410631357   1.27e-09         0.0000    0.0002
+  PASS  ethanol/ethanol: the mace-torch energy of the optimized structure = PergamoNN to 1.3e-09 hartree (7.96e-07 kcal/mol, tolerance 2e-06)
+  PASS  ethanol/ethanol: an independent mace-torch + ASE LBFGS optimization reaches the same minimum (dE +0.0000 kcal/mol < 0.1, heavy-atom RMSD 0.0002 A < 0.1)
+  water                     -76.4797622602      -76.4797622544  -5.83e-09         0.0000    0.0001
+  PASS  water/water: the mace-torch energy of the optimized structure = PergamoNN to 5.8e-09 hartree (3.66e-06 kcal/mol, tolerance 2e-06)
+  PASS  water/water: an independent mace-torch + ASE LBFGS optimization reaches the same minimum (dE +0.0000 kcal/mol < 0.1, heavy-atom RMSD 0.0001 A < 0.1)
 
-SUMMARY: 2 group(s) checked, 0 failed check(s); written: cross_check.json
-result        : PASS (exit code 0, 6 s) 2 group(s) checked, 0 failed check(s); written: cross_check.json
+SUMMARY: 2 group(s) checked, 0 failed check(s); written: cross_check_opt.json
+result        : PASS (exit code 0, 70 s) 2 group(s) checked, 0 failed check(s); written: cross_check_opt.json
 =================================================================================
-SUMMARY (4/4 passed, 0 skipped, total 16 s)
+SUMMARY (6/6 passed, 0 skipped, total 524 s)
          time  step
-PASS       6s  cross_aimnet2_2025_m0.yaml
-PASS       4s  cross_mace_off24.yaml
+PASS       0s  self_test_local_opt.py
+PASS       8s  local_aimnet2_2025_m0_dir.yaml
+PASS     104s  local_mace_off24_dir.yaml
+PASS     341s  local_mace_omol_0_dir.yaml
 PASS       0s  check_results.py
-PASS       6s  cross_check_models.py
+PASS      70s  cross_check_opt.py
 
-full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/test_instant.log
-suite result  : PASS (exit code 0, 17 s)
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/test_local_opt.log
+suite result  : PASS (exit code 0, 526 s)
 
 =================================================================================
-ALL SUITES (1/1 passed, total 17 s)
-PASS       17s  instantaneous_props        : 2 test(s) checked, 0 failed check(s)
+ALL SUITES (1/1 passed, total 526 s)
+PASS      526s  local_optimization         : 3 test(s) checked, 0 failed check(s)
 
 this log : /Users/gokcan/Documents/GitRepos/pergamonn/test/run_all_tests.log
 details  : test/<suite>/<suite log>, dashboard: test/tests_dashboard.html

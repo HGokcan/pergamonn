@@ -139,6 +139,18 @@ Rules:
 - Molecules that fail a model check (elements, charge, multiplicity) are not optimized with
     that model ([Models](models.md#checks-applied-by-every-model)).
 
+## Cross-checks against aimnetcentral and mace-torch
+
+The test suite checks the optimizations against the packages that own the models, so a mistake
+in PergamoNN's wrappers or optimizer shows up as a disagreement:
+`test/local_optimization/cross_check_opt.py` takes the structure each run converged to and
+recomputes its energy with aimnetcentral's `AIMNet2Calculator` (for `aimnet2-2025:0`) or
+mace-torch's `MACECalculator` (for `mace-off24`) — a single point on a fixed geometry, so it
+has to agree to 2·10⁻⁶ hartree — and then optimizes the same input again with the package's own
+calculator and ASE LBFGS to the same `fmax`, which has to reach the same minimum (within
+0.1 kcal/mol and 0.1 Å heavy-atom RMSD, the tolerances used for batched vs ASE). See
+[Tests](tests.md).
+
 ## Settings
 
 | key | meaning | default |

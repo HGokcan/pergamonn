@@ -1,0 +1,116 @@
+{
+ "generated": "2026-11-30T22:01:29+01:00",
+ "summary": {
+  "n_groups": 2,
+  "n_rows": 6,
+  "n_ok_energy": 6,
+  "n_ok_minimum": 6,
+  "n_minimum_checked": 6,
+  "n_failed_checks": 0,
+  "tol_hartree": 2e-06,
+  "tol_kcal": 0.1,
+  "tol_rmsd": 0.1,
+  "max_abs_d_hartree": 8.167819487425731e-08,
+  "max_abs_d_kcal": 5.12538411079686e-05,
+  "max_abs_dE_min_kcal": 0.0009723542420306367,
+  "max_rmsd_A": 0.014866310300197264
+ },
+ "groups": [
+  {
+   "test": "local_aimnet2_2025_m0_dir",
+   "package": "aimnetcentral (aimnet)",
+   "model": "aimnet2-2025:0",
+   "label": "aimnet2_2025_gas_0",
+   "rows": [
+    {
+     "file": "3nitrotyrosine",
+     "molecule": "235719",
+     "E_pergamonn_hartree": -834.1718206901523,
+     "E_reference_hartree": -834.1718206084741,
+     "d_hartree": -8.167819487425731e-08,
+     "d_kcal": -5.12538411079686e-05,
+     "ok_energy": true,
+     "dE_min_kcal": 0.00015249253509282948,
+     "rmsd_A": 0.011617293276326877,
+     "ok_minimum": true
+    },
+    {
+     "file": "ethanol",
+     "molecule": "ethanol",
+     "E_pergamonn_hartree": -154.97213481281713,
+     "E_reference_hartree": -154.97213487699446,
+     "d_hartree": 6.417732834052003e-08,
+     "d_kcal": 4.027188155373461e-05,
+     "ok_energy": true,
+     "dE_min_kcal": 6.975871859510775e-05,
+     "rmsd_A": 0.00018114750676391926,
+     "ok_minimum": true
+    },
+    {
+     "file": "water",
+     "molecule": "water",
+     "E_pergamonn_hartree": -76.39837348084517,
+     "E_reference_hartree": -76.39837349311343,
+     "d_hartree": 1.226825929734332e-08,
+     "d_kcal": 7.698448939345644e-06,
+     "ok_energy": true,
+     "dE_min_kcal": 1.9203265103040346e-05,
+     "rmsd_A": 0.00011507914198617077,
+     "ok_minimum": true
+    }
+   ],
+   "tol_hartree": 2e-06,
+   "tol_kcal": 0.1,
+   "tol_rmsd": 0.1,
+   "note": null
+  },
+  {
+   "test": "local_mace_off24_dir",
+   "package": "mace-torch",
+   "model": "mace-off24",
+   "label": "mace_off24_gas",
+   "rows": [
+    {
+     "file": "3nitrotyrosine",
+     "molecule": "235719",
+     "E_pergamonn_hartree": -835.1024501951838,
+     "E_reference_hartree": -835.102450162872,
+     "d_hartree": -3.2311845643562265e-08,
+     "d_kcal": -2.0275989265799827e-05,
+     "ok_energy": true,
+     "dE_min_kcal": 0.0009723542420306367,
+     "rmsd_A": 0.014866310300197264,
+     "ok_minimum": true
+    },
+    {
+     "file": "ethanol",
+     "molecule": "ethanol",
+     "E_pergamonn_hartree": -155.14106313444177,
+     "E_reference_hartree": -155.14106313570957,
+     "d_hartree": 1.2678071925620316e-09,
+     "d_kcal": 7.955610246180158e-07,
+     "ok_energy": true,
+     "dE_min_kcal": 1.4207239246949181e-05,
+     "rmsd_A": 0.00019537279557587154,
+     "ok_minimum": true
+    },
+    {
+     "file": "water",
+     "molecule": "water",
+     "E_pergamonn_hartree": -76.47976226023897,
+     "E_reference_hartree": -76.47976225440826,
+     "d_hartree": -5.830713689647382e-09,
+     "d_kcal": -3.6588280808031463e-06,
+     "ok_energy": true,
+     "dE_min_kcal": 4.512290082093486e-06,
+     "rmsd_A": 9.079819451677444e-05,
+     "ok_minimum": true
+    }
+   ],
+   "tol_hartree": 2e-06,
+   "tol_kcal": 0.1,
+   "tol_rmsd": 0.1,
+   "note": null
+  }
+ ]
+}

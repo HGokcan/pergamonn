@@ -338,6 +338,8 @@ def collect_run(suite_dir, summary_path, runlog_path, name, dashboard_dir):
         'comparison': read_json(os.path.join(suite_dir, 'engine_comparison.json')),   # batched vs ASE
         # PergamoNN vs the packages that own the models (instantaneous_props)
         'cross_check': read_json(os.path.join(suite_dir, 'cross_check.json')),
+        # the same, for the local optimizations (local_optimization)
+        'cross_check_opt': read_json(os.path.join(suite_dir, 'cross_check_opt.json')),
     }
 
 
@@ -664,6 +666,7 @@ function runView(key) {
   }
   if (run.comparison) main.append(...comparisonView(run.comparison));
   if (run.cross_check) main.append(...crossCheckView(run.cross_check));
+  if (run.cross_check_opt) main.append(...crossCheckOptView(run.cross_check_opt));
   main.append(el('h3', {text: 'Test Steps'}));
   const prevSteps = {}; if (prev) prev.steps.forEach(s => prevSteps[s.item] = s);
   run.steps.forEach(s => main.append(stepView(s, prevSteps[s.item])));
@@ -700,6 +703,46 @@ function crossCheckView(c) {
         el('td', {class: 'num', text: e(r.d_hartree)}),
         el('td', {class: 'num', text: e(r.d_kcal)}),
         el('td', {class: 'num', text: r.d_aimnet_default_hartree === undefined ? '-' : e(r.d_aimnet_default_hartree)})));
+      body.append(el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)));
+    }
+    out.push(el('details', {open: bad ? '' : null}, sum, body));
+  });
+  return out;
+}
+
+function crossCheckOptView(c) {
+  const S = c.summary, f = (v, d) => v === null || v === undefined ? '-' : Number(v).toFixed(d);
+  const e = (v) => v === null || v === undefined ? '-' : Number(v).toExponential(1);
+  const out = [el('h3', {text: 'Local optimization vs the packages that own the models'}),
+    el('p', {class: 'small muted', text: `Two checks per molecule. energy: the package's energy of the ` +
+      `structure PergamoNN converged to, against the energy PergamoNN reports for it (a single point on a ` +
+      `fixed geometry, so it must agree to ${e(S.tol_hartree)} hartree). minimum: an independent ` +
+      `optimization with the package's own calculator and ASE LBFGS from the same input geometry to the same ` +
+      `fmax, which has to reach the same minimum (|dE| <= ${S.tol_kcal} kcal/mol and heavy-atom RMSD <= ` +
+      `${S.tol_rmsd} A). A package that is not installed is skipped, not failed.`}),
+    el('div', {class: 'cards'},
+      el('div', {class: 'card'}, el('div', {class: 'v', text: `${S.n_ok_energy}/${S.n_rows}`}), el('div', {class: 'k', text: `energies that agree (${S.n_groups} group(s))`})),
+      el('div', {class: 'card'}, el('div', {class: 'v', text: `${S.n_ok_minimum}/${S.n_minimum_checked}`}), el('div', {class: 'k', text: 'same minimum as an independent run'})),
+      el('div', {class: 'card'}, el('div', {class: 'v', text: e(S.max_abs_d_hartree)}), el('div', {class: 'k', text: 'largest |d| of the energy check (Ha)'})),
+      el('div', {class: 'card'}, el('div', {class: 'v', text: f(S.max_abs_dE_min_kcal, 4)}), el('div', {class: 'k', text: 'largest |dE| vs the independent minimum (kcal/mol)'})),
+      el('div', {class: 'card'}, el('div', {class: 'v', text: f(S.max_rmsd_A, 4)}), el('div', {class: 'k', text: 'largest heavy-atom RMSD (A)'})))];
+  c.groups.forEach(g => {
+    const bad = g.note || g.rows.some(r => !r.ok_energy || r.ok_minimum === false);
+    const sum = el('summary', {}, badge(g.note ? (g.note.startsWith('skipped') ? 'SKIP' : 'CHECK') : (bad ? 'CHECK' : 'OK')),
+      el('b', {text: g.test}), el('span', {class: 'muted small', text: g.note ? `  ${g.note}` :
+        `  ${g.model} (${g.label}) vs ${g.package}, ${g.rows.length} molecule(s)`}));
+    const body = el('div', {class: 'body'});
+    if (g.rows.length) {
+      const head = el('tr', {}, ...['file', 'molecule', 'E PergamoNN (Ha)', 'E reference (Ha)', 'd (Ha)',
+        'd (kcal/mol)', 'dE vs independent min (kcal/mol)', 'heavy-atom RMSD (A)'].map(h => el('th', {text: h})));
+      const rows = g.rows.map(r => el('tr', {class: (r.ok_energy && r.ok_minimum !== false) ? '' : 'rowwarn'},
+        el('td', {text: r.file}), el('td', {}, el('code', {text: r.molecule})),
+        el('td', {class: 'num', text: f(r.E_pergamonn_hartree, 10)}),
+        el('td', {class: 'num', text: f(r.E_reference_hartree, 10)}),
+        el('td', {class: 'num', text: e(r.d_hartree)}),
+        el('td', {class: 'num', text: e(r.d_kcal)}),
+        el('td', {class: 'num', text: r.dE_min_kcal === null ? '-' : f(r.dE_min_kcal, 4)}),
+        el('td', {class: 'num', text: r.rmsd_A === null ? '-' : f(r.rmsd_A, 4)})));
       body.append(el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)));
     }
     out.push(el('details', {open: bad ? '' : null}, sum, body));
