@@ -1,0 +1,57 @@
+# Citation metadata for PergamoNN (Citation File Format 1.2.0, https://citation-file-format.github.io).
+# GitHub reads this file and shows a "Cite this repository" button with APA and BibTeX.
+#
+# When the preprint is out, fill in the preferred-citation block at the end of this file and
+# uncomment it: GitHub then offers the preprint instead of this software entry, and the entry
+# below stays as the citation for the code itself. When the journal version appears, change
+# journal, year, volume and pages and swap the DOI for the journal one.
+cff-version: 1.2.0
+message: "If you use PergamoNN in your work, please cite it as below."
+title: "PergamoNN: Molecular structure calculations with neural network potentials"
+abstract: >-
+  PergamoNN runs single-point energies, geometry optimizations (local and restrained),
+  potential energy surface scans, ligand conformational strain energies and a protein-ligand
+  binding energy proxy with machine-learned interatomic potentials (AIMNet2 in the gas phase
+  and in implicit solvent, MACE and ANI-2x). Molecules are evaluated in padded batches on the
+  CPU or a CUDA GPU, and every calculation is set up in one YAML file.
+type: software
+authors:
+  - family-names: Gokcan
+    given-names: Hatice
+    orcid: "https://orcid.org/0000-0002-0112-5679"
+repository-code: "https://github.com/HGokcan/pergamonn"
+url: "https://github.com/HGokcan/pergamonn"
+license: MIT
+version: 0.2.0
+keywords:
+  - machine-learned interatomic potentials
+  - neural network potentials
+  - AIMNet2
+  - MACE
+  - ANI
+  - computational chemistry
+  - geometry optimization
+  - potential energy surface
+  - ligand strain
+  - binding energy
+
+# ---------------------------------------------------------------------------------------------
+# The preprint, once it is on ChemRxiv: uncomment and complete, and GitHub will suggest it
+# first. CFF 1.2.0 has no 'preprint' reference type, so a preprint is written as an article
+# whose journal is the preprint server, with 'notes: Preprint' to make that explicit.
+# preferred-citation:
+#   type: article
+#   title: "<paper title>"
+#   authors:
+#     - family-names: Gokcan
+#       given-names: Hatice
+#       orcid: "https://orcid.org/0000-0002-0112-5679"
+#   journal: "ChemRxiv"
+#   year: 2026
+#   doi: "10.26434/chemrxiv-<id>"
+#   url: "https://chemrxiv.org/engage/chemrxiv/article-details/<id>"
+#   notes: "Preprint"
+#
+# When it is published in a journal, the same block becomes the journal reference:
+#   journal: "<journal>", year: <year>, volume: <volume>, issue: <issue>,
+#   start: <first page>, end: <last page>, doi: "<journal DOI>", and drop the notes line.
