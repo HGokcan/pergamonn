@@ -2,7 +2,7 @@
 # Model: AIMNet2 CPCM ensemble (b973c_cpcm_ens_f.jpt), always
 # results: {<input stem>: {<ligand>: {lcse_local_hartrees/kcal, [lcse_global_hartrees/kcal],
 #   bound, local_min, [global_min], properties, [errors]}}}
-# Structures: savedir/lcse_structures/<stem>_lcse_bound.sdf, _lcse_local_min.sdf, [_lcse_global_min.sdf]
+# Structures (in the output folder): <stem>_lcse_bound.sdf, _lcse_local_min.sdf, [_lcse_global_min.sdf]
 #
 # The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
 #
@@ -24,17 +24,17 @@
 #   emax_2: 2, max_iter_2: 200      -> stage 2, also used for the bound and local structures
 #   opt_steps: 50                   -> FIRE steps per progress line
 #   restrain_tol_deg: 0.01          -> largest allowed deviation of the held torsions
-#   structures_dir: lcse_structures -> SDFs of the bound, local-minimum and global-minimum structures
 #   batchsize_atoms: automatic      -> atoms per model call (CPU: 1024 x RAM in GB)
 #
-# Paths: in_sdf and savedir are relative to the folder you run from;
-# pickle_out, logfile and structures_dir are inside savedir.
+# Paths: the inputs come from inp_path/inp_dir (default: input_files next to this YAML);
+# every output -- the results pickle, the log and the structures -- goes into
+# out_path/out_dir (default: the stem of this YAML next to it).
 # Run from this folder:
 #   python ../../pergamonn.py --calc lcse --config expect_error_missing_input.yaml
 
 # --- input ---
 # ligands in their bound poses, hydrogens explicit (comma-separate several files); no default
-in_sdf: input_files/no_such_file.sdf  # this test: does not exist: must stop with "@ ERROR"
+in_sdf: no_such_file.sdf  # this test: does not exist: must stop with "@ ERROR"
 
 # --- model ---
 # NNP family; LCSE always uses AIMNet2 CPCM (other models / gas-phase keys give a
@@ -55,11 +55,9 @@ lcse_type: local  # this test: any valid type
 nconf_max: 50  # this test: 50, a small number since this is a test (the default is 1000); not used by this lcse_type
 
 # --- output ---
-# results file, written inside savedir; default pergamonn_lcse_results.pkl
+# results file, written in the output folder; default pergamonn_lcse_results.pkl
 pickle_out: expect_error_missing_input.pkl  # this test: named after the test
-# output folder for the results pickle, the log and lcse_structures/; default: parentdir
-savedir: expect_error_missing_input  # this test: one folder per test, named after it
-# log of the run, written inside savedir; default: none (printed to the terminal)
+# log of the run, written in the output folder; default: none (printed to the terminal)
 logfile: expect_error_missing_input.log  # this test: named after the test
 # replace an existing results pickle instead of merging into it; default False
 overwrite_pickle: True  # this test: every run replaces the results of the previous one

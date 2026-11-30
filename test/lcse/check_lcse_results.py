@@ -45,7 +45,10 @@ def n_entries(path):
 
 
 def check_test(name, cfg):
-    savedir = os.path.join(HERE, str(cfg['savedir']))
+    from pergamonn_utilities import paths as pth
+    savedir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+                             cfg.get('out_dir'),
+                             config_file=os.path.join(HERE, f'{name}.yaml'))[1]
     with open(os.path.join(savedir, _results_name(cfg)), 'rb') as fh:
         data = pickle.load(fh)
     data = {k: v for k, v in data.items() if k != 'timings'}        # timings: not an input file

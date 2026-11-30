@@ -94,7 +94,8 @@ def load(quick):
     cwd = os.getcwd()
     os.chdir(HERE)
     try:
-        s = BindingSettings.from_dict(config(quick))
+        s = BindingSettings.from_dict(config(quick),
+                                     config_file=os.path.join(HERE, YAML_FILE))
     finally:
         os.chdir(cwd)
     if not os.path.isfile(s.picklefile):
@@ -111,7 +112,8 @@ def run(quick):
     os.chdir(HERE)
     try:
         t0 = time.time()
-        calc = calc_binding(config_dict=config(quick))
+        calc = calc_binding(config_dict=config(quick),
+                            config_file=os.path.join(HERE, YAML_FILE))
         res = calc.run()
         s = calc.settings
     finally:

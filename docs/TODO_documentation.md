@@ -632,16 +632,17 @@ exercises. Counts are given under each heading.
 
 ### `--calc instant`
 
-23 keys, 18 of them set by at least one test YAML.
+24 keys, 16 of them set by at least one test YAML.
 
 | key | test YAML, or the default when no test sets it | what it controls |
 |---|---|---|
-| `parentdir` | no default | base of the relative input and output paths |
-| `inpdir` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `solvation/solvation_b973c_cpcm_dir.yaml` | folder: every `*.sdf` in it (wins over `in_sdf`) |
-| `in_sdf` | `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml`, `mlip_models/water_aimnet2_2025_m0.yaml`, `mlip_models/water_b973c_cpcm.yaml`, `mlip_models/water_mace_off24.yaml`, `qbc/qbc_aimnet2_2025_file.yaml` | input SDF file(s), comma separated or a YAML list |
-| `savedir` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | output folder |
-| `logfile` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | log file, in `savedir` |
-| `pickle_out` (`json_out`) | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | results pickle, in `savedir` |
+| `inp_path` | default: the folder of the config YAML | base folder of the inputs |
+| `inp_dir` | default `input_files` | input folder inside `inp_path` |
+| `in_sdf` | `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml`, `mlip_models/water_aimnet2_2025_m0.yaml`, `mlip_models/water_b973c_cpcm.yaml`, `mlip_models/water_mace_off24.yaml`, `qbc/qbc_aimnet2_2025_file.yaml` | input SDF file(s) of the input folder, comma separated or a YAML list |
+| `out_path` | default: the folder of the config YAML | base folder of the outputs |
+| `out_dir` | default: the stem of the config YAML | output folder inside `out_path`; every output goes straight into it |
+| `logfile` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | log file, in the output folder |
+| `pickle_out` (`json_out`) | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | results pickle, in the output folder |
 | `overwrite_pickle` (`overwrite_json`) | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | rewrite the results pickle instead of merging into it |
 | `model` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | model family (`aimnet` = every registry model) |
 | `model_name` | `instantaneous_props/wb97m_ensemble_dir.yaml`, `instantaneous_props/wb97m_ensemble_file.yaml`, `instantaneous_props/wb97m_single_model0_dir.yaml`, `instantaneous_props/wb97m_single_model0_file.yaml` *(+5 more)* | registry model or alias ([Models](models.md)) |
@@ -662,18 +663,18 @@ exercises. Counts are given under each heading.
 
 ### `--calc opt`
 
-42 keys, 25 of them set by at least one test YAML.
+42 keys, 23 of them set by at least one test YAML.
 
 | key | test YAML, or the default when no test sets it | what it controls |
 |---|---|---|
-| `parentdir` | no default | base of the relative input and output paths |
-| `inpdir` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` | folder: every `*.sdf` in it (wins over `in_sdf`) |
-| `in_sdf` | `restrained_optimization/angle_aimnet2_2025_m0.yaml`, `restrained_optimization/angle_aimnet2_2025_m0_ase.yaml`, `restrained_optimization/bond_aimnet2_2025_m0.yaml`, `restrained_optimization/bond_aimnet2_2025_m0_ase.yaml` *(+12 more)* | input SDF file(s), comma separated or a YAML list |
-| `savedir` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | output folder |
-| `logfile` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | log file, in `savedir` |
-| `pickle_out` (`json_out`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | results pickle, in `savedir` |
+| `inp_path` | default: the folder of the config YAML | base folder of the inputs |
+| `inp_dir` | default `input_files` | input folder inside `inp_path` |
+| `in_sdf` | `restrained_optimization/angle_aimnet2_2025_m0.yaml`, `restrained_optimization/angle_aimnet2_2025_m0_ase.yaml`, `restrained_optimization/bond_aimnet2_2025_m0.yaml`, `restrained_optimization/bond_aimnet2_2025_m0_ase.yaml` *(+12 more)* | input SDF file(s) of the input folder, comma separated or a YAML list |
+| `out_path` | default: the folder of the config YAML | base folder of the outputs |
+| `out_dir` | default: the stem of the config YAML | output folder inside `out_path`; every output goes straight into it |
+| `logfile` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | log file, in the output folder |
+| `pickle_out` (`json_out`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | results pickle, in the output folder |
 | `overwrite_pickle` (`overwrite_json`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | rewrite the results pickle instead of merging into it |
-| `min_dir` | no default | optimized structures, in `savedir` |
 | `model` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | model family (`aimnet` = every registry model) |
 | `model_name` | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* | registry model or alias ([Models](models.md)) |
 | `egas` (`Egas`) | `local_optimization/local_aimnet2_2025_m0_ase.yaml`, `local_optimization/local_aimnet2_2025_m0_dir.yaml`, `local_optimization/local_mace_off24_dir.yaml`, `local_optimization/local_mace_omol_0_dir.yaml` *(+16 more)* |  |
@@ -711,11 +712,11 @@ exercises. Counts are given under each heading.
 
 ### `--calc pes`
 
-53 keys, 28 of them set by at least one test YAML.
+53 keys, 27 of them set by at least one test YAML.
 
 | key | test YAML, or the default when no test sets it | what it controls |
 |---|---|---|
-| `pickle_out` (`json_out`) | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | results pickle, in `savedir` |
+| `pickle_out` (`json_out`) | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | results pickle, in the output folder |
 | `restrain` | default `True` | always on |
 | `pes` | default `True` | always on |
 | `scan_step` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | grid step |
@@ -728,13 +729,13 @@ exercises. Counts are given under each heading.
 | `pes_plot` | default `True` | PNG plots |
 | `pes_constraint` | `pes_scan_1d/torsion_1D_lowest_penalty.yaml` | how the scan coordinates are held |
 | `pes_jitter` | `pes_scan_1d/torsion_1D_independent_no_jitter.yaml` | random displacement of the starts (`0` = off) |
-| `parentdir` | no default | base of the relative input and output paths |
-| `inpdir` | no default | folder: every `*.sdf` in it (wins over `in_sdf`) |
-| `in_sdf` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | input SDF file(s), comma separated or a YAML list |
-| `savedir` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | output folder |
-| `logfile` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | log file, in `savedir` |
+| `inp_path` | default: the folder of the config YAML | base folder of the inputs |
+| `inp_dir` | default `input_files` | input folder inside `inp_path` |
+| `in_sdf` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | input SDF file(s) of the input folder, comma separated or a YAML list |
+| `out_path` | default: the folder of the config YAML | base folder of the outputs |
+| `out_dir` | default: the stem of the config YAML | output folder inside `out_path`; every output goes straight into it |
+| `logfile` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | log file, in the output folder |
 | `overwrite_pickle` (`overwrite_json`) | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | rewrite the results pickle instead of merging into it |
-| `min_dir` | no default |  |
 | `model` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* | model family (`aimnet` = every registry model) |
 | `model_name` | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+10 more)* | registry model or alias ([Models](models.md)) |
 | `egas` (`Egas`) | `pes_scan_1d/angle_1D_aimnet2_2025_m0.yaml`, `pes_scan_1d/bond_1D_mace_off24.yaml`, `pes_scan_1d/bond_1D_mace_omol_0.yaml`, `pes_scan_1d/expect_error_angle_range.yaml` *(+12 more)* |  |
@@ -771,18 +772,18 @@ exercises. Counts are given under each heading.
 
 ### `--calc lcse`
 
-36 keys, 13 of them set by at least one test YAML.
+36 keys, 12 of them set by at least one test YAML.
 
 | key | test YAML, or the default when no test sets it | what it controls |
 |---|---|---|
-| `parentdir` | no default | base of the relative input and output paths |
-| `inpdir` | no default | folder: every `*.sdf` in it (wins over `in_sdf`) |
-| `in_sdf` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | input SDF file(s), comma separated or a YAML list |
-| `savedir` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | output folder |
-| `logfile` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | log file, in `savedir` |
-| `pickle_out` (`json_out`, `out_json`) | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | results pickle, in `savedir` |
+| `inp_path` | default: the folder of the config YAML | base folder of the inputs |
+| `inp_dir` | default `input_files` | input folder inside `inp_path` |
+| `in_sdf` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | input SDF file(s) of the input folder, comma separated or a YAML list |
+| `out_path` | default: the folder of the config YAML | base folder of the outputs |
+| `out_dir` | default: the stem of the config YAML | output folder inside `out_path`; every output goes straight into it |
+| `logfile` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | log file, in the output folder |
+| `pickle_out` (`json_out`, `out_json`) | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | results pickle, in the output folder |
 | `overwrite_pickle` (`overwrite_json`) | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | rewrite the results pickle instead of merging into it |
-| `structures_dir` | default `lcse_structures` | output SDFs, in `savedir` |
 | `keep_conformers` | `lcse/global_rdkit_lig_test.yaml` | write the stage-2 conformers |
 | `model` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | model family (`aimnet` = every registry model) |
 | `model_name` | `lcse/bad_inputs_local.yaml`, `lcse/expect_error_lcse_type.yaml`, `lcse/expect_error_missing_input.yaml`, `lcse/expect_warning_gas_model.yaml`, `lcse/global_rdkit_lig_test.yaml`, `lcse/local_lig_test.yaml` | registry model or alias ([Models](models.md)) |
@@ -814,21 +815,21 @@ exercises. Counts are given under each heading.
 
 ### `--calc binding`
 
-57 keys, 41 of them set by at least one test YAML.
+57 keys, 39 of them set by at least one test YAML.
 
 | key | test YAML, or the default when no test sets it | what it controls |
 |---|---|---|
-| `parentdir` | no default | base of the relative input and output paths |
-| `inpdir` | `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | folder of `<name>_protein.pdb` + `<name>_ligands.sdf` [+ `<name>_cofactor.sdf`] pairs |
+| `inp_path` | default: the folder of the config YAML | base folder of the inputs |
+| `inp_dir` | default `input_files` | input folder inside `inp_path` |
 | `protein_pdb` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_opt_in_pocket.yaml` | one pair |
 | `in_sdf` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_opt_in_pocket.yaml` | one pair |
 | `cofactor_sdf` | no default | one pair |
 | `pairs` | `binding/binding_only_inter.yaml` | `[[protein.pdb, ligands.sdf(, cofactor.sdf)], ...]` |
-| `savedir` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | output folder |
-| `logfile` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | log file, in `savedir` |
-| `pickle_out` (`json_out`) | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | results pickle, in `savedir` |
+| `out_path` | default: the folder of the config YAML | base folder of the outputs |
+| `out_dir` | default: the stem of the config YAML | output folder inside `out_path`; every output goes straight into it |
+| `logfile` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | log file, in the output folder |
+| `pickle_out` (`json_out`) | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | results pickle, in the output folder |
 | `overwrite_pickle` (`overwrite_json`) | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml`, `score/expect_error_no_charge.yaml`, `score/score_default.yaml` | rewrite the results pickle instead of merging into it |
-| `structures_dir` | default `binding_structures` | output structures, in `savedir` |
 | `model` | `binding/binding_default.yaml` | model family (`aimnet` = every registry model) |
 | `model_name` | `binding/binding_ase.yaml`, `binding/binding_default.yaml`, `binding/binding_only_inter.yaml`, `binding/binding_opt_in_pocket.yaml` | registry model or alias ([Models](models.md)) |
 | `ensemble` | `binding/binding_default.yaml` | gas model: the ensemble, or one member |

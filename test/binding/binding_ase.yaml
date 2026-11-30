@@ -1,9 +1,8 @@
 # --calc binding with engine: ase (LBFGS + FixInternals for the restrained ligand) on tyk2
 # run from this folder:  pergamonn --calc binding --config binding_ase.yaml
 
-protein_pdb: input_files/tyk2_protein.pdb   # default: none
-in_sdf: input_files/tyk2_ligands.sdf        # default: none
-savedir: binding_ase         # relative to parentdir. default: parentdir; one folder per test
+protein_pdb: tyk2_protein.pdb   # default: none
+in_sdf: tyk2_ligands.sdf        # default: none
 logfile: binding_ase.log     # default: none
 pickle_out: binding_ase.pkl   # default: pergamonn_binding_results.pkl
 overwrite_pickle: True         # default: False; True so a rerun starts clean

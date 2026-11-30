@@ -30,7 +30,7 @@ lcse_type: global
 conformer_engine: rdkit
 nconf_max: 1000
 keep_conformers: False
-savedir: lcse_run
+out_dir: lcse_run
 logfile: lcse_run.log
 ```
 
@@ -108,10 +108,9 @@ These defaults are the two-stage protocol of the original LCSE work.
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf` / `inpdir`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PergamoNN](usage.md)) | |
+| `in_sdf`, `inp_path`, `inp_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)) | |
 | `pickle_out` | file name | `pergamonn_lcse_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
-| `structures_dir` | folder of the output SDFs (in `savedir`) | `lcse_structures` |
 | `keep_conformers` | also write all stage-2 conformers | `False` |
 | `model` / `model_name` | `aimnet` / `b973c` (the AIMNet2 CPCM ensemble) | `aimnet` / `b973c` |
 | `lcse_type` | `global` or `local` | `global` |
@@ -139,7 +138,7 @@ Coulomb terms are inside the model file. See [Models](models.md#long-range-terms
 
 ## Outputs
 
-All outputs are written to `savedir`.
+All outputs are written to the output folder.
 
 **The results pickle**: `{input file stem: {ligand: {...}}}`.
 
@@ -170,7 +169,7 @@ results
 | `properties` | RDKit descriptors of the bound ligand: `smiles`, `formula`, `inchikey`, `n_heavy`, `n_rotatable`, `aromatic_proportion`, `n_aromatic_rings`, `n_aliphatic_rings`, `n_aliphatic_heterocycles`, `n_aliphatic_carbocycles`, `n_acceptors`, `n_donors`, `n_single_bonds`, `n_double_bonds`, `n_triple_bonds`, `n_aromatic_bonds`, `mol_weight` |
 | `errors` | what went wrong, if anything |
 
-**Structures** in `structures_dir`:
+**Structures** in the output folder:
 
 - `<stem>_lcse_bound.sdf`, `<stem>_lcse_local_min.sdf` and `<stem>_lcse_global_min.sdf`;
 - with `keep_conformers: True`, also `<stem>_lcse_conformers_<n>.sdf` (the stage-2

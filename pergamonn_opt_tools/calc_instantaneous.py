@@ -18,10 +18,10 @@ Models (mlip_models/registry.yaml; missing files are downloaded on first use):
 Molecules with elements the model does not support are not computed; they get
 error_<label> in the results. Only the batched evaluation (batched_instantaneous) is used; no ASE
 calculators are involved. Results are written to a pickle file and to one ``<input>_result.sdf`` per input
-file, both in ``savedir``.
+file, both in the output folder.
 
 YAML keys (defaults are those of ``InstantSettings``):
-  parentdir, inpdir | in_sdf, savedir, logfile, pickle_out, overwrite_pickle,
+  inp_path, inp_dir | in_sdf, out_path, out_dir, logfile, pickle_out, overwrite_pickle,
   model (aimnet | ani), model_name (aimnet2-2025 | b973c | wb97m | aimnet2-nse | aimnet2-pd),
   ensemble, model_no,
   Egas, Esol, do_qbc, compute_solvation, write_forces,
@@ -31,8 +31,9 @@ YAML keys (defaults are those of ``InstantSettings``):
         multiplicity > 1)
 
 Paths:
-  inpdir, in_sdf (comma separated) and savedir are relative to parentdir
-  (default: the current directory); pickle_out and logfile are relative to savedir.
+  the inputs are inp_path/inp_dir (default: input_files next to the config YAML), or the
+  files of in_sdf inside it; every output goes into out_path/out_dir (default: the stem of
+  the config YAML next to it). See pergamonn_utilities.paths.
 
 Flag rules (applied in this order):
   compute_solvation  -> Egas and Esol on
@@ -59,6 +60,7 @@ from pergamonn_opt_tools.batched_instantaneous import (
     DEFAULT_GPU_BATCHSIZE_ATOMS, compute_properties, load_engrad_fn,
     read_molecules, resolve_device)
 from pergamonn_utilities import benchmark
+from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
@@ -72,8 +74,8 @@ BANNER = """
 
 # YAML key -> InstantSettings attribute
 YAML_KEYS = {
-    'parentdir': 'parentdir', 'inpdir': 'inpdir', 'in_sdf': 'in_sdf',
-    'savedir': 'savedir', 'logfile': 'logfile',
+    'inp_path': 'inp_path', 'inp_dir': 'inp_dir', 'in_sdf': 'in_sdf',
+    'out_path': 'out_path', 'out_dir': 'out_dir', 'logfile': 'logfile',
     'pickle_out': 'pickle_out', 'overwrite_pickle': 'overwrite_pickle',
     # the results file used to be JSON: the old key names are still read
     'json_out': 'pickle_out', 'overwrite_json': 'overwrite_pickle',
@@ -154,10 +156,14 @@ def _as_bool(value, key):
 
 @dataclass
 class InstantSettings:
-    parentdir: str = None
-    inpdir: str = None
+    # where the inputs come from and where the outputs go (pergamonn_utilities.paths):
+    # inp_path / inp_dir default to <folder of the config YAML>/input_files, and
+    # out_path / out_dir to <folder of the config YAML>/<stem of the config YAML>
+    inp_path: str = None
+    inp_dir: str = None
     in_sdf: list = field(default_factory=list)
-    savedir: str = None
+    out_path: str = None
+    out_dir: str = None
     logfile: str = None
     pickle_out: str = 'pergamonn_instantaneous_results.pkl'
     overwrite_pickle: bool = False
@@ -187,7 +193,10 @@ class InstantSettings:
     # filled by resolve()
     gas_long_range: object = None   # (cutoff, smoothing, method) handed to load_engrad_fn
     inpfiles: list = field(default_factory=list)
+    config_file: str = None         # the config YAML, when there is one (path defaults)
     picklefile: str = None
+    input_path: str = None          # the resolved input folder
+    savedir: str = None             # the resolved output folder: every output goes here
     torch_device: object = None
     warnings: list = field(default_factory=list)
 
@@ -196,11 +205,14 @@ class InstantSettings:
     def from_yaml(cls, path, logfile=None):
         with open(path) as fh:
             config = yaml.safe_load(fh) or {}
-        return cls.from_dict(config, logfile=logfile)
+        return cls.from_dict(config, logfile=logfile, config_file=path)
 
     @classmethod
-    def from_dict(cls, config, logfile=None):
+    def from_dict(cls, config, logfile=None, config_file=None):
         settings = cls()
+        settings.config_file = config_file
+        config, old = pth.migrate_old_keys(config)      # parentdir / inpdir / savedir / ...
+        settings.warnings.extend(old)
         for key, value in config.items():
             if key in YAML_KEYS:
                 setattr(settings, YAML_KEYS[key], value)
@@ -236,32 +248,27 @@ class InstantSettings:
                 raise InstantSettingsError(f'mult must be >= 1, got {self.mult}')
 
     def _resolve_paths(self):
-        self.parentdir = os.path.abspath(_under(os.getcwd(), self.parentdir or '.'))
+        """inp_path / inp_dir -> the input folder, out_path / out_dir -> the output folder.
 
-        if self.inpdir and self.in_sdf:
-            self.warnings.append('both inpdir and in_sdf are given; using inpdir')
-
-        if self.inpdir:
-            self.inpdir = _under(self.parentdir, self.inpdir)
-            if not os.path.isdir(self.inpdir):
-                raise InstantSettingsError(f'inpdir does not exist: {self.inpdir}')
-            self.inpfiles = sorted(glob.glob(os.path.join(self.inpdir, '*.sdf')))
-            if not self.inpfiles:
-                raise InstantSettingsError(f'no .sdf files found in {self.inpdir}')
-        elif self.in_sdf:
-            self.inpfiles = [_under(self.parentdir, f) for f in self.in_sdf]
+        Both default to the folder of the config YAML (input_files inside it for the inputs,
+        its own stem for the outputs); see pergamonn_utilities.paths. Every output -- the log,
+        the results pickle and the structures -- is written straight into the output folder."""
+        self.input_path, self.savedir = pth.resolve_io(
+            self.inp_path, self.inp_dir, self.out_path, self.out_dir,
+            config_file=getattr(self, 'config_file', None), calc='instant')
+        if self.in_sdf:
+            self.inpfiles = [pth.input_file(self.input_path, f) for f in self.in_sdf]
             missing = [f for f in self.inpfiles if not os.path.isfile(f)]
             if missing:
                 raise InstantSettingsError('input file(s) not found: ' + ', '.join(missing))
         else:
-            raise InstantSettingsError(
-                "provide the input molecules in the config file with\n"
-                "         inpdir: 'sdf_directory_path'\n"
-                "         or\n"
-                "         in_sdf: 'file1.sdf,file2.sdf'")
-
-        self.savedir = (_under(self.parentdir, self.savedir) if self.savedir
-                        else self.parentdir)
+            if not os.path.isdir(self.input_path):
+                raise InstantSettingsError(
+                    f'the input folder does not exist: {self.input_path}. Give the molecules '
+                    f'with in_sdf, or point inp_path / inp_dir at the folder that holds them')
+            self.inpfiles = sorted(glob.glob(os.path.join(self.input_path, '*.sdf')))
+            if not self.inpfiles:
+                raise InstantSettingsError(f'no .sdf files found in {self.input_path}')
         self.picklefile = _under(self.savedir, self.pickle_out)
         if self.logfile:
             self.logfile = _under(self.savedir, self.logfile)
@@ -405,7 +412,10 @@ def _mean_props(props_list):
 
 class calc_instantaneous:
 
-    def __init__(self, config=None, config_dict=None, logfile=None):
+    def __init__(self, config=None, config_dict=None, logfile=None, config_file=None):
+        # config_file: where the config YAML lives, for the path defaults, when the
+        # settings are handed over as a dict instead of a file (config_dict)
+        self.config_file = config_file or config
         self.config = config
         self.config_dict = config_dict
         self.logfile = logfile
@@ -417,7 +427,8 @@ class calc_instantaneous:
         if self.config is not None:
             return InstantSettings.from_yaml(self.config, logfile=self.logfile)
         if self.config_dict is not None:
-            return InstantSettings.from_dict(self.config_dict, logfile=self.logfile)
+            return InstantSettings.from_dict(self.config_dict, logfile=self.logfile,
+                                              config_file=self.config_file)
         raise InstantSettingsError('no settings given; use --config settings.yaml')
 
     def run(self):
@@ -470,7 +481,7 @@ class calc_instantaneous:
         labels = {role: [lab for r, lab, _ in self.plan if r == role] for role in ('sol', 'gas', 'qbc')}
         files = {role: [f for r, _, f in self.plan if r == role] for role in ('sol', 'gas', 'qbc')}
         cfg = {
-            'input directory': s.inpdir if s.inpdir else '-',
+            'input directory': s.input_path,
             'input files': [os.path.basename(f) for f in s.inpfiles],
             'model': s.model,
             'egas': s.egas,

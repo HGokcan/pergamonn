@@ -30,27 +30,27 @@ Gas-phase energies with the default model and the QBC uncertainty:
 in_sdf: ethanol.sdf
 model_name: aimnet2-2025
 do_qbc: True
-savedir: qbc_run
+out_dir: qbc_run
 logfile: qbc_run.log
 ```
 
 One member of the ωB97M-D3 model, on every SDF file of a folder:
 
 ```yaml
-inpdir: input_files
+inp_dir: input_files
 model_name: wb97m
 ensemble: False
 model_no: 0
-savedir: wb97m_m0
+out_dir: wb97m_m0
 ```
 
 Electronic solvation energy in water (B97-3c gas and B97-3c/CPCM, both ensembles):
 
 ```yaml
-inpdir: input_files
+inp_dir: input_files
 model_name: b973c
 compute_solvation: True
-savedir: solvation
+out_dir: solvation
 ```
 
 Open-shell molecules (radicals) with AIMNet2-NSE:
@@ -71,9 +71,9 @@ model_name: aimnet2-pd        # a CPCM model: Esol only
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf` / `inpdir` | input file(s) / folder ([Running PergamoNN](usage.md#input-molecules)) | — |
-| `parentdir`, `savedir`, `logfile` | paths ([Running PergamoNN](usage.md#paths)) | current dir, `parentdir`, none |
-| `pickle_out` | file name (in `savedir`) | `pergamonn_instantaneous_results.pkl` |
+| `in_sdf` | input file(s) of the input folder ([Running PergamoNN](usage.md#input-molecules)) | every `*.sdf` of it |
+| `inp_path`, `inp_dir`, `out_path`, `out_dir`, `logfile` | paths ([Running PergamoNN](usage.md#paths)) | folder of the YAML, `input_files`, folder of the YAML, stem of the YAML, none |
+| `pickle_out` | file name (in the output folder) | `pergamonn_instantaneous_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging into it | `False` |
 | `model` | `aimnet` (all registry models) or `ani` | `aimnet` |
 | `model_name` | gas model, or a CPCM model ([Models](models.md)) | `aimnet2-2025` |
@@ -114,7 +114,7 @@ The three `gas_*` keys set the long-range terms of the `.pt` models; the default
 
 ## Outputs
 
-All outputs are written to `savedir`.
+All outputs are written to the output folder.
 
 **The results pickle**: `{input file stem: {molecule: {key: value}}}`, with the keys of the
 table at the top.

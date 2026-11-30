@@ -7,12 +7,13 @@ log and ignored. Explanations are on the page of each calculation type.
 
 | key | type | default | meaning |
 |---|---|---|---|
-| `parentdir` | path | current directory | base of the relative input and output paths |
-| `in_sdf` | file(s) | — | input SDF file(s), comma separated or a YAML list |
-| `inpdir` | path | — | folder: every `*.sdf` in it (wins over `in_sdf`) |
-| `savedir` | path | `parentdir` | output folder |
-| `logfile` | file | none (terminal) | log file, in `savedir` |
-| `pickle_out` | file | per type (below) | results pickle, in `savedir` |
+| `inp_path` | path | folder of the config YAML | base folder of the inputs |
+| `inp_dir` | path | `input_files` | input folder inside `inp_path` |
+| `out_path` | path | folder of the config YAML | base folder of the outputs |
+| `out_dir` | path | stem of the config YAML | output folder inside `out_path`; every output goes straight into it |
+| `in_sdf` | file(s) | every `*.sdf` of the input folder | input SDF file(s) of the input folder, comma separated or a YAML list |
+| `logfile` | file | none (terminal) | log file, in the output folder |
+| `pickle_out` | file | per type (below) | results pickle, in the output folder |
 | `overwrite_pickle` | bool | `False` | rewrite the results pickle instead of merging into it |
 | `json_out`, `overwrite_json` | | | the old names of the two keys above, still read |
 | `model` | `aimnet` / `ani` | `aimnet` | model family (`aimnet` = every registry model) |
@@ -50,7 +51,6 @@ own and ignore them. The defaults need not be given
 
 | key | type | default | meaning |
 |---|---|---|---|
-| `min_dir` | path | `min_local` / `min_restrain` | optimized structures, in `savedir` |
 | `ensemble`, `model_no` | | `True`, `0` | as in instant |
 | `Egas`, `Esol` | bool | `True`, `False` | gas or CPCM potential (not both) |
 | `do_qbc` | bool | `False` | each of the 4 members optimizes separately |
@@ -81,7 +81,7 @@ own and ignore them. The defaults need not be given
 
 [PES scans](pes.md). Every `--calc opt` key except `rotor_source`, `epsilon`, `keep_aselogs`
 and `ase_optimizer` (the scans have no ASE path), plus the keys below. `pickle_out` default: `pergamonn_pes_results.pkl`;
-`min_dir` default: `pes_structures`.
+
 
 | key | type | default | meaning |
 |---|---|---|---|
@@ -107,7 +107,6 @@ CPCM model carries its own long-range terms).
 
 | key | type | default | meaning |
 |---|---|---|---|
-| `structures_dir` | path | `lcse_structures` | output SDFs, in `savedir` |
 | `keep_conformers` | bool | `False` | write the stage-2 conformers |
 | `lcse_type` | `global` / `local` | `global` | reference structure |
 | `conformer_engine` | `rdkit` / `omega` | `rdkit` | conformer generator |
@@ -144,10 +143,9 @@ with `opt_in_pocket: True`.
 
 | key | type | default | meaning |
 |---|---|---|---|
-| `inpdir` | path | — | folder of `<name>_protein.pdb` + `<name>_ligands.sdf` [+ `<name>_cofactor.sdf`] pairs |
+| (the input folder) | | `input_files` | its `<name>_protein.pdb` + `<name>_ligands.sdf` [+ `<name>_cofactor.sdf`] pairs are used when no file is named |
 | `protein_pdb`, `in_sdf`, `cofactor_sdf` | files | — | one pair |
 | `pairs` | list | — | `[[protein.pdb, ligands.sdf(, cofactor.sdf)], ...]` |
-| `structures_dir` | path | `binding_structures` | output structures, in `savedir` |
 | `ensemble`, `model_no` | bool, int | `True`, `0` | gas model: the ensemble, or one member |
 | `rcut` | Å | `8.0` | pocket sphere: R = `rcut` + half the ligand-box diagonal |
 | `pocket_extend` | int | `1` | residues added on each side along the chain |

@@ -36,12 +36,12 @@ binds. The cofactor, when there is one, is part of **P**.
 ## Example
 
 ```yaml
-inpdir: pairs                # <name>_protein.pdb + <name>_ligands.sdf [+ <name>_cofactor.sdf]
+inp_dir: pairs                # <name>_protein.pdb + <name>_ligands.sdf [+ <name>_cofactor.sdf]
 model_name: aimnet2-2025     # the gas model; CPCM is always b973c_cpcm (water)
 device: cpu                  # cpu | gpu | cuda:N
 rcut: 8.0                    # pocket: sphere radius = rcut + half the ligand(s) bounding box diagonal
 opt_in_pocket: False         # the default route: the ligand alone, torsions held
-savedir: binding_run
+out_dir: binding_run
 logfile: binding_run.log
 ```
 
@@ -61,11 +61,12 @@ Three ways to provide input files, in this order of precedence:
 
 | keys | what it reads |
 |---|---|
-| `inpdir` | every `<name>_protein.pdb` with its `<name>_ligands.sdf` (and `<name>_cofactor.sdf`, if present) in that folder |
+| (nothing named) | every `<name>_protein.pdb` with its `<name>_ligands.sdf` (and `<name>_cofactor.sdf`, if present) in the input folder |
 | `protein_pdb` + `in_sdf` (+ `cofactor_sdf`) | one pair |
 | `pairs` | a list: `[[protein.pdb, ligands.sdf]]`, or `[[protein.pdb, ligands.sdf, cofactor.sdf]]` |
 
-Paths are relative to `parentdir` (default: the folder you run from). The protein file names
+The files are taken from the input folder (`inp_path`/`inp_dir`, by default `input_files` next
+to the config YAML). The protein file names
 must be unique: they name the outputs, with a trailing `_protein` removed
 (`tyk2_protein.pdb` → `tyk2`).
 
@@ -185,7 +186,7 @@ protein_charge: 2          # still required
     (`free_cutoff` + half the pose-box diagonal), since there is no selection sphere.
 
 **The file names in both modes.** `perform_mm_min: False` and `extract_pocket: False` read
-`inpdir` the same way: the inputs are conformations of **one** protein (whole complexes in the
+the input folder the same way: the inputs are conformations of **one** protein (whole complexes in the
 first case, pockets in the second), numbered, each with its own ligand file:
 
 ```
@@ -331,10 +332,9 @@ MM step can run on the CPU while the NNP runs on a GPU.
 
 | key | meaning | default |
 |---|---|---|
-| `inpdir` / `protein_pdb` + `in_sdf` + `cofactor_sdf` / `pairs`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PergamoNN](usage.md)) | |
+| `protein_pdb` + `in_sdf` + `cofactor_sdf` / `pairs`, `inp_path`, `inp_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)); with no file named, the pairs of the input folder are used | |
 | `pickle_out` | file name | `pergamonn_binding_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
-| `structures_dir` | folder of the output structures (in `savedir`) | `binding_structures` |
 | `model` / `model_name` | `aimnet` / the **gas** model; CPCM is always `b973c_cpcm`. Both models should be at b97-3c level of theory. | `aimnet-b973c` / `aimnet2-2025 (default)` |
 | `ensemble`, `model_no` | gas model: the ensemble, or one member | `True`, `0` |
 | `gas_d3_range` | gas model: `full` (the whole D3 sum) or `default` (aimnet's 15 Å cutoff) | `full` |
@@ -371,7 +371,7 @@ MM step can run on the CPU while the NNP runs on a GPU.
 
 ## Outputs
 
-All outputs are written at the end, into `savedir`.
+All outputs are written at the end, into the output folder.
 
 **The results pickle**: `{protein: {ligand: {...}}}`, where the protein name has a trailing `_protein`
 removed.
@@ -409,7 +409,7 @@ results
 | `local_min` | `converged`, `fmax_eV_per_A`, `heavy_atom_rmsd_to_bound_A` |
 | `mm` | `performed` (`False` with `perform_mm_min: False`, and then `charge_method` and `platform` are `None`), `charge_method`, `platform`, `cofactor` (the SDF, or `None`), `cofactor_charge`, `protein_charge`, `N_protein_atoms`, `N_cofactor_atoms` |
 | `pocket` | `rcut_A`, `d_A`, `R_sphere_A`, `centre`, `n_residues`, `n_residues_in_sphere`, `n_atoms`, `selection` (`ligand sphere (rcut + d)` or `pocket_residues`; then the three sphere values are `None` and `residues` lists the pocket) |
-| `files` | the structures written for this ligand, relative to `savedir` |
+| `files` | the structures written for this ligand, relative to the output folder |
 | `notes`, `errors` | warnings about this ligand, and what went wrong |
 
 **Every block has the same keys, whatever the settings.** A step that did not run leaves its

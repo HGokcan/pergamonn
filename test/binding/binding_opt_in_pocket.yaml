@@ -3,10 +3,9 @@
 # (the pocket has ~2500 atoms: on a CPU this takes a while; device: gpu if you have one)
 
 # ---- input ------------------------------------------------------------------------------------
-protein_pdb: input_files/tyk2_protein.pdb   # one pair: the protein (NH3+/COO- or ACE/NME
+protein_pdb: tyk2_protein.pdb   # one pair: the protein (NH3+/COO- or ACE/NME
                              #   termini). default: none
-in_sdf: input_files/tyk2_ligands.sdf  # its ligands / poses, with H (3 here). default: none
-savedir: binding_opt_in_pocket  # relative to parentdir. default: parentdir; one folder per test
+in_sdf: tyk2_ligands.sdf  # its ligands / poses, with H (3 here). default: none
 logfile: binding_opt_in_pocket.log # default: none
 pickle_out: binding_opt_in_pocket.pkl  # default: pergamonn_binding_results.pkl
 overwrite_pickle: True         # default: False; True so a rerun starts clean

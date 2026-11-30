@@ -4,17 +4,15 @@
 # E_binding_proxy = E_interaction (gas) + E_desolvation + E_conformation (CPCM); no entropy
 
 # ---- input ------------------------------------------------------------------------------------
-protein_pdb: input_files/tyk2_protein.pdb   # the protein, used as it is (NH3+/COO- or ACE/NME
-                             #   termini). Relative to parentdir, which defaults to the folder
+protein_pdb: tyk2_protein.pdb   # the protein, used as it is (NH3+/COO- or ACE/NME
+                             #   termini). Taken from the input folder (inp_path/inp_dir,
                              #   you run from. default: none
-in_sdf: input_files/tyk2_ligands.sdf  # its ligands / poses, with hydrogens (3 here: one pocket sphere
+in_sdf: tyk2_ligands.sdf  # its ligands / poses, with hydrogens (3 here: one pocket sphere
                              #   over all three, the same residues for each). default: none
-                             #   (a whole folder of pairs would be inpdir: <name>_protein.pdb +
+                             #   (a whole folder of pairs is the default: <name>_protein.pdb +
                              #    <name>_ligands.sdf [+ <name>_cofactor.sdf]; bace is not run for now)
-savedir: binding_default     # output folder, relative to parentdir. default: parentdir
-                             #   one folder per test so the tests do not overwrite each other
-logfile: binding_default.log # log file inside savedir. default: none (print to the terminal); kept for the test
-pickle_out: binding_default.pkl  # results file inside savedir. default: pergamonn_binding_results.pkl
+logfile: binding_default.log # log file in the output folder. default: none (print to the terminal); kept for the test
+pickle_out: binding_default.pkl  # results file in the output folder. default: pergamonn_binding_results.pkl
 overwrite_pickle: True         # replace an existing results pickle. default: False (new results are merged into it);
                              #   True so a rerun of the test starts clean
 

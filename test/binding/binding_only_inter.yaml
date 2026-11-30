@@ -2,10 +2,9 @@
 # run from this folder:  pergamonn --calc binding --config binding_only_inter.yaml
 
 pairs:                       # [protein.pdb, ligands.sdf(, cofactor.sdf)] per pair. default: none;
-                             #   a list is the third way to give the input (after inpdir and
+                             #   a list is the third way to give the input (after the input folder and
                              #   protein_pdb + in_sdf). Only tyk2 for now
-  - [input_files/tyk2_protein.pdb, input_files/tyk2_ligands.sdf]
-savedir: binding_only_inter  # default: the current folder; one folder per test
+  - [tyk2_protein.pdb, tyk2_ligands.sdf]
 logfile: binding_only_inter.log   # default: none
 pickle_out: binding_only_inter.pkl # default: pergamonn_binding_results.pkl
 overwrite_pickle: True         # default: False; True so a rerun starts clean

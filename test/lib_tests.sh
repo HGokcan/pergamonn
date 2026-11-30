@@ -42,6 +42,23 @@ row()  { printf '%-5s %6ss  %s' "$1" "$2" "$3"; }
 yaml_get() {
   "$PYTHON" -c "import sys, yaml; c = yaml.safe_load(open(sys.argv[1])) or {}; print(c.get(sys.argv[2]) or '')" "$1" "$2"
 }
+# The output folder of a YAML, resolved exactly as every --calc resolves it
+# (pergamonn_utilities/paths.py): out_path/out_dir, with the folder of the YAML and its stem as
+# the defaults. An absolute out_dir or out_path wins.
+out_dir_of() {
+  local yaml="$1" base stem op od
+  base="$(cd "$(dirname "$yaml")" && pwd)"
+  stem="$(basename "$yaml" .yaml)"
+  op="$(yaml_get "$yaml" out_path)"
+  od="$(yaml_get "$yaml" out_dir)"
+  [ -z "$od" ] && od="$stem"
+  case "$od" in /*) printf '%s' "$od"; return ;; esac
+  case "$op" in
+    '') printf '%s/%s' "$base" "$od" ;;
+    /*) printf '%s/%s' "$op" "$od" ;;
+    *)  printf '%s/%s/%s' "$base" "$op" "$od" ;;
+  esac
+}
 collapse() {          # repeated identical lines (e.g. library warnings) shown once
   awk '{ if ($0 == prev) { n++ } else { if (n) print "    (previous line repeated " n " more times)"; print; n = 0 }; prev = $0 }
        END { if (n) print "    (previous line repeated " n " more times)" }'
@@ -119,15 +136,7 @@ run_yaml() {
     case "$yaml" in $ONLY) ;; *) return 0 ;; esac
   fi
   if is_quick_skip "$yaml"; then skip_step "$yaml" "slow test, skipped with QUICK=1"; return 0; fi
-  # savedir of a YAML is relative to parentdir (that is how every --calc resolves it), and
-  # parentdir itself is relative to the folder the test runs in
-  savedir="$(yaml_get "$yaml" savedir)"
-  parentdir="$(yaml_get "$yaml" parentdir)"
-  case "$savedir" in
-    /*) ;;                                     # absolute: as it is
-    '') ;;                                     # not given: the run writes into this folder
-    *)  [ -n "$parentdir" ] && savedir="$parentdir/$savedir" ;;
-  esac
+  savedir="$(out_dir_of "$yaml")"
   testlog="$(yaml_get "$yaml" logfile)"
   title "TEST: $yaml"
   logq "step          : $yaml"

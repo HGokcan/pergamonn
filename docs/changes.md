@@ -38,6 +38,13 @@ What is new or different in this version of PergamoNN compared with the original
     `none (gas phase)`), and prints a licence warning for MACE models.
 - **One model interface.** The batched engines and the ASE engine use the same model
     wrapper, so they compute the same potential.
+- **Four path keys, one output folder.** `inp_path` / `inp_dir` say where the inputs come
+    from (default: `input_files` next to the config YAML) and `out_path` / `out_dir` where the
+    outputs go (default: the stem of the config YAML next to it), the same in every calculation
+    type. Every output -- the results pickle, the log, the structures and the plots -- is
+    written straight into that one folder; the old `min_dir`, `structures_dir` subfolders are
+    gone. `parentdir`, `inpdir` and `savedir` are still read, with a warning
+    ([Running PergamoNN](usage.md#paths)).
 - **Protonation states are read from the side chains.** The formal charge of a pocket residue
     comes from the hydrogens that are there, not from the residue name: a histidine named `HIS`
     is typed HID, HIE or HIP from its ring hydrogens, and the same holds for `ASH`, `GLH`,
@@ -57,7 +64,7 @@ What is new or different in this version of PergamoNN compared with the original
 
 ## Calculations
 
-- **The results file is a pickle.** Every calculation type writes `savedir/pickle_out`, a
+- **The results file is a pickle.** Every calculation type writes `pickle_out` in its output folder, a
     pickle of plain python objects (dicts, lists, floats, strings, `None`), instead of the JSON
     the original code wrote; the default name is `pergamonn_<calc>_results.pkl`. The old keys
     `json_out` and `overwrite_json` are still read as `pickle_out` and `overwrite_pickle`.

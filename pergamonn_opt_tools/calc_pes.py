@@ -54,11 +54,11 @@ and the restraint pulls it to the target.
 Nothing is dropped: every grid point appears in the results pickle and the SDF, with
 Converged False and an error when it failed.
 
-Outputs (in savedir):
+Outputs (all in the output folder, out_path/out_dir):
   pickle  {file stem: {molecule: {"scan": ..., "results": {model label: arrays in
         point order}, "qbc": ...}}}
-  SDF   <min_dir>/<stem>_<molecule>_pes<suffix>.sdf, one entry per grid point
-  PNG   <min_dir>/<stem>_<molecule>_pes*.png (pes_plot, needs matplotlib)
+  SDF   <stem>_<molecule>_pes<suffix>.sdf, one entry per grid point
+  PNG   <stem>_<molecule>_pes*.png (pes_plot, needs matplotlib)
 """
 import contextlib
 import io
@@ -85,6 +85,7 @@ from pergamonn_opt_tools.calc_optimization import (
     YAML_KEYS as OPT_YAML_KEYS, OptSettings, OptSettingsError, _clean, model_plan,
     molecule_keys, molecule_multiplicities, read_rdkit_molecules)
 from pergamonn_utilities import benchmark
+from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
@@ -146,8 +147,18 @@ class PesSettings(OptSettings):
     periodic: list = None             # per coordinate, bool
 
     @classmethod
-    def from_dict(cls, config, logfile=None):
+    def from_yaml(cls, path, logfile=None):
+        import yaml
+        with open(path) as fh:
+            config = yaml.safe_load(fh) or {}
+        return cls.from_dict(config, logfile=logfile, config_file=path)
+
+    @classmethod
+    def from_dict(cls, config, logfile=None, config_file=None):
         s = cls()
+        s.config_file = config_file
+        config, old = pth.migrate_old_keys(config)      # parentdir / inpdir / savedir / min_dir
+        s.warnings.extend(old)
         for key, value in config.items():
             if key in PES_KEYS:
                 setattr(s, PES_KEYS[key], value)
@@ -174,9 +185,7 @@ class PesSettings(OptSettings):
         if not self.restrain:
             self.warnings.append('restrain: False is ignored; a scan always restrains the scan coordinates')
         self.restrain = True
-        if self.min_dir is None:
-            self.min_dir = 'pes_structures'
-        super().resolve()
+        super().resolve()      # the scan structures and plots go into the output folder
         if self.restraint_indices is None:
             raise OptSettingsError('give the scan coordinate(s) with restrain_dih, restrain_angle '
                                    'or restrain_bond (1 or 2 index lists)')
@@ -401,7 +410,10 @@ def structure_valid(mol, positions):
 # ----------------------------------------------------------------------
 class calc_pes:
 
-    def __init__(self, config=None, config_dict=None, logfile=None):
+    def __init__(self, config=None, config_dict=None, logfile=None, config_file=None):
+        # config_file: where the config YAML lives, for the path defaults, when the
+        # settings are handed over as a dict instead of a file (config_dict)
+        self.config_file = config_file or config
         self.config = config
         self.config_dict = config_dict
         self.logfile = logfile
@@ -411,12 +423,10 @@ class calc_pes:
 
     def _load_settings(self):
         if self.config is not None:
-            import yaml
-            with open(self.config) as fh:
-                cfg = yaml.safe_load(fh) or {}
-            return PesSettings.from_dict(cfg, logfile=self.logfile)
+            return PesSettings.from_yaml(self.config, logfile=self.logfile)
         if self.config_dict is not None:
-            return PesSettings.from_dict(self.config_dict, logfile=self.logfile)
+            return PesSettings.from_dict(self.config_dict, logfile=self.logfile,
+                                         config_file=self.config_file)
         raise OptSettingsError('no settings given; use --config settings.yaml')
 
     # ------------------------------------------------------------------
@@ -481,7 +491,7 @@ class calc_pes:
                   for t, v, p in zip(s.restraint_indices, s.grid_values, s.periodic)]
         unit = 'eV/A^2' if s.restraint_kind == 'bond' else 'eV/rad^2'
         return {
-            'input directory': s.inpdir or '-',
+            'input directory': s.input_path,
             'input files': [os.path.basename(f) for f in s.inpfiles],
             'model': s.model,
             'potential': 'CPCM (implicit solvent)' if s.esol else 'gas phase',
@@ -509,7 +519,6 @@ class calc_pes:
             'device': str(s.torch_device),
             'batchsize (atoms)': s.batchsize_atoms,
             'output directory': s.savedir,
-            'structures': os.path.relpath(s.min_dir, s.savedir),
             'output pickle': os.path.basename(s.picklefile),
             'plots': 'yes' if s.pes_plot else 'no',
             'log file': os.path.basename(s.logfile) if s.logfile else '-',

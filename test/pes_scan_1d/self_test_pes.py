@@ -3,7 +3,7 @@
 Needs torch, numpy and RDKit (matplotlib for check 9). Run from anywhere:
     python test/pes_scan/self_test_pes.py
 
-The model potentials act on hexafluoroacetone (hexafluoroacetone.sdf, next to this
+The model potentials act on hexafluoroacetone (input_files/hexafluoroacetone.sdf next to this
 file): harmonic bonds and 1-3 pairs at their input lengths (zero at any rigid CF3
 rotation), plus
     V(phi) = A (1 + cos 3 phi)          on the dihedral O6-C7-C8-F2 (phi)
@@ -54,7 +54,7 @@ from pergamonn_opt_tools import restraints as rs
 from pergamonn_opt_tools.calc_optimization import OptSettingsError
 from pergamonn_utilities.units import EV2KCAL, HARTREE2EV
 
-SDF = os.path.join(HERE, 'hexafluoroacetone.sdf')
+SDF = os.path.join(HERE, 'input_files', 'hexafluoroacetone.sdf')
 FAILS = []
 PHI = [6, 7, 8, 2]          # O6=C7-C8-F2
 PSI = [6, 7, 9, 3]          # O6=C7-C9-F3 (180 deg in the input)
@@ -161,9 +161,11 @@ def run_scan(tmp, name, potentials, **cfg):
     potentials: {label: Toy}, one gas-phase potential."""
     labels = list(potentials)
     cp.model_plan = lambda s: [('gas', lab, lab, '') for lab in labels]
-    cp.load_engrad_fn = lambda f, dev, eng: potentials[f]
+    cp.load_engrad_fn = lambda f, dev, eng, lr=None: potentials[f]
     savedir = os.path.join(tmp, name)
-    config = {'in_sdf': SDF, 'savedir': savedir, 'pickle_out': f'{name}.pkl', 'logfile': f'{name}.log',
+    # out_path / out_dir name the output folder (pergamonn_utilities/paths.py)
+    config = {'in_sdf': SDF, 'out_path': tmp, 'out_dir': name,
+              'pickle_out': f'{name}.pkl', 'logfile': f'{name}.log',
               'overwrite_pickle': True, 'pes_plot': False, 'check_structures': False, 'fmax': 0.002,
               'pes_preopt': None, 'pes_jitter': 0.0}   # exact input geometry for the model potentials
     config.update(cfg)

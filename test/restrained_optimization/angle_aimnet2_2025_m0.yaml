@@ -2,15 +2,15 @@
 # Model: aimnet2-2025:0 (member 0, .pt)
 # results per molecule: E_aimnet2_2025_gas_0_hartrees, Converged_*, fmax_*, constrained_*,
 #   constrained_*_values (targets), restraint_max_dev_aimnet2_2025_gas_0_<deg|A>
-# Structures: savedir/min_restrain/ethanol_restrained_min_0.sdf
+# Structures (in the output folder): ethanol_restrained_min_0.sdf
 # check_results.py: converged, restrained coordinates within the tolerance
 #
 # Run from this folder:
 #   python ../../pergamonn.py --calc opt --config angle_aimnet2_2025_m0.yaml
 
 # --- input ---
-# input molecules: SDF file(s) (comma-separate several files); give in_sdf or inpdir; no default
-in_sdf: input_files/ethanol.sdf  # this test: ethanol (atoms 0 C methyl, 1 C methylene, 2 O, 3 H of OH, 4-8 H of C)
+# input molecules: SDF file(s) (comma-separate several files); default: every *.sdf of the input folder
+in_sdf: ethanol.sdf  # this test: ethanol (atoms 0 C methyl, 1 C methylene, 2 O, 3 H of OH, 4-8 H of C)
 
 # --- model ---
 # NNP family: aimnet (every model of mlip_models/registry.yaml) or ani (ANI-2x); default aimnet
@@ -49,11 +49,10 @@ restrain_engine: batched  # this test: the batched engine
 fmax: 0.003  # this test: the default, written out
 
 # --- output ---
-# results file, written inside savedir; default pergamonn_<calc>_results.pkl
+# results file, written in the output folder; default pergamonn_<calc>_results.pkl
 pickle_out: angle_aimnet2_2025_m0.pkl  # this test: named after the test
 # output folder for the results pickle, the log and the structures; default: the folder you run from
-savedir: angle_aimnet2_2025_m0  # this test: one folder per test, named after it
-# log of the run, written inside savedir; default: none (printed to the terminal)
+# log of the run, written in the output folder; default: none (printed to the terminal)
 logfile: angle_aimnet2_2025_m0.log  # this test: named after the test
 # True: replace the results pickle of an earlier run; False: merge into it; default False
 overwrite_pickle: True  # this test: every run replaces the results of the previous one

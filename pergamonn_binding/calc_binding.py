@@ -30,18 +30,19 @@ Optimizers: the batched optimizers (CPU or GPU) by default; engine: ase uses ASE
 (FixInternals for the restrained ligand, FixAtoms for the pocket). ase_optimizer selects the
 ASE optimizer for both: lbfgs (default) or bfgs.
 
-Outputs (savedir/structures_dir), XXX = protein PDB name without a trailing '_protein'
+Outputs (all in the output folder, out_path/out_dir), XXX = protein PDB name without a
+trailing '_protein'
 (tyk2_protein.pdb -> tyk2), Y = ligand / pose name:
   XXX_Y_pocket_min.pdb (or _pocket_opt.pdb)  the pocket, protein residues only, capped
   XXX_Y_cofactor_min.sdf (or _opt.sdf)       the cofactor, if any
   XXX_Y_ligand_bound.sdf                     the bound ligand
   XXX_Y_ligand_local_min.sdf                 its local minimum in CPCM
-and the results pickle (savedir/pickle_out): {XXX: {Y: {energies, details}}}.
+and the results pickle (pickle_out): {XXX: {Y: {energies, details}}}.
 The torsions held in the bound conformation come from rotor_source (rdkit, or openeye with a
 licence), as in --calc opt.
 perform_mm_min: False skips the MM step for inputs that are already minimized: no OpenMM at
 all, the pocket is the residues of pocket_residues (charges read from the side chains) and the
-poses are used as they are. With inpdir the inputs are then conformations of ONE protein,
+poses are used as they are. From the input folder the inputs are then conformations of ONE protein,
 named <base>_protein_<n>.pdb + <base>_ligand_<n>.sdf, and the results are keyed <base>_<n>.
 """
 import contextlib
@@ -64,6 +65,7 @@ from pergamonn_opt_tools.batched_instantaneous import (
     DEFAULT_GPU_BATCHSIZE_ATOMS, padding_coords, padding_species, resolve_device)
 from pergamonn_opt_tools.calc_instantaneous import _as_bool, _under
 from pergamonn_utilities import benchmark
+from pergamonn_utilities import paths as pth
 from pergamonn_utilities.ase_optimizers import ase_optimizer, check_ase_optimizer
 from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
@@ -161,18 +163,22 @@ class BindingSettingsError(ValueError):
 
 @dataclass
 class BindingSettings:
-    # input: a folder of pairs, or one pair, or a list of pairs
-    parentdir: str = None
-    inpdir: str = None               # <name>_protein.pdb + <name>_ligands.sdf [+ <name>_cofactor.sdf]
+    # where the inputs come from and where the outputs go (pergamonn_utilities.paths):
+    # inp_path / inp_dir default to <folder of the config YAML>/input_files, and
+    # out_path / out_dir to <folder of the config YAML>/<stem of the config YAML>. The input
+    # folder holds <name>_protein.pdb + <name>_ligands.sdf [+ <name>_cofactor.sdf] pairs,
+    # unless the files are named one by one with protein_pdb + in_sdf or with pairs.
+    inp_path: str = None
+    inp_dir: str = None
     protein_pdb: str = None          # one pair: protein_pdb + in_sdf [+ cofactor_sdf]
     in_sdf: str = None
     cofactor_sdf: str = None
     pairs: list = None               # [[protein.pdb, ligands.sdf(, cofactor.sdf)], ...]
-    savedir: str = None
+    out_path: str = None
+    out_dir: str = None
     logfile: str = None
     pickle_out: str = 'pergamonn_binding_results.pkl'
     overwrite_pickle: bool = False
-    structures_dir: str = 'binding_structures'
 
     # NNP models
     model: str = 'aimnet'
@@ -237,6 +243,10 @@ class BindingSettings:
     pocket_keys: list = field(default_factory=list)   # (chain|None, resseq, icode) of pocket_residues
     cofactor_list: list = field(default_factory=list)   # [(resseq, resname, charge)] of the cofactors
     given: set = field(default_factory=set)             # the keys the user actually gave
+    config_file: str = None          # the config YAML, when there is one (path defaults)
+    input_path: str = None           # the resolved input folder
+    savedir: str = None              # the resolved output folder: every output goes here
+    structures_dir: str = None       # = savedir (kept so the writing code reads the same)
     picklefile: str = None
     torch_device: object = None
     gas_key: str = None
@@ -244,13 +254,24 @@ class BindingSettings:
     warnings: list = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, config, logfile=None):
+    def from_yaml(cls, path, logfile=None):
+        with open(path) as fh:
+            config = yaml.safe_load(fh) or {}
+        return cls.from_dict(config, logfile=logfile, config_file=path)
+
+    @classmethod
+    def from_dict(cls, config, logfile=None, config_file=None):
         s = cls()
+        s.config_file = config_file
+        config, old = pth.migrate_old_keys(config)   # parentdir / inpdir / savedir / structures_dir
+        s.warnings.extend(old)
         s.given = set(config or ())
         names = {f for f in cls.__dataclass_fields__ if f not in ('pair_list', 'picklefile', 'torch_device',
                                                                  'pocket_keys', 'cofactor_list',
                                                                  'pair_labels', 'given', 'gas_key',
-                                                                 'gas_long_range', 'warnings')}
+                                                                 'gas_long_range', 'config_file',
+                                                                 'input_path', 'savedir',
+                                                                 'structures_dir', 'warnings')}
         for key, value in (config or {}).items():
             # the results file used to be JSON: the old key names are still read
             k = {'Egas': None, 'egas': None, 'Esol': None, 'esol': None, 'do_qbc': None,
@@ -446,14 +467,28 @@ class BindingSettings:
         return cof
 
     def _resolve_paths(self):
-        self.parentdir = os.path.abspath(_under(os.getcwd(), self.parentdir or '.'))
+        """inp_path / inp_dir -> the input folder, out_path / out_dir -> the output folder.
+
+        Both default to the folder of the config YAML (input_files inside it for the inputs,
+        its own stem for the outputs); see pergamonn_utilities.paths. The pairs are the
+        <name>_protein.pdb + <name>_ligands.sdf files of the input folder, unless protein_pdb +
+        in_sdf or pairs name them one by one, and those names are taken from the input folder
+        too. Every output -- the log, the results pickle and the structures -- is written
+        straight into the output folder."""
+        self.input_path, self.savedir = pth.resolve_io(
+            self.inp_path, self.inp_dir, self.out_path, self.out_dir,
+            config_file=self.config_file, calc='binding')
+        named = bool(self.pairs or (self.protein_pdb and self.in_sdf))
         pairs = []
-        if self.inpdir and not self.perform_mm_min:
-            pairs = self._conformation_pairs(_under(self.parentdir, self.inpdir))
-        elif self.inpdir:
-            d = _under(self.parentdir, self.inpdir)
+        if not named and not self.perform_mm_min:
+            pairs = self._conformation_pairs(self.input_path)
+        elif not named:
+            d = self.input_path
             if not os.path.isdir(d):
-                raise BindingSettingsError(f'inpdir does not exist: {d}')
+                raise BindingSettingsError(
+                    f'the input folder does not exist: {d}. Name the files with protein_pdb + '
+                    f'in_sdf or with pairs, or point inp_path / inp_dir at the folder of the '
+                    f'<name>_protein.pdb + <name>_ligands.sdf pairs')
             for pdb in sorted(glob.glob(os.path.join(d, '*_protein.pdb'))):
                 name = os.path.basename(pdb)[:-len('_protein.pdb')]
                 lig = next((p for p in (os.path.join(d, f'{name}_ligands.sdf'),
@@ -471,14 +506,13 @@ class BindingSettings:
                 if len(p) not in (2, 3):
                     raise BindingSettingsError(f'pairs: each entry is [protein.pdb, ligands.sdf] or '
                                                f'[protein.pdb, ligands.sdf, cofactor.sdf], got {p}')
-                pairs.append(tuple(_under(self.parentdir, x) for x in p) + ((None,) if len(p) == 2 else ()))
-        elif self.protein_pdb and self.in_sdf:
-            pairs.append((_under(self.parentdir, self.protein_pdb), _under(self.parentdir, self.in_sdf),
-                          _under(self.parentdir, self.cofactor_sdf) if self.cofactor_sdf else None))
+                pairs.append(tuple(pth.input_file(self.input_path, x) for x in p)
+                             + ((None,) if len(p) == 2 else ()))
         else:
-            raise BindingSettingsError('give the input with inpdir (folder of <name>_protein.pdb + '
-                                       '<name>_ligands.sdf [+ <name>_cofactor.sdf] pairs), with '
-                                       'protein_pdb + in_sdf [+ cofactor_sdf], or with pairs')
+            pairs.append((pth.input_file(self.input_path, self.protein_pdb),
+                          pth.input_file(self.input_path, self.in_sdf),
+                          pth.input_file(self.input_path, self.cofactor_sdf)
+                          if self.cofactor_sdf else None))
         if not self.perform_mm_min:
             cof = sorted({os.path.basename(p[2]) for p in pairs if p[2]})
             if cof:
@@ -503,20 +537,19 @@ class BindingSettings:
                 if missing or ambiguous:
                     raise BindingSettingsError(
                         pocket_residue_error(pdb, missing, ambiguous, self.pocket_keys))
-        self.savedir = _under(self.parentdir, self.savedir) if self.savedir else self.parentdir
         self.picklefile = _under(self.savedir, self.pickle_out)
         if self.logfile:
             self.logfile = _under(self.savedir, self.logfile)
-        self.structures_dir = _under(self.savedir, self.structures_dir)
+        self.structures_dir = self.savedir     # the structures go into the output folder itself
 
     def _conformation_pairs(self, d):
-        """inpdir without the MM step -- <base>_protein_<n>.pdb + <base>_ligand_<n>.sdf.
+        """The input folder without the MM step -- <base>_protein_<n>.pdb + <base>_ligand_<n>.sdf.
 
         The inputs are conformations of ONE protein, so every file shares one <base>: a second
         base in the folder (bace next to tyk2) is an error, and so is a protein without its
         ligand file or a ligand file without its protein. The results are keyed <base>_<n>."""
         if not os.path.isdir(d):
-            raise BindingSettingsError(f'inpdir does not exist: {d}')
+            raise BindingSettingsError(f'the input folder does not exist: {d}')
         mode = 'extract_pocket: False' if not self.extract_pocket else 'perform_mm_min: False'
         pat = re.compile(r'^(?P<base>.+)_protein_(?P<n>\d+)\.pdb$')
         lig_pat = re.compile(r'^(?P<base>.+)_ligands?_(?P<n>\d+)\.sdf$')
@@ -616,7 +649,10 @@ def single_points(fn, systems, batchsize_atoms):
 # ---------------------------------------------------------------------------------------------
 class calc_binding:
 
-    def __init__(self, config=None, config_dict=None, logfile=None):
+    def __init__(self, config=None, config_dict=None, logfile=None, config_file=None):
+        # config_file: where the config YAML lives, for the path defaults, when the
+        # settings are handed over as a dict instead of a file (config_dict)
+        self.config_file = config_file or config
         self.config, self.config_dict, self.logfile = config, config_dict, logfile
         self.settings = None
 
@@ -624,9 +660,11 @@ class calc_binding:
         if self.config is not None:
             with open(self.config) as fh:
                 cfg = yaml.safe_load(fh) or {}
-            return BindingSettings.from_dict(cfg, logfile=self.logfile)
+            return BindingSettings.from_dict(cfg, logfile=self.logfile,
+                                              config_file=self.config_file)
         if self.config_dict is not None:
-            return BindingSettings.from_dict(self.config_dict, logfile=self.logfile)
+            return BindingSettings.from_dict(self.config_dict, logfile=self.logfile,
+                                              config_file=self.config_file)
         raise BindingSettingsError('no settings given; use --config settings.yaml')
 
     def run(self):
@@ -732,7 +770,6 @@ class calc_binding:
             'batchsize (atoms)': s.batchsize_atoms,
             'model folder': mlip_registry.model_dir(),
             'output directory': s.savedir,
-            'structures': os.path.relpath(s.structures_dir, s.savedir),
             'output pickle': os.path.basename(s.picklefile),
             'log file': os.path.basename(s.logfile) if s.logfile else '-',
         }

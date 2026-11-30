@@ -40,6 +40,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pergamonn_utilities.units import HARTREE2KCAL
 
+import sys as _sys
+_sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from pergamonn_utilities import paths as pth          # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_ID = 'pergamonn-dashboard-data'
 MAX_TEXT = 400_000            # characters kept from a log (head + tail)
@@ -261,11 +265,10 @@ def is_pes(results):
 def collect_test(suite_dir, yaml_name, dashboard_dir=HERE):
     path = os.path.join(suite_dir, yaml_name)
     rows, header, cfg = yaml_with_comments(path)
-    # savedir is relative to parentdir, as every --calc resolves it (parentdir itself is
-    # relative to the folder the test runs in, i.e. the suite folder)
-    parentdir = os.path.join(suite_dir, str(cfg.get('parentdir') or '.'))
-    sd = str(cfg.get('savedir') or '.')
-    savedir = os.path.normpath(sd if os.path.isabs(sd) else os.path.join(parentdir, sd))
+    # the output folder, resolved as every --calc resolves it (pergamonn_utilities/paths.py):
+    # out_path/out_dir, with the folder of the YAML and its stem as the defaults
+    savedir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+                             cfg.get('out_dir'), config_file=os.path.join(suite_dir, yaml_name))[1]
     out = {'settings': rows, 'about': header, 'results': None, 'log': None, 'files': []}
     jname = cfg.get('pickle_out') or cfg.get('json_out')     # json_out: old key name
     if jname:

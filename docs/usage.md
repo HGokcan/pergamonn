@@ -54,10 +54,11 @@ all hydrogens.
 
 | key | meaning |
 |---|---|
-| `in_sdf` | one file, or several separated by commas: `in_sdf: a.sdf,b.sdf` (a YAML list also works) |
-| `inpdir` | a folder: every `*.sdf` file in it, in alphabetical order |
+| (nothing given) | every `*.sdf` file of the input folder, in alphabetical order |
+| `in_sdf` | one file of the input folder, or several separated by commas: `in_sdf: a.sdf,b.sdf` (a YAML list also works) |
 
-If both are given, `inpdir` is used, with a warning.
+The input folder is `inp_path`/`inp_dir`, by default `input_files` next to the config YAML
+([Paths](#paths)).
 
 How the molecules are handled:
 
@@ -78,16 +79,47 @@ How the molecules are handled:
 
 ## Paths
 
-| key | relative to | default |
+Four keys, the same in every calculation type, and nothing else decides a folder:
+
+| key | what it is | default |
 |---|---|---|
-| `parentdir` | the current directory | the current directory |
-| `inpdir`, `in_sdf`, `savedir` | `parentdir` | — / — / `parentdir` |
-| `pickle_out`, `logfile` | `savedir` | a name per calculation type / no log file (output to the terminal) |
-| `min_dir` (opt, pes), `structures_dir` (lcse) | `savedir` | `min_local` or `min_restrain` / `pes_structures` / `lcse_structures` |
+| `inp_path` | base folder of the inputs | the folder of the config YAML |
+| `inp_dir` | input folder inside `inp_path` | `input_files` |
+| `out_path` | base folder of the outputs | the folder of the config YAML |
+| `out_dir` | output folder inside `out_path` | the stem of the config YAML |
+| `pickle_out`, `logfile` | names inside the output folder | a name per calculation type / no log file (printed to the terminal) |
 
-Absolute paths and `~` are accepted everywhere. Output folders are created as needed.
+So with the config file `/xxx/yyy/zzz/my_calc.yaml` and no path keys at all, the inputs are
+read from `/xxx/yyy/zzz/input_files/` and everything is written to `/xxx/yyy/zzz/my_calc/`:
 
-**The results file.** The results are written to `savedir/pickle_out` as a pickle of plain
+| the YAML says | inputs | outputs |
+|---|---|---|
+| (nothing) | `/xxx/yyy/zzz/input_files/` | `/xxx/yyy/zzz/my_calc/` |
+| `inp_dir: my_inputs` | `/xxx/yyy/zzz/my_inputs/` | `/xxx/yyy/zzz/my_calc/` |
+| `inp_path: /aaa/bbb/ccc` | `/aaa/bbb/ccc/input_files/` | `/xxx/yyy/zzz/my_calc/` |
+| `inp_path: /aaa/bbb/ccc` + `inp_dir: my_inputs` | `/aaa/bbb/ccc/my_inputs/` | `/xxx/yyy/zzz/my_calc/` |
+| `out_dir: my_outputs` | `/xxx/yyy/zzz/input_files/` | `/xxx/yyy/zzz/my_outputs/` |
+| `out_path: /aaa/bbb/ccc` | `/xxx/yyy/zzz/input_files/` | `/aaa/bbb/ccc/my_calc/` |
+| `out_path: /aaa/bbb/ccc` + `out_dir: my_outputs` | `/xxx/yyy/zzz/input_files/` | `/aaa/bbb/ccc/my_outputs/` |
+
+**Everything goes into the one output folder.** The results pickle, the log, the optimized or
+scanned structures, the pocket PDBs, the plots and the ASE optimizer logs are all written
+straight into it. There is no folder inside it and no key to make one.
+
+**The input files.** Without `in_sdf` (or, for `--calc binding`, `protein_pdb` + `in_sdf` or
+`pairs`) every input of the input folder is used: each `*.sdf` of it, or for binding its
+`<name>_protein.pdb` + `<name>_ligands.sdf` pairs. A file named in the YAML is taken from the
+input folder, so `in_sdf: ethanol.sdf` means `<input folder>/ethanol.sdf`.
+
+A relative `inp_path` or `out_path` is taken from the folder of the config YAML; an absolute
+path, or an absolute `inp_dir` / `out_dir`, is used as it is, and `~` is accepted everywhere.
+The output folder is created as needed. Without a config file — the settings handed over as a
+dict from python — the current directory stands in for the YAML's folder and the calculation
+type for its stem.
+
+**The keys of the old scheme** — `parentdir`, `inpdir`, `savedir`, `min_dir`, `structures_dir` — are still read, with a warning: `parentdir` as `inp_path` and `out_path`, `inpdir` as `inp_dir`, `savedir` as `out_dir`. `min_dir` and `structures_dir` named a folder inside the output folder, which does not exist any more, so they are ignored.
+
+**The results file.** The results are written to `pickle_out` in the output folder as a pickle of plain
 python objects (dicts, lists, floats, strings, `None`), so it is read back without PergamoNN,
 numpy or RDKit:
 

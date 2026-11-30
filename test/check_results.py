@@ -3,7 +3,8 @@
     python ../check_results.py --calc instant|opt|pes --tests NAME [NAME ...]
 
 NAME is a YAML stem (NAME.yaml in the current folder). The settings come from the YAML, the
-results from savedir/pickle_out. Checks (no comparison with earlier runs):
+results from the output folder of the YAML (out_path/out_dir, defaulting to its own stem
+next to it). Checks (no comparison with earlier runs):
 
   all     every input molecule is in the JSON (nothing dropped); no error_* / error entries
   instant every E_<label>_hartrees is a finite number; AIMNet2 charges sum to the molecular
@@ -25,6 +26,10 @@ import os
 import sys
 
 import yaml
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from pergamonn_utilities import paths as pth          # noqa: E402
+
 N_FAIL = 0
 
 
@@ -39,13 +44,20 @@ def finite(x):
     return isinstance(x, (int, float)) and math.isfinite(x)
 
 
-def input_counts(cfg):
+def folders(name, cfg):
+    """(input folder, output folder) of NAME.yaml, as every --calc resolves them."""
+    return pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+                          cfg.get('out_dir'), config_file=os.path.abspath(f'{name}.yaml'))
+
+
+def input_counts(name, cfg):
     """{file stem: number of SDF entries} of the inputs of a YAML."""
-    base = os.path.abspath(cfg.get('parentdir') or '.')
-    if cfg.get('inpdir'):
-        files = sorted(glob.glob(os.path.join(base, cfg['inpdir'], '*.sdf')))
+    indir = folders(name, cfg)[0]
+    if cfg.get('in_sdf'):
+        files = [pth.input_file(indir, f.strip())
+                 for f in str(cfg.get('in_sdf', '')).split(',') if f.strip()]
     else:
-        files = [os.path.join(base, f.strip()) for f in str(cfg.get('in_sdf', '')).split(',') if f.strip()]
+        files = sorted(glob.glob(os.path.join(indir, '*.sdf')))
     out = {}
     for f in files:
         with open(f) as fh:
@@ -55,9 +67,9 @@ def input_counts(cfg):
 
 def load(name):
     cfg = yaml.safe_load(open(f'{name}.yaml')) or {}
-    savedir = cfg.get('savedir') or '.'
     # pickle_out is the results file; json_out is its old key name
-    path = os.path.join(savedir, cfg.get('pickle_out') or cfg.get('json_out', ''))
+    path = os.path.join(folders(name, cfg)[1],
+                        cfg.get('pickle_out') or cfg.get('json_out', ''))
     if not os.path.isfile(path):
         check(False, f'{name}: results file {path} not found')
         return cfg, None
@@ -67,7 +79,7 @@ def load(name):
 
 
 def common(name, cfg, data):
-    counts = input_counts(cfg)
+    counts = input_counts(name, cfg)
     for stem, n in counts.items():
         got = len(data.get(stem, {}))
         check(got == n, f'{name}: {stem}: {got}/{n} input molecules in the results (nothing dropped)')

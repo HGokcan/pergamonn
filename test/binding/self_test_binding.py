@@ -17,9 +17,9 @@ Each test runs binding_<name>.yaml through calc_binding (as `pergamonn --calc bi
 and checks its JSON and structures. Input (input_files/): tyk2 only, 3 ligands (jmc_23, ejm_47,
 ejm_49) in one SDF, ACE / NME caps, no cofactor. So the one sphere over all three ligands and
 the same-pocket-for-every-ligand check are exercised; the cofactor check is skipped, and so is
-the several-pairs route (inpdir / a longer pairs list), which needs a second pair: copy e.g.
+the several-pairs route (a folder of pairs or a longer pairs list), which needs a second pair: copy e.g.
 bace from test/mm_pocket/input_files as <name>_protein.pdb / <name>_ligands.sdf /
-<name>_cofactor.sdf and use inpdir: input_files instead of protein_pdb + in_sdf.
+<name>_cofactor.sdf into input_files/ and drop protein_pdb + in_sdf.
 
 Checks
   all          every ligand has no errors; the JSON has the keys of the spec;
@@ -95,7 +95,8 @@ def load(name, quick):
     cwd = os.getcwd()
     os.chdir(HERE)
     try:
-        s = BindingSettings.from_dict(settings_of(name, quick))
+        s = BindingSettings.from_dict(settings_of(name, quick),
+                                     config_file=os.path.join(HERE, f'binding_{name}.yaml'))
     finally:
         os.chdir(cwd)
     if not os.path.isfile(s.picklefile):
@@ -114,7 +115,8 @@ def run(name, quick):
     os.chdir(HERE)
     try:
         t0 = time.time()
-        calc = calc_binding(config_dict=cfg)
+        calc = calc_binding(config_dict=cfg,
+                            config_file=os.path.join(HERE, f'binding_{name}.yaml'))
         res = calc.run()
         s = calc.settings
     finally:

@@ -60,7 +60,7 @@ A first single-point calculation, `water.yaml`:
 in_sdf: water.sdf            # input molecules (SDF)
 model_name: aimnet2-2025     # the default gas-phase model
 do_qbc: True                 # also the 4 ensemble members and their spread
-savedir: water_out           # all outputs go here
+out_dir: water_out           # all outputs go here (default: the stem of this YAML)
 logfile: water.log
 ```
 

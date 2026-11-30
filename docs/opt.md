@@ -31,11 +31,11 @@ indices are used for every molecule of the run. Conventions are those of ASE:
 Local optimization of every SDF file of a folder with one AIMNet2 member:
 
 ```yaml
-inpdir: input_files
+inp_dir: input_files
 model_name: aimnet2-2025
 ensemble: False
 model_no: 0
-savedir: local_opt
+out_dir: local_opt
 logfile: local_opt.log
 ```
 
@@ -45,7 +45,7 @@ The C1–O2 bond of ethanol held at its input length:
 in_sdf: ethanol.sdf
 restrain: True
 restrain_bond: [[1, 2]]
-savedir: bond_restrained
+out_dir: bond_restrained
 ```
 
 All rotatable torsions held, in implicit water, with the ASE engine:
@@ -56,7 +56,7 @@ Egas: False
 Esol: True                   # the AIMNet2 CPCM model
 restrain: True               # no restrain_* key: all rotatable heavy-atom torsions
 restrain_engine: ase
-savedir: torsions_held
+out_dir: torsions_held
 ```
 
 ## How the optimization works
@@ -143,10 +143,9 @@ Rules:
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf` / `inpdir`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PergamoNN](usage.md)) | |
+| `in_sdf`, `inp_path`, `inp_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)) | |
 | `pickle_out` | file name | `pergamonn_optimization_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
-| `min_dir` | folder of the optimized structures (in `savedir`) | `min_local` / `min_restrain` |
 | `model`, `model_name`, `ensemble`, `model_no`, `do_qbc`, `Egas`, `Esol` | the potential (above) | `aimnet`, `aimnet2-2025`, `True`, `0`, `False`, `True`, `False` |
 | `fmax` | convergence: largest atomic force (eV/Å) | `0.003` |
 | `frms` | convergence: RMS of the atomic forces (eV/Å) | `0.002` |
@@ -184,7 +183,7 @@ simply optimized fully.
 
 ## Outputs
 
-All outputs are written to `savedir`.
+All outputs are written to the output folder.
 
 **The results pickle**: `{input file stem: {molecule: {key: value}}}`.
 
@@ -226,7 +225,7 @@ Example (ethanol, C1–O2 held, member 0):
   'valid_structure_aimnet2_2025_gas_0': True}
 ```
 
-**The optimized structures**: `min_dir/<stem>_local_min<suffix>.sdf` or
+**The optimized structures**, in the output folder: `<stem>_local_min<suffix>.sdf` or
 `<stem>_restrained_min<suffix>.sdf`.
 
 - `<suffix>` is empty for an ensemble and `_n` for member *n*; with QBC there is one file

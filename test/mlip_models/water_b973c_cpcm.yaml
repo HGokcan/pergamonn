@@ -5,7 +5,7 @@
 #   python ../../pergamonn.py --calc instant --config water_b973c_cpcm.yaml
 
 # --- input ---
-# input molecules: SDF file(s) (comma-separate several files); give in_sdf or inpdir; no default
+# input molecules: SDF file(s) (comma-separate several files); default: every *.sdf of the input folder
 in_sdf: water.sdf  # this test: water (3 atoms, neutral, singlet): every model supports it
 
 # --- model ---
@@ -32,11 +32,10 @@ ensemble: True  # this test: the model as a whole (b973c_cpcm has no separate me
 do_qbc: False  # this test: no QBC
 
 # --- output ---
-# results file, written inside savedir; default pergamonn_<calc>_results.pkl
+# results file, written in the output folder; default pergamonn_<calc>_results.pkl
 pickle_out: water_b973c_cpcm.pkl  # this test: named after the test
 # output folder for the results pickle, the log and the structures; default: the folder you run from
-savedir: water_b973c_cpcm  # this test: one folder per test, named after it
-# log of the run, written inside savedir; default: none (printed to the terminal)
+# log of the run, written in the output folder; default: none (printed to the terminal)
 logfile: water_b973c_cpcm.log  # this test: named after the test
 # True: replace the results pickle of an earlier run; False: merge into it; default False
 overwrite_pickle: True  # this test: every run replaces the results of the previous one

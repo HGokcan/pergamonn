@@ -122,7 +122,7 @@ for yaml in *.yaml; do
     n_skip=$((n_skip + 1))
     continue
   fi
-  savedir="$(yaml_get "$yaml" savedir)"; results="$(yaml_get "$yaml" pickle_out)"; tl="$(yaml_get "$yaml" logfile)"
+  savedir="$(out_dir_of "$yaml")"; results="$(yaml_get "$yaml" pickle_out)"; tl="$(yaml_get "$yaml" logfile)"
   logq "command       : ${PGN[*]} --calc lcse --config $yaml"
   if [ "${CLEAN:-0}" = "1" ] && [ -n "$savedir" ] && [ -d "$savedir" ]; then
     rm -rf -- "$savedir" && logq "cleaned       : removed old $savedir/"

@@ -28,8 +28,8 @@ Global minimum search (one batch for all ligands of a file):
   so both ends of the strain energy are converged equally tightly.
 These are the defaults of the two-stage protocol of the original LCSE work.
 
-Outputs (in savedir): a pickle (one block per ligand), SDFs of the bound, local-minimum and
-global-minimum structures in structures_dir, log. Nothing is dropped: ligands that fail
+Outputs (all in the output folder, out_path/out_dir): a pickle (one block per ligand), SDFs
+of the bound, local-minimum and global-minimum structures, log. Nothing is dropped: ligands that fail
 stay in the results with errors.
 """
 import contextlib
@@ -58,6 +58,7 @@ from pergamonn_opt_tools.calc_instantaneous import _as_bool, _under
 CPCM_MODELS = {'b973c': 'b973c_cpcm'}
 from pergamonn_opt_tools.calc_optimization import _clean, molecule_keys, read_rdkit_molecules
 from pergamonn_utilities import benchmark
+from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
@@ -73,8 +74,8 @@ SOLVENT_MODEL_WARNING = (
     'implicit solvent like AIMNet2-CPCM. If you want to compute strain energy in gas phase you '
     'can employ Auto3D package from Isayev Lab (https://github.com/isayevlab/Auto3D_pkg)')
 
-KEYS = ['parentdir', 'inpdir', 'in_sdf', 'savedir', 'logfile', 'pickle_out', 'overwrite_pickle',
-        'structures_dir', 'keep_conformers', 'model', 'model_name', 'device', 'gpuid',
+KEYS = ['inp_path', 'inp_dir', 'in_sdf', 'out_path', 'out_dir', 'logfile', 'pickle_out',
+        'overwrite_pickle', 'keep_conformers', 'model', 'model_name', 'device', 'gpuid',
         'batchsize_atoms', 'lcse_type', 'conformer_engine', 'nconf_max', 'conformer_rms',
         'conformer_seed', 'omega_use_gpu', 'restrain_tol_deg', 'opt_steps',
         'fmax_1', 'frms_1', 'pre_fmax_1', 'pre_frms_1', 'pre_emax_1', 'emax_1', 'max_iter_1',
@@ -97,14 +98,17 @@ class LcseSettingsError(ValueError):
 
 @dataclass
 class LcseSettings:
-    parentdir: str = None
-    inpdir: str = None
+    # where the inputs come from and where the outputs go (pergamonn_utilities.paths):
+    # inp_path / inp_dir default to <folder of the config YAML>/input_files, and
+    # out_path / out_dir to <folder of the config YAML>/<stem of the config YAML>
+    inp_path: str = None
+    inp_dir: str = None
     in_sdf: list = field(default_factory=list)
-    savedir: str = None
+    out_path: str = None
+    out_dir: str = None
     logfile: str = None
     pickle_out: str = 'pergamonn_lcse_results.pkl'
     overwrite_pickle: bool = False
-    structures_dir: str = 'lcse_structures'
     keep_conformers: bool = False
 
     model: str = 'aimnet'
@@ -143,11 +147,24 @@ class LcseSettings:
     model_file: str = None
     torch_device: object = None
     warnings: list = field(default_factory=list)
+    config_file: str = None        # the config YAML, when there is one (path defaults)
+    input_path: str = None         # the resolved input folder
+    savedir: str = None            # the resolved output folder: every output goes here
+    structures_dir: str = None     # = savedir (kept so the writing code reads the same)
     _ignored_model_keys: list = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, config, logfile=None):
+    def from_yaml(cls, path, logfile=None):
+        with open(path) as fh:
+            config = yaml.safe_load(fh) or {}
+        return cls.from_dict(config, logfile=logfile, config_file=path)
+
+    @classmethod
+    def from_dict(cls, config, logfile=None, config_file=None):
         s = cls()
+        s.config_file = config_file
+        config, old = pth.migrate_old_keys(config)   # parentdir / inpdir / savedir / structures_dir
+        s.warnings.extend(old)
         for key, value in (config or {}).items():
             if key in KEYS:
                 setattr(s, key, value)
@@ -223,27 +240,35 @@ class LcseSettings:
                 self.batchsize_atoms = DEFAULT_GPU_BATCHSIZE_ATOMS
 
     def _resolve_paths(self):
+        """inp_path / inp_dir -> the input folder, out_path / out_dir -> the output folder.
+
+        Both default to the folder of the config YAML (input_files inside it for the inputs,
+        its own stem for the outputs); see pergamonn_utilities.paths. Every output -- the log,
+        the results pickle, the bound / local / global structures and the conformers -- is
+        written straight into the output folder."""
         import glob
-        self.parentdir = os.path.abspath(_under(os.getcwd(), self.parentdir or '.'))
-        if self.inpdir:
-            self.inpdir = _under(self.parentdir, self.inpdir)
-            self.inpfiles = sorted(glob.glob(os.path.join(self.inpdir, '*.sdf')))
-            if not self.inpfiles:
-                raise LcseSettingsError(f'no .sdf files found in {self.inpdir}')
-        elif self.in_sdf:
+        self.input_path, self.savedir = pth.resolve_io(
+            self.inp_path, self.inp_dir, self.out_path, self.out_dir,
+            config_file=self.config_file, calc='lcse')
+        if self.in_sdf:
             files = self.in_sdf if isinstance(self.in_sdf, list) else \
                 [f.strip() for f in str(self.in_sdf).split(',') if f.strip()]
-            self.inpfiles = [_under(self.parentdir, f) for f in files]
+            self.inpfiles = [pth.input_file(self.input_path, f) for f in files]
             missing = [f for f in self.inpfiles if not os.path.isfile(f)]
             if missing:
                 raise LcseSettingsError('input file(s) not found: ' + ', '.join(missing))
         else:
-            raise LcseSettingsError("provide the ligands with in_sdf: 'ligands.sdf' or inpdir: 'folder'")
-        self.savedir = _under(self.parentdir, self.savedir) if self.savedir else self.parentdir
+            if not os.path.isdir(self.input_path):
+                raise LcseSettingsError(
+                    f'the input folder does not exist: {self.input_path}. Give the ligands '
+                    f'with in_sdf, or point inp_path / inp_dir at the folder that holds them')
+            self.inpfiles = sorted(glob.glob(os.path.join(self.input_path, '*.sdf')))
+            if not self.inpfiles:
+                raise LcseSettingsError(f'no .sdf files found in {self.input_path}')
         self.picklefile = _under(self.savedir, self.pickle_out)
         if self.logfile:
             self.logfile = _under(self.savedir, self.logfile)
-        self.structures_dir = _under(self.savedir, self.structures_dir)
+        self.structures_dir = self.savedir     # the structures go into the output folder itself
 
 
 # ---------------------------------------------------------------------------
@@ -289,7 +314,10 @@ def _hartree_kcal(e):
 # ---------------------------------------------------------------------------
 class calc_lcse:
 
-    def __init__(self, config=None, config_dict=None, logfile=None):
+    def __init__(self, config=None, config_dict=None, logfile=None, config_file=None):
+        # config_file: where the config YAML lives, for the path defaults, when the
+        # settings are handed over as a dict instead of a file (config_dict)
+        self.config_file = config_file or config
         self.config, self.config_dict, self.logfile = config, config_dict, logfile
         self.settings = None
         self.engrad_fn = None
@@ -298,9 +326,11 @@ class calc_lcse:
         if self.config is not None:
             with open(self.config) as fh:
                 cfg = yaml.safe_load(fh) or {}
-            return LcseSettings.from_dict(cfg, logfile=self.logfile)
+            return LcseSettings.from_dict(cfg, logfile=self.logfile,
+                                           config_file=self.config_file)
         if self.config_dict is not None:
-            return LcseSettings.from_dict(self.config_dict, logfile=self.logfile)
+            return LcseSettings.from_dict(self.config_dict, logfile=self.logfile,
+                                           config_file=self.config_file)
         raise LcseSettingsError('no settings given; use --config settings.yaml')
 
     def run(self):
@@ -344,7 +374,7 @@ class calc_lcse:
     def _print_config(self):
         s = self.settings
         cfg = {
-            'input directory': s.inpdir or '-',
+            'input directory': s.input_path,
             'input files': [os.path.basename(f) for f in s.inpfiles],
             'model': mlip_registry.describe(s.model_file),
             'solvent': f'{mlip_registry.resolve(s.model_file).solvent} (CPCM)',
@@ -372,7 +402,6 @@ class calc_lcse:
             'device': str(s.torch_device),
             'batchsize (atoms)': s.batchsize_atoms,
             'output directory': s.savedir,
-            'structures': os.path.relpath(s.structures_dir, s.savedir),
             'output pickle': os.path.basename(s.picklefile),
             'log file': os.path.basename(s.logfile) if s.logfile else '-',
         })

@@ -1,6 +1,6 @@
 # PERGAMONN --calc binding test: prepared pockets, scored directly (extract_pocket: False)
 #
-# Input (input_files/), named as the numbered inputs of this route must be named
+# Input (input_files/ next to this YAML), named as the numbered inputs of this route must be named
 # (<base>_protein_<n>.pdb + <base>_ligand_<n>.sdf, one base per folder):
 #   tyk2_protein_1.pdb + tyk2_ligand_1.sdf   pocket conformation 1 with its pose ejm_31 (32 atoms)
 #   tyk2_protein_2.pdb + tyk2_ligand_2.sdf   pocket conformation 2 with its pose ejm_42 (35 atoms)
@@ -29,17 +29,11 @@
 #                                                                torsions held, the pocket frozen
 #   fmax_conformer: 0.03, frms_conformer: 0.015, max_iter: 500, opt_steps: 50, restrain_tol_deg: 0.01
 #   only_inter: False                                        all four energy terms are computed
-#   structures_dir: binding_structures                       inside savedir
 #   cofactor_residue_no / cofactor_residue_name / cofactor_charge: None   no cofactor in these pockets
 #
 # Run from this folder:
 #   python ../../pergamonn.py --calc binding --config score_default.yaml
 # or the whole suite: bash test_score.sh
-
-# ---- input ------------------------------------------------------------------------------------
-inpdir: input_files          # folder of <base>_protein_<n>.pdb + <base>_ligand_<n>.sdf pairs.
-                             #   no default (give inpdir, protein_pdb + in_sdf, or pairs);
-                             #   inpdir, because the numbered naming is part of what is tested
 
 # ---- the route: the input PDB is the pocket ----------------------------------------------------
 extract_pocket: False        # False: the input PDB is the pocket already, so nothing is cut out,
@@ -53,10 +47,8 @@ protein_charge: 5            # charge of the protein residues of the pocket. REQ
                              #   warns if the sum disagrees with this value
 
 # ---- output -----------------------------------------------------------------------------------
-savedir: score_default       # output folder of the pickle, the log and the structures.
-                             #   default: parentdir; one folder per test, named after it
-logfile: score_default.log   # log of the run, inside savedir. default: none (printed to the terminal)
-pickle_out: score_default.pkl   # results pickle, inside savedir.
+logfile: score_default.log   # log of the run, in the output folder. default: none (printed to the terminal)
+pickle_out: score_default.pkl   # results pickle, in the output folder.
                              #   default: pergamonn_binding_results.pkl; named after the test
 overwrite_pickle: True       # replace the pickle instead of merging into it. default: False;
                              #   True so that a rerun does not keep the results of the previous one

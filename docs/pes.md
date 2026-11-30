@@ -30,7 +30,7 @@ scan_max_val: 180
 scan_step: 10
 pes_start: lowest            # default
 pes_preopt: mmff             # default
-savedir: torsion_scan
+out_dir: torsion_scan
 logfile: torsion_scan.log
 ```
 
@@ -43,7 +43,7 @@ restrain_bond: [[7, 8]]
 scan_min_val: 1.4
 scan_max_val: 1.7
 scan_step: 0.05
-savedir: bond_scan
+out_dir: bond_scan
 ```
 
 ## The grid
@@ -181,7 +181,6 @@ batched optimizer is used (`restrain_engine: ase` is an error).
 | `pes_constraint` | `exact` or `penalty` | `exact` |
 | `pes_plot` | write PNG plots (needs matplotlib) | `True` |
 | `pickle_out` | file name | `pergamonn_pes_results.pkl` |
-| `min_dir` | folder of the structures and plots (in `savedir`) | `pes_structures` |
 | model, convergence, restraint and path keys | as in [`--calc opt`](opt.md#settings) (`fmax`, `frms`, `max_iter`, `opt_steps`, `restrain_k_*`, `restrain_tol_*`, `restrain_max_rounds`, `check_structures`, `mult`, `device`, ...) | |
 
 Other keys and their effect:
@@ -217,7 +216,7 @@ results
 │       │       ├── 'E_hartrees'        list, one entry per grid point
 │       │       ├── ...                 the arrays below
 │       │       ├── 'minimum'           {'point': 16, 'values': [-20.0], 'E_hartrees': ...}
-│       │       └── 'structures'        the SDF of this model, relative to savedir
+│       │       └── 'structures'        the SDF of this model, in the output folder
 │       └── 'qbc'                       'E_std_hartrees' / 'E_std_kcal' per point (do_qbc)
 └── 'timings'                           the run itself (reserved key)
 ```
@@ -252,15 +251,15 @@ Beside the arrays:
 
 - `minimum`: `{'point': <index>, 'values': [<scan values>], 'E_hartrees': <energy>}`, or
     `None` when no point of that model converged;
-- `structures`: the path of that model's SDF, relative to `savedir`.
+- `structures`: the path of that model's SDF, relative to the output folder.
 
-**Structures**: `min_dir/<stem>_<molecule>_pes<suffix>.sdf`.
+**Structures**, in the output folder: `<stem>_<molecule>_pes<suffix>.sdf`.
 
 - One entry per grid point, with the scan values, `E_hartree`, `dE_kcal`, `Converged` and
     `error` as SD properties.
 - `<suffix>` is `_n` for member *n*, empty for an ensemble.
 
-**Plots** (`pes_plot: True`): `min_dir/<stem>_<molecule>_pes*.png`.
+**Plots** (`pes_plot: True`), in the output folder: `<stem>_<molecule>_pes*.png`.
 
 - **1D.** Relative energy against the scan value, one line per model. Open markers are
     unconverged points; failed points leave a gap.

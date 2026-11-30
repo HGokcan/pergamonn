@@ -41,7 +41,7 @@ from pergamonn_utilities.units import EV2KCAL  # noqa: E402
 
 LIG = os.path.join(PKG, 'test', 'lcse', 'input_files', 'lig_test.sdf')
 # neutral molecules (water, ethanol), so neutral-only models (mace-off24) have molecules too
-MORE = [os.path.join(HERE, 'water.sdf'),
+MORE = [os.path.join(HERE, 'input_files', 'water.sdf'),
         os.path.join(PKG, 'test', 'instantaneous_props', 'input_files', 'ethanol.sdf')]
 # the models actually downloaded and run: the default gas model (one member), the CPCM model
 # and the smallest MACE model. Every other model of the registry is only checked for being
