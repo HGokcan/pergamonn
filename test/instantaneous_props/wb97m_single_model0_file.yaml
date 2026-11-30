@@ -1,6 +1,6 @@
 # PERGAMONN --calc instant test: gas-phase single point with wb97m, member 0, one SDF file
 # Model: wb97m:0 (member 0, .pt)
-# results per molecule: E_wb97m_gas_hartrees, atomic_charges_wb97m_gas
+# results per molecule: E_wb97m_gas_0_hartrees, atomic_charges_wb97m_gas_0 (the member number is in the label)
 # check_results.py: every molecule computed, energies finite, charges sum to 0
 #
 # Run from this folder:
