@@ -78,7 +78,8 @@ mace-torch's own `MACECalculator`, on water and ethanol. Both sides load the sam
 and the same coordinates; the reference applies the same long-range settings PergamoNN asks
 for ([Models](models.md#long-range-terms-dispersion-and-coulomb)). The tolerance is
 2·10⁻⁶ hartree (0.0013 kcal/mol), which is the float32 noise of the `.pt` models and the
-packing of several molecules into one call. See [Tests](tests.md).
+packing of several molecules into one call. The table is written to `cross_check.json` as well,
+and the test dashboard shows it as its own section of the suite. See [Tests](tests.md).
 
 ## Settings
 
