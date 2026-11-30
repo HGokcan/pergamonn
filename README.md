@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/pergamonn_logo.png" alt="PergamoNN" width="520">
+  <img src="docs/pergamonn_logo.png" alt="PergamoNN" width="900">
 </p>
 
 > [!WARNING]
