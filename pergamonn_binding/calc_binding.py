@@ -37,6 +37,8 @@ Outputs (savedir/structures_dir), XXX = protein PDB name without a trailing '_pr
   XXX_Y_ligand_bound.sdf                     the bound ligand
   XXX_Y_ligand_local_min.sdf                 its local minimum in CPCM
 and the results pickle (savedir/pickle_out): {XXX: {Y: {energies, details}}}.
+The torsions held in the bound conformation come from rotor_source (rdkit, or openeye with a
+licence), as in --calc opt.
 """
 import contextlib
 import glob
@@ -124,6 +126,7 @@ class BindingSettings:
     opt_steps: int = 50
     restrain_tol_deg: float = 0.01
     epsilon: float = 1.0e-7                   # engine: ase, FixInternals projection threshold
+    rotor_source: str = 'rdkit'               # torsions to hold: rdkit | openeye (licence)
     ase_optimizer: str = 'lbfgs'              # engine: ase -- lbfgs | bfgs
     only_inter: bool = False
 
@@ -189,6 +192,13 @@ class BindingSettings:
         except (TypeError, ValueError) as err:
             raise BindingSettingsError(f'invalid value in settings: {err}') from None
         self.ase_optimizer = check_ase_optimizer(self.ase_optimizer, BindingSettingsError)
+        self.rotor_source = str(self.rotor_source).strip().lower()
+        if self.rotor_source not in ('rdkit', 'openeye'):
+            raise BindingSettingsError(f"rotor_source must be 'rdkit' or 'openeye', got "
+                                       f'{self.rotor_source!r}')
+        if self.rotor_source == 'openeye' and not rs.openeye_available():
+            raise BindingSettingsError('rotor_source: openeye, but OpenEye is not installed or '
+                                       'not licensed (set OE_LICENSE, or use rotor_source: rdkit)')
         self.engine = str(self.engine).lower()
         if self.engine not in ('batched', 'ase'):
             raise BindingSettingsError(f"engine must be 'batched' or 'ase', got {self.engine!r}")
@@ -414,6 +424,7 @@ class calc_binding:
                                    'torsions held)'),
             'optimizer engine': s.engine + ('' if s.engine != 'ase'
                                             else f' ({s.ase_optimizer.upper()})'),
+            'torsions to hold': s.rotor_source,
             'conformer fmax / frms (eV/A)': f'{s.fmax_conformer} / {s.frms_conformer}',
             'max steps': s.max_iter * s.opt_steps,
             'only interaction energy': s.only_inter,
@@ -548,9 +559,13 @@ class calc_binding:
             print(f'STEP 3 bound conformation: pocket optimization ({s.engine})', flush=True)
             self._pocket_opt(mols, data, ok, free_keys, cof_names)
         else:
+            tors = self._torsions(ligands_sdf, mols, ok, names, res)
+            ok = [i for i in ok if not res[names[i]]['errors']]
+            if not ok:
+                return res
             print(f'STEP 3 bound conformation: restrained minimization of the ligands in CPCM '
-                  f'({s.engine}, rotatable heavy-atom torsions held)', flush=True)
-            self._restrained(mols, data, ok)
+                  f'({s.engine}, rotatable heavy-atom torsions held, {s.rotor_source})', flush=True)
+            self._restrained(mols, data, ok, tors)
         for i in ok:
             if data[i]['bound'].get('error'):
                 res[names[i]]['errors'].append(f'bound conformation: {data[i]["bound"]["error"]}')
@@ -646,9 +661,28 @@ class calc_binding:
                         'error': out['errors'][j]})
         return res
 
-    def _restrained(self, mols, data, ok):
+    def _torsions(self, ligands_sdf, mols, ok, names, res):
+        """Torsions to hold per ligand index, from rotor_source. A ligand whose list does not
+        fit its molecule keeps the error and is dropped by the caller."""
         s = self.settings
-        tors = {i: rs.rdkit_torsions(mols[i]) for i in ok}
+        if s.rotor_source == 'openeye':
+            oe = rs.oe_torsions(ligands_sdf)       # file order, one list per entry
+            if len(oe) != len(mols):
+                raise BindingSettingsError(f'OpenEye read {len(oe)} molecule(s) from '
+                                           f'{os.path.basename(ligands_sdf)}, RDKit {len(mols)}')
+            tors = {i: oe[i] for i in ok}
+        else:
+            tors = {i: rs.rdkit_torsions(mols[i]) for i in ok}
+        for i in list(tors):
+            if tors[i]:
+                err = rs.validate_indices(tors[i], mols[i].GetNumAtoms(), 'dihedral')
+                if err:
+                    res[names[i]]['errors'].append(f'{s.rotor_source} torsions: {err}')
+                    tors.pop(i)
+        return tors
+
+    def _restrained(self, mols, data, ok, tors):
+        s = self.settings
         for i in ok:                      # nothing to hold: the step is a free minimization
             if not tors[i]:
                 print(f'  {_name_of(mols[i], i):<20s} no rotatable heavy-atom torsion: the bound '

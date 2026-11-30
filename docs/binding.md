@@ -140,6 +140,14 @@ After the minimization with classical force field, we still need to optimize the
 | `False` (default) | the ligand alone in CPCM, with **all rotatable heavy-atom torsions held** at their MM values (restraints on torsions). Bonds, angles and the hydrogen torsions relax to the NNP | `b973c_cpcm` |
 | `True` | the **pocket + ligand together**: the ligand and the side chains (everything but CA, C, N, O) of the amino acids within a sphere of `free_cutoff` + d are free, all else is frozen. The optimized ligand is the bound conformation | `b973c_cpcm` |
 
+The torsions held with `opt_in_pocket: False` are found by `rotor_source`, exactly as in
+[`--calc opt`](opt.md#settings): `rdkit` (default; the SMARTS
+`[!D1&!$(*#*)]-&!@[!D1&!$(*#*)]`, every dihedral over the heavy-atom neighbours of each
+rotatable bond) or `openeye` (one dihedral per rotatable bond plus the non-aromatic ring
+dihedrals; needs an installed, licensed toolkit and `OE_LICENSE`, checked before any model is
+loaded). The log and the results report which was used, and a ligand with no rotatable torsion
+is minimized freely, so its `E_conformation` is 0 by construction.
+
 ### 5–7. The energies
 
 `E_interaction` is computed in the **gas phase** on three systems with the same coordinates:
@@ -190,6 +198,7 @@ MM step can run on the CPU while the NNP runs on a GPU.
 | `restrain_tol_deg` | tolerance of the held torsions (degrees) | `0.01` |
 | `epsilon` | `engine: ase`: FixInternals projection threshold | `1.0e-7` |
 | `ase_optimizer` | `engine: ase`: `lbfgs` or `bfgs`, for the ligand and the pocket alike | `lbfgs` |
+| `rotor_source` | torsions to hold in the bound conformation: `rdkit` or `openeye` (needs a licence) | `rdkit` |
 | `only_inter` | stop after `E_interaction` | `False` |
 | `protein_ff`, `ligand_ff` | MM force fields (`gaff-2.11` or `openff-2.x`) | `ff14sb`, `gaff-2.11` |
 | `charge_methods` | charge methods in MM parametrization of ligand/cofactor, in order | `[nagl, am1bcc]` |

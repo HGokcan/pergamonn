@@ -152,6 +152,7 @@ with `opt_in_pocket: True`.
 | `restrain_tol_deg` | degrees | `0.01` | tolerance of the held torsions |
 | `epsilon` | float | `1.0e-7` | `engine: ase`: FixInternals projection threshold |
 | `ase_optimizer` | `lbfgs` / `bfgs` | `lbfgs` | `engine: ase`: the ASE optimizer, for the ligand and the pocket alike |
+| `rotor_source` | `rdkit` / `openeye` | `rdkit` | which toolkit finds the torsions held in STEP 3 |
 | `only_inter` | bool | `False` | stop after `E_interaction` |
 | `protein_ff` | name | `ff14sb` | protein force field of the MM step |
 | `ligand_ff` | name | `gaff-2.11` | ligand / cofactor force field (`openff-2.x` selectable) |
