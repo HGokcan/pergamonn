@@ -71,8 +71,8 @@ model_name: aimnet2-pd        # a CPCM model: Esol only
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf` / `inpdir` | input file(s) / folder ([Running PERGAMONN](usage.md#input-molecules)) | — |
-| `parentdir`, `savedir`, `logfile` | paths ([Running PERGAMONN](usage.md#paths)) | current dir, `parentdir`, none |
+| `in_sdf` / `inpdir` | input file(s) / folder ([Running PergamoNN](usage.md#input-molecules)) | — |
+| `parentdir`, `savedir`, `logfile` | paths ([Running PergamoNN](usage.md#paths)) | current dir, `parentdir`, none |
 | `pickle_out` | file name (in `savedir`) | `pergamonn_instantaneous_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging into it | `False` |
 | `model` | `aimnet` (all registry models) or `ani` | `aimnet` |
@@ -87,7 +87,7 @@ model_name: aimnet2-pd        # a CPCM model: Esol only
 | `gas_d3_range` | `full` (the whole D3 sum) or `default` (aimnet's 15 Å cutoff) | `full` |
 | `gas_smoothing_fraction` | width of the D3 taper, as a fraction of the cutoff | `0.0` |
 | `gas_lr_coulomb` | long-range Coulomb: `simple`, `dsf`, `ewald` or `pme` | `simple` |
-| `device`, `gpuid`, `batchsize_atoms` | [Running PERGAMONN](usage.md#device-and-batch-size) | `cpu`, `0`, automatic |
+| `device`, `gpuid`, `batchsize_atoms` | [Running PergamoNN](usage.md#device-and-batch-size) | `cpu`, `0`, automatic |
 
 The three `gas_*` keys set the long-range terms of the `.pt` models; the defaults ask for the whole D3 sum and need not be given. See [Models](models.md#long-range-terms-dispersion-and-coulomb).
 
@@ -171,7 +171,7 @@ is written for them.
 ### The file itself
 
 The results file is a pickle of plain python objects only — dicts, lists, floats, ints,
-strings, bools and `None` — so it is read back anywhere, without PERGAMONN, numpy or RDKit:
+strings, bools and `None` — so it is read back anywhere, without PergamoNN, numpy or RDKit:
 
 ```python
 import pickle

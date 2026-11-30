@@ -120,7 +120,7 @@ odd-electron message.
 **The protonation state comes from the side chain, not from the residue name.** A pocket
 prepared by hand usually keeps the name `HIS` whether the residue is HID, HIE or HIP, and the
 same happens with `ASP`/`ASH`, `GLU`/`GLH`, `LYS`/`LYN`, `ARG`/`AR0`, `CYS`/`CYM` and
-`TYR`/`TYM`. PERGAMONN therefore reads the hydrogens that are actually there — HD1 and HE2 on a
+`TYR`/`TYM`. PergamoNN therefore reads the hydrogens that are actually there — HD1 and HE2 on a
 histidine ring means HIP, HD1 alone HID, HE2 alone HIE; a guanidinium missing one of HE, HH11,
 HH12, HH21, HH22 is neutral; a lysine without all three HZ is LYN; a cysteine without HG is CYM
 unless it is in a disulfide; a tyrosine without HH is TYM; and a serine or threonine without
@@ -299,7 +299,7 @@ The gas model is an AIMNet2 `.pt` model, so its dispersion and long-range Coulom
 added by `aimnet` and not by the model file. aimnet's own default truncates DFT-D3 at 15 Å with
 a taper from 12 Å, which **does not cancel** in `E(PL) − E(P) − E(L)`: a pocket of radius
 `rcut` + d is wider than that, and the three systems discard different parts of the dispersion
-tail. PERGAMONN therefore asks for the whole D3 sum by default
+tail. PergamoNN therefore asks for the whole D3 sum by default
 (`gas_d3_range: full`, `gas_smoothing_fraction: 0.0`) and for `simple` long-range Coulomb
 (`gas_lr_coulomb`, every pair, which is what a non-periodic pocket needs). `gas_d3_range:
 default` restores aimnet's 15 Å cutoff; with `gas_smoothing_fraction: 0.2` it reproduces

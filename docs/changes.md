@@ -1,11 +1,11 @@
 # Changes from the original code
 
-What is new or different in this version of PERGAMONN compared with the original
+What is new or different in this version of PergamoNN compared with the original
 `pergamonn-main` code.
 
 ## Package and command line
 
-- **Installation.** PERGAMONN is an installable package: `pip install -e .`, run by
+- **Installation.** PergamoNN is an installable package: `pip install -e .`, run by
     `environment.yml`, gives the `pergamonn` command.
 - **Tests.** `pergamonn --test` runs the test suites, with `--quick`, `--clean` and
     `--no-ase`.
@@ -45,12 +45,12 @@ What is new or different in this version of PERGAMONN compared with the original
     read ARG as +1 and TYR, SER and THR as neutral whatever hydrogens the file had. The log
     lists the residues whose state differs from their name
     ([Binding](<binding.md#inputs-that-are-already-minimized-perform_mm_min-false>)).
-- **Long-range terms are set by PERGAMONN.** The dispersion and long-range Coulomb energies of
+- **Long-range terms are set by PergamoNN.** The dispersion and long-range Coulomb energies of
     the `.pt` models are added by `aimnet`, which by default cuts DFT-D3 off at 15 Å with a
     taper from 12 Å. That cutoff does not cancel in an interaction energy over a protein
     pocket, so `gas_d3_range` (default `full`: the whole sum), `gas_smoothing_fraction`
     (default `0.0`: no taper) and `gas_lr_coulomb` (default `simple`) now ask aimnet for the
-    settings PERGAMONN wants, in every calculation type
+    settings PergamoNN wants, in every calculation type
     ([Models](models.md#long-range-terms-dispersion-and-coulomb)). The original code left
     aimnet's defaults in place, so absolute and interaction energies from it are not comparable
     with these; `gas_d3_range: default` with `gas_smoothing_fraction: 0.2` reproduces them.

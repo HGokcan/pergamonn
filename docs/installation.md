@@ -1,6 +1,6 @@
 # Installation
 
-PERGAMONN is installed in one conda environment that holds every dependency, with PERGAMONN
+PergamoNN is installed in one conda environment that holds every dependency, with PergamoNN
 itself installed in editable mode as the `pergamonn` command.
 
 ## Requirements
@@ -20,7 +20,7 @@ python -c "import platform; print(platform.machine())"     # must print arm64
 
 ## Create the environment
 
-In the PERGAMONN folder (the one with `environment.yml` and `pyproject.toml`):
+In the PergamoNN folder (the one with `environment.yml` and `pyproject.toml`):
 
 ```bash
 mamba env create -f environment.yml          # or: conda env create -f environment.yml
@@ -53,7 +53,7 @@ It also installs from pip:
 | `aimnet` | runs the AIMNet2 `.pt` models (needs PyTorch ≥ 2.10) |
 | `mace-torch` | runs the MACE models (≥ 0.3.14 for MACE-OMOL-0) |
 | `molecule-slide-generator` | molecule grids |
-| `-e .` | PERGAMONN itself, which provides the `pergamonn` command |
+| `-e .` | PergamoNN itself, which provides the `pergamonn` command |
 
 If the solve fails on your platform, comment out the heaviest or least portable packages
 first: `ambertools`, `openmm-ml`, `openmm-torch`, `openeye-toolkits`. The calculations
@@ -67,7 +67,7 @@ described in this documentation and the test suites do not need them.
 - The packages it installs are `pergamonn_mlip`, `pergamonn_opt_tools`, `pergamonn_lcse` and
     `pergamonn_utilities`.
 - *Editable* means the code, `mlip_models/registry.yaml` and the downloaded model files stay
-    in the PERGAMONN folder. Changes to the code take effect without reinstalling.
+    in the PergamoNN folder. Changes to the code take effect without reinstalling.
 
 To install into an existing environment instead:
 

@@ -285,7 +285,7 @@ python pergamonn_utilities/plot_pes.py torsion_scan/pergamonn_pes_results.pkl \
 ### The file itself
 
 The results file is a pickle of plain python objects only — dicts, lists, floats, ints,
-strings, bools and `None` — so it is read back anywhere, without PERGAMONN, numpy or RDKit:
+strings, bools and `None` — so it is read back anywhere, without PergamoNN, numpy or RDKit:
 
 ```python
 import pickle

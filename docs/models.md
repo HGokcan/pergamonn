@@ -1,6 +1,6 @@
 # Models
 
-Every machine-learned interatomic potential PERGAMONN can use is listed in one file,
+Every machine-learned interatomic potential PergamoNN can use is listed in one file,
 `mlip_models/registry.yaml` (*the registry*). A model is selected in the YAML by its
 registry name; its files are downloaded and checked on first use.
 
@@ -134,7 +134,7 @@ without a periodic cell.
 A 15 Å cutoff is wide for a small molecule and narrow for a protein pocket, and it does not
 cancel in an interaction energy: `E(PL) − E(P) − E(L)` is a difference of three systems whose
 atoms sit at different distances, so each one discards a different part of the dispersion tail.
-PERGAMONN therefore asks for the **whole D3 sum** by default, and three keys control it:
+PergamoNN therefore asks for the **whole D3 sum** by default, and three keys control it:
 
 | key | values | default | meaning |
 |---|---|---|---|

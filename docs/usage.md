@@ -1,4 +1,4 @@
-# Running PERGAMONN
+# Running PergamoNN
 
 ## Command line
 
@@ -88,7 +88,7 @@ How the molecules are handled:
 Absolute paths and `~` are accepted everywhere. Output folders are created as needed.
 
 **The results file.** The results are written to `savedir/pickle_out` as a pickle of plain
-python objects (dicts, lists, floats, strings, `None`), so it is read back without PERGAMONN,
+python objects (dicts, lists, floats, strings, `None`), so it is read back without PergamoNN,
 numpy or RDKit:
 
 ```python
@@ -127,14 +127,14 @@ What happens when molecules do not fit in one batch:
 With `logfile` set, everything goes to the log; without it, everything goes to the terminal.
 A log contains, in order:
 
-1. The PERGAMONN header and the banner of the calculation type.
+1. The PergamoNN header and the banner of the calculation type.
 2. **The settings block**: every setting as used. This includes the input files, the
       model(s) with their files, `solvent : water (CPCM)` / `THF (CPCM)` / `none (gas phase)`,
       the long-range terms of the models (`D3 / Coulomb`, in binding `gas D3 / Coulomb`; see
       [Models](models.md#long-range-terms-dispersion-and-coulomb)), the model folder, the
       multiplicity source, the device and the output names.
 3. **The `ENVIRONMENT` block**: date, host, operating system, CPU and memory, python, what
-      torch can compute on (threads, CUDA devices, MPS), the installed PERGAMONN, and the
+      torch can compute on (threads, CUDA devices, MPS), the installed PergamoNN, and the
       version of every package the calculations use (torch, aimnet, mace-torch, torchani,
       numpy, scipy, rdkit, ase, openmm, openff-toolkit, openmmforcefields, pyyaml). A log
       alone then says where and with what the numbers were produced.
@@ -274,7 +274,7 @@ Common reasons for `@ ERROR:`:
 Settings are checked completely before any model is loaded, so a wrong setting fails at
 once.
 
-## Using PERGAMONN from Python
+## Using PergamoNN from Python
 
 Each calculation is a class that takes a YAML path or a dictionary:
 

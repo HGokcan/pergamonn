@@ -143,7 +143,7 @@ Rules:
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf` / `inpdir`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PERGAMONN](usage.md)) | |
+| `in_sdf` / `inpdir`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PergamoNN](usage.md)) | |
 | `pickle_out` | file name | `pergamonn_optimization_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
 | `min_dir` | folder of the optimized structures (in `savedir`) | `min_local` / `min_restrain` |
@@ -169,7 +169,7 @@ Rules:
 | `keep_aselogs` | keep the ASE optimizer logs | `False` |
 | `check_structures` | check every optimized structure for broken / new bonds | `True` |
 | `mult` | spin multiplicity of every molecule | from each molecule |
-| `device`, `gpuid`, `batchsize_atoms` | [Running PERGAMONN](usage.md#device-and-batch-size) | |
+| `device`, `gpuid`, `batchsize_atoms` | [Running PergamoNN](usage.md#device-and-batch-size) | |
 
 The three `gas_*` keys set the long-range terms of the `.pt` models (dispersion and Coulomb); the defaults ask for the whole D3 sum and need not be given. See [Models](models.md#long-range-terms-dispersion-and-coulomb).
 
@@ -240,7 +240,7 @@ empty `constrained_*` list (`[]`) means the molecule had no coordinate of that k
 ### The file itself
 
 The results file is a pickle of plain python objects only — dicts, lists, floats, ints,
-strings, bools and `None` — so it is read back anywhere, without PERGAMONN, numpy or RDKit:
+strings, bools and `None` — so it is read back anywhere, without PergamoNN, numpy or RDKit:
 
 ```python
 import pickle

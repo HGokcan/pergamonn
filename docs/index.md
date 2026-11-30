@@ -1,8 +1,8 @@
-# PERGAMONN
+# PergamoNN
 
 **Molecular structure calculations with neural network potentials.**
 
-PERGAMONN runs energies, geometry optimizations, potential energy surface scans and ligand
+PergamoNN runs energies, geometry optimizations, potential energy surface scans and ligand
 strain energies on small and drug-like molecules with machine-learned interatomic potentials
 (MLIPs): AIMNet2 (gas phase, implicit solvent, open-shell, Pd), MACE (MACE-OFF24,
 MACE-OMOL-0) and ANI-2x. Every calculation is set up in one YAML file and started from the
@@ -15,7 +15,7 @@ pergamonn --calc instant --config settings.yaml
 Many molecules are computed together: each run packs all molecules of all input files into
 padded batches and evaluates them at once, on the CPU or a CUDA GPU.
 
-## What PERGAMONN can do
+## What PergamoNN can do
 
 | `--calc` | what it computes | page |
 |---|---|---|
@@ -75,7 +75,7 @@ the log `water_out/water.log`.
 ## Contents
 
 - [Installation](installation.md): environment, the `pergamonn` command, model files, OpenEye
-- [Running PERGAMONN](usage.md): command line, YAML files, paths, devices, logs, warnings and errors
+- [Running PergamoNN](usage.md): command line, YAML files, paths, devices, logs, warnings and errors
 - [Models](models.md): the model registry, ensembles and members, QBC, CPCM, checks, licences, citations
 - [Single points (`--calc instant`)](instant.md)
 - [Optimization (`--calc opt`)](opt.md)

@@ -1,6 +1,6 @@
 # Tests: `pergamonn --test`
 
-PERGAMONN ships with test suites that run every calculation type with small molecules and
+PergamoNN ships with test suites that run every calculation type with small molecules and
 check the results. They are self-contained: they check physical and internal consistency,
 not agreement with earlier runs.
 

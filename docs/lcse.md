@@ -108,7 +108,7 @@ These defaults are the two-stage protocol of the original LCSE work.
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf` / `inpdir`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PERGAMONN](usage.md)) | |
+| `in_sdf` / `inpdir`, `parentdir`, `savedir`, `logfile` | input and paths ([Running PergamoNN](usage.md)) | |
 | `pickle_out` | file name | `pergamonn_lcse_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
 | `structures_dir` | folder of the output SDFs (in `savedir`) | `lcse_structures` |
@@ -124,7 +124,7 @@ These defaults are the two-stage protocol of the original LCSE work.
 | `opt_steps` | steps per round | `50` |
 | `fmax_1`, `frms_1`, `pre_fmax_1`, `pre_frms_1`, `pre_emax_1`, `emax_1`, `max_iter_1` | stage 1 (table above) | |
 | `fmax_2`, `frms_2`, `pre_fmax_2`, `pre_frms_2`, `pre_emax_2`, `emax_2`, `max_iter_2` | stage 2 (table above) | |
-| `device`, `gpuid`, `batchsize_atoms` | [Running PERGAMONN](usage.md#device-and-batch-size) | |
+| `device`, `gpuid`, `batchsize_atoms` | [Running PergamoNN](usage.md#device-and-batch-size) | |
 
 `gas_d3_range`, `gas_smoothing_fraction` and `gas_lr_coulomb` are accepted and
 reported as ignored: LCSE always uses the AIMNet2-CPCM model, whose dispersion and
@@ -185,7 +185,7 @@ the file that share that global minimum (same stereochemistry and connectivity),
 ### The file itself
 
 The results file is a pickle of plain python objects only — dicts, lists, floats, ints,
-strings, bools and `None` — so it is read back anywhere, without PERGAMONN, numpy or RDKit:
+strings, bools and `None` — so it is read back anywhere, without PergamoNN, numpy or RDKit:
 
 ```python
 import pickle

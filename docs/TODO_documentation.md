@@ -278,7 +278,7 @@ now stops with a message pointing to `lcse`. Code: `pergamonn_lcse/calc_lcse.py`
   the ensemble as their mean. `ensemble: False, model_no: n` = member n.
 - **.pt models** run through `aimnet.calculators.AIMNet2Calculator` (pip install aimnet, needs
   torch >= 2.10). The calculator adds the external full Coulomb and DFT-D3 the .pt metadata asks
-  for. PERGAMONN sends each padded batch as one flat list of real atoms with `mol_idx` (the
+  for. PergamoNN sends each padded batch as one flat list of real atoms with `mol_idx` (the
   calculator's packed input), so padding never enters the model on CPU or GPU. The CPCM `.jpt` has
   Coulomb and D3 inside (as before).
 - **Element check (every model):** `.pt` models report their `implemented_species`; the `.jpt` and
@@ -323,7 +323,7 @@ now stops with a message pointing to `lcse`. Code: `pergamonn_lcse/calc_lcse.py`
   cutoff, **neutral molecules only**, closed-shell.
 - `mace-omol-0`: MACE-OMOL-0 extra-large (`MACE-omol-0-extra-large-1024.model`, mace-foundations
   release `mace_omol_0`, needs mace-torch >= 0.3.14). OMol25 (100M), wB97M-V/def2-TZVPD, 83
-  elements, charge and spin (MACE `spin` = multiplicity, same as PERGAMONN's mult).
+  elements, charge and spin (MACE `spin` = multiplicity, same as PergamoNN's mult).
 - Skipped for now: MACE-POLAR-1 (needs MACE from the GitHub main branch + graph_electrostatics);
   materials models (MACE-MP / MPA / OMAT / MATPES); MACE-MDP (dipoles only); MACE-MH-0/1.
 
@@ -331,7 +331,7 @@ now stops with a message pointing to `lcse`. Code: `pergamonn_lcse/calc_lcse.py`
 - `pergamonn_mlip/engrad_mace.py`: `EnGrad_MACE` (load the .model with mace-torch; graph built on
   the device from the padded batch: edges within the model's r_max, one-hot elements, batch /
   ptr, zero cell / shifts; total_charge and total_spin (= mult) per molecule; forces mapped back
-  to (B, N, 3)). `engrad.py` imports it only when a MACE model is loaded, so PERGAMONN runs
+  to (B, N, 3)). `engrad.py` imports it only when a MACE model is loaded, so PergamoNN runs
   without mace-torch when no MACE model is used.
 - Registry fields: `license: ASL` (both), `charged: false` (OFF24), `open_shell: true` (OMOL-0).
 - Charge check (models with `charged: false`): the formal charge of every molecule is computed;
@@ -494,7 +494,7 @@ geometric cut:
   whichever CODATA edition that version adopted (scipy moved to CODATA 2022), so taking the
   factors from them would move published energies in the last digits after a dependency
   upgrade. The suite compares against both to 1e-7 instead, as a typo check.
-- **The units PERGAMONN works in:** coordinates angstrom, model energies eV, model forces
+- **The units PergamoNN works in:** coordinates angstrom, model energies eV, model forces
   eV/angstrom (so `fmax` / `frms` of every optimizer are eV/angstrom), results reported in
   hartree with kcal/mol for differences, and the MM step in kJ/mol through OpenMM's own
   `openmm.unit` objects (no manual factor).
