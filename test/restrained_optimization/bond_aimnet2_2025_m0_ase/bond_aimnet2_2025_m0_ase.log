@@ -21,13 +21,14 @@
 
 
 
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/input_files
 input files                    : ['ethanol.sdf']                                   
 model                          : aimnet                                            
 potential                      : gas phase                                         
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 ensemble                       : False                                             
 do qbc                         : False                                             
 optimization                   : restrained: selected bonds [[1, 2]]               
@@ -37,8 +38,7 @@ fmax / frms                    : 0.003 / 0.002 eV/A
 max steps                      : 5000 (max_iter x opt_steps)                       
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/bond_aimnet2_2025_m0_ase
-structures                     : min_restrain                                      
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/bond_aimnet2_2025_m0_ase
 output pickle                  : bond_aimnet2_2025_m0_ase.pkl                      
 log file                       : bond_aimnet2_2025_m0_ase.log                      
 
@@ -50,16 +50,16 @@ log file                       : bond_aimnet2_2025_m0_ase.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:08:51 CET                           
+date                           : 2026-11-30 20:19:59 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -77,7 +77,7 @@ pyyaml                         : 6.0.3
 
 
 
-processing /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/input_files/ethanol.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/input_files/ethanol.sdf
 
 --- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
 Warp 1.19.0 initialized:
@@ -88,7 +88,7 @@ Warp 1.19.0 initialized:
      /Users/gokcan/Library/Caches/warp/1.19.0
 Restrained minimization for ethanol - final epsion=0.0000001
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/bond_aimnet2_2025_m0_ase/bond_aimnet2_2025_m0_ase.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/bond_aimnet2_2025_m0_ase/bond_aimnet2_2025_m0_ase.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -98,14 +98,14 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                              calls     total s      self s      mean s   % of run
 -------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                        1       2.066       0.009       2.066        0.4
-  model load                          1       1.943       1.943       1.943       94.0
-  restrained minimization (ASE)       1       0.115       0.115       0.115        5.5
+per input file                        1       2.082       0.011       2.082        0.6
+  model load                          1       1.941       1.941       1.941       93.2
+  restrained minimization (ASE)       1       0.130       0.130       0.130        6.2
 -------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                        2.066                  100.0
-whole run                                     2.066                              100.0
+timed parts (self)                                        2.082                  100.0
+whole run                                     2.082                              100.0
 
-total run time: 2.07 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.08 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

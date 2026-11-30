@@ -424,7 +424,8 @@ def plot_check(tmp):
                       ('plot2d', dict(restrain_dih=[PHI, PSI2], scan_step=90))):
         block, sd = run_scan(tmp, name, {'toy': Toy()}, scan_min_val=-180, scan_max_val=180,
                              pes_start='independent', pes_plot=True, **cfg)
-        pngs = [f for f in os.listdir(os.path.join(sd, 'pes_structures')) if f.endswith('.png')]
+        # the plots are written into the output folder itself
+        pngs = [f for f in os.listdir(sd) if f.endswith('.png')]
         check(len(pngs) == 1, f'{name}: {pngs}')
 
 

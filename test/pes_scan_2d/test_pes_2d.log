@@ -1,10 +1,10 @@
 =================================================================================
 PERGAMONN 2D PES scan tests (hexafluoroacetone, aimnet2-2025 member 0 and ANI-2x)
-date          : 2026-11-29 02:15:51 CET
+date          : 2026-11-30 20:27:04 CET
 host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
-test folder   : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d
+test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d
 pergamonn     : pergamonn
-python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
 python ver    : 3.12.16 (arm64)
 torch         : 2.12.1
 aimnet        : 0.2.6
@@ -22,7 +22,7 @@ QUICK         : 0
 TEST: torsion_2D_aimnet2_2025_m0_lowest.yaml
 step          : torsion_2D_aimnet2_2025_m0_lowest.yaml
 command       : pergamonn --calc pes --config torsion_2D_aimnet2_2025_m0_lowest.yaml
-cleaned       : removed old torsion_2D_aimnet2_2025_m0_lowest/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest/
 --- settings (torsion_2D_aimnet2_2025_m0_lowest.yaml, comment lines removed) ---
 in_sdf: hexafluoroacetone.sdf  # this test: hexafluoroacetone (10 atoms, neutral)
 model: aimnet  # this test: AIMNet2
@@ -42,14 +42,13 @@ pes_start: lowest  # this test: independent starts + sweeps from the lowest poin
 pes_preopt: mmff  # this test: MMFF94 pre-optimization (the default)
 pes_max_sweeps: 3  # this test: the default, written out
 pickle_out: torsion_2D_aimnet2_2025_m0_lowest.pkl  # this test: named after the test
-savedir: torsion_2D_aimnet2_2025_m0_lowest  # this test: one folder per test, named after it
 logfile: torsion_2D_aimnet2_2025_m0_lowest.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:15:52
+started       : 20:27:05
 result        : PASS (exit code 0, 47 s)
 --- terminal output / errors ---
 (none)
---- test log: torsion_2D_aimnet2_2025_m0_lowest/torsion_2D_aimnet2_2025_m0_lowest.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest/torsion_2D_aimnet2_2025_m0_lowest.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -72,13 +71,14 @@ result        : PASS (exit code 0, 47 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_files
 input files                    : ['hexafluoroacetone.sdf']                         
 model                          : aimnet                                            
 potential                      : gas phase                                         
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 do qbc                         : False                                             
 scan                           : 2D, 144 grid points                               
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 150 (12 values, periodic)', 'dihedral [6, 7, 9, 4]: -180 .. 150 (12 values, periodic)']
@@ -91,8 +91,7 @@ fmax / frms                    : 0.003 / 0.002 eV/A
 max steps                      : 5000 (max_iter x opt_steps)                       
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest
-structures                     : pes_structures                                    
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest
 output pickle                  : torsion_2D_aimnet2_2025_m0_lowest.pkl             
 plots                          : yes                                               
 log file                       : torsion_2D_aimnet2_2025_m0_lowest.log             
@@ -104,16 +103,16 @@ log file                       : torsion_2D_aimnet2_2025_m0_lowest.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:15:53 CET                           
+date                           : 2026-11-30 20:27:06 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -130,7 +129,7 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/hexafluoroacetone.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_files/hexafluoroacetone.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
@@ -141,14 +140,14 @@ Warp 1.19.0 initialized:
 === aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 144 point(s), start: lowest ===
 
 independent starts: 144 optimization(s)
-Batch FIRE optimization of 144 molecule(s), padded to 10 atoms, at 02:15:56
+Batch FIRE optimization of 144 molecule(s), padded to 10 atoms, at 20:27:09
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 144 molecule(s), at most 5000 steps
-  constrained step    50  converged    1/144  max fmax(active) 0.15740     14.5 s
-  constrained step   100  converged  142/144  max fmax(active) 0.00354     22.5 s
-  constrained step   101  converged  144/144  max fmax(active) 0.00000     22.5 s
-Finished at 02:16:19: 144/144 converged, 0 failed, 22.8 s
+  constrained step    50  converged    1/144  max fmax(active) 0.15740     14.6 s
+  constrained step   100  converged  142/144  max fmax(active) 0.00354     22.7 s
+  constrained step   101  converged  144/144  max fmax(active) 0.00000     22.8 s
+Finished at 20:27:32: 144/144 converged, 0 failed, 23.0 s
 
 sweep 1/3: outward from the lowest point, 12 wave(s)
   4 optimization(s): 4 converged, 0 failed
@@ -164,9 +163,9 @@ sweep 1/3: outward from the lowest point, 12 wave(s)
   4 optimization(s): 4 converged, 0 failed
   1 optimization(s): 1 converged, 0 failed
 sweep 1: 143 restart(s), 0 point(s) improved
-1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest/pes_structures
+1 plot(s) written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest/torsion_2D_aimnet2_2025_m0_lowest.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_lowest/torsion_2D_aimnet2_2025_m0_lowest.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -176,25 +175,25 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                                 calls     total s      self s      mean s   % of run
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                           1      44.024       0.125      44.024        0.3
-  model load                             2       2.023       2.023       1.012        4.5
+per input file                           1      44.414       0.125      44.414        0.3
+  model load                             2       2.032       2.032       1.016        4.5
   MMFF pre-optimization                145       0.851       0.851       0.006        1.9
-  scan: independent points               1      23.513       0.008      23.513        0.0
-    optimization (batched)              13      41.007       0.870       3.154        1.9
-      model calls in the optimizer     883      40.138      40.138       0.045       89.8
-  scan: relaxed sweeps                   1      18.256       0.009      18.256        0.0
-plots                                    1       0.647       0.647       0.647        1.4
+  scan: independent points               1      23.801       0.008      23.801        0.0
+    optimization (batched)              13      41.389       0.881       3.184        1.9
+      model calls in the optimizer     883      40.507      40.507       0.046       89.7
+  scan: relaxed sweeps                   1      18.351       0.009      18.351        0.0
+plots                                    1       0.724       0.724       0.724        1.6
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                          44.670                  100.0
-whole run                                       44.670                              100.0
+timed parts (self)                                          45.138                  100.0
+whole run                                       45.138                              100.0
 
-total run time: 44.67 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 45.14 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
 --- output files ---
-  pes_structures/hexafluoroacetone_12695_pes_0.sdf
-  pes_structures/hexafluoroacetone_12695_pes_aimnet2_2025_gas_0.png
+  hexafluoroacetone_12695_pes_0.sdf
+  hexafluoroacetone_12695_pes_aimnet2_2025_gas_0.png
   torsion_2D_aimnet2_2025_m0_lowest.log
   torsion_2D_aimnet2_2025_m0_lowest.pkl
 
@@ -202,7 +201,7 @@ total run time: 44.67 s   (stage times are a timeline and add up to the run; par
 TEST: torsion_2D_aimnet2_2025_m0_relaxed.yaml
 step          : torsion_2D_aimnet2_2025_m0_relaxed.yaml
 command       : pergamonn --calc pes --config torsion_2D_aimnet2_2025_m0_relaxed.yaml
-cleaned       : removed old torsion_2D_aimnet2_2025_m0_relaxed/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_relaxed/
 --- settings (torsion_2D_aimnet2_2025_m0_relaxed.yaml, comment lines removed) ---
 in_sdf: hexafluoroacetone.sdf  # this test: hexafluoroacetone (10 atoms, neutral)
 model: aimnet  # this test: AIMNet2
@@ -221,14 +220,13 @@ scan_step: 30  # this test: 30 deg -> 12 x 12 = 144 points, chosen for test purp
 pes_start: relaxed  # this test: outward from the point nearest the input, each from a neighbour
 pes_preopt: mmff  # this test: MMFF94 pre-optimization (the default)
 pickle_out: torsion_2D_aimnet2_2025_m0_relaxed.pkl  # this test: named after the test
-savedir: torsion_2D_aimnet2_2025_m0_relaxed  # this test: one folder per test, named after it
 logfile: torsion_2D_aimnet2_2025_m0_relaxed.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:16:39
-result        : PASS (exit code 0, 24 s)
+started       : 20:27:53
+result        : PASS (exit code 0, 23 s)
 --- terminal output / errors ---
 (none)
---- test log: torsion_2D_aimnet2_2025_m0_relaxed/torsion_2D_aimnet2_2025_m0_relaxed.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_relaxed/torsion_2D_aimnet2_2025_m0_relaxed.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -251,13 +249,14 @@ result        : PASS (exit code 0, 24 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_files
 input files                    : ['hexafluoroacetone.sdf']                         
 model                          : aimnet                                            
 potential                      : gas phase                                         
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 do qbc                         : False                                             
 scan                           : 2D, 144 grid points                               
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 150 (12 values, periodic)', 'dihedral [6, 7, 9, 4]: -180 .. 150 (12 values, periodic)']
@@ -270,8 +269,7 @@ fmax / frms                    : 0.003 / 0.002 eV/A
 max steps                      : 5000 (max_iter x opt_steps)                       
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_relaxed
-structures                     : pes_structures                                    
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_relaxed
 output pickle                  : torsion_2D_aimnet2_2025_m0_relaxed.pkl            
 plots                          : yes                                               
 log file                       : torsion_2D_aimnet2_2025_m0_relaxed.log            
@@ -283,16 +281,16 @@ log file                       : torsion_2D_aimnet2_2025_m0_relaxed.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:16:40 CET                           
+date                           : 2026-11-30 20:27:53 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -309,7 +307,7 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/hexafluoroacetone.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_files/hexafluoroacetone.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
@@ -320,13 +318,13 @@ Warp 1.19.0 initialized:
 === aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 144 point(s), start: relaxed ===
 
 relaxed scan, wave 1/13: 1 optimization(s)
-Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 02:16:42
+Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 20:27:56
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 1 molecule(s), at most 5000 steps
   constrained step    50  converged    0/1  max fmax(active) 0.03492      0.3 s
   constrained step    84  converged    1/1  max fmax(active) 0.00000      0.5 s
-Finished at 02:16:43: 1/1 converged, 0 failed, 0.5 s
+Finished at 20:27:56: 1/1 converged, 0 failed, 0.5 s
 
 relaxed scan, wave 2/13: 4 optimization(s)
   4 optimization(s): 4 converged, 0 failed
@@ -363,9 +361,9 @@ relaxed scan, wave 12/13: 4 optimization(s)
 
 relaxed scan, wave 13/13: 1 optimization(s)
   1 optimization(s): 1 converged, 0 failed
-1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_relaxed/pes_structures
+1 plot(s) written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_relaxed
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_relaxed/torsion_2D_aimnet2_2025_m0_relaxed.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_aimnet2_2025_m0_relaxed/torsion_2D_aimnet2_2025_m0_relaxed.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -375,23 +373,23 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         1      20.421       0.136      20.421        0.6
-  model load                           2       2.033       2.033       1.016        9.7
-  MMFF pre-optimization                2       0.106       0.106       0.053        0.5
-  optimization (batched)              13      18.147       0.787       1.396        3.7
-    model calls in the optimizer     859      17.360      17.360       0.020       82.4
-plots                                  1       0.641       0.641       0.641        3.0
+per input file                         1      20.495       0.134      20.495        0.6
+  model load                           2       2.038       2.038       1.019        9.7
+  MMFF pre-optimization                2       0.107       0.107       0.054        0.5
+  optimization (batched)              13      18.215       0.786       1.401        3.7
+    model calls in the optimizer     859      17.429      17.429       0.020       82.5
+plots                                  1       0.636       0.636       0.636        3.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                        21.062                  100.0
-whole run                                     21.062                              100.0
+timed parts (self)                                        21.131                  100.0
+whole run                                     21.131                              100.0
 
-total run time: 21.06 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 21.13 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
 --- output files ---
-  pes_structures/hexafluoroacetone_12695_pes_0.sdf
-  pes_structures/hexafluoroacetone_12695_pes_aimnet2_2025_gas_0.png
+  hexafluoroacetone_12695_pes_0.sdf
+  hexafluoroacetone_12695_pes_aimnet2_2025_gas_0.png
   torsion_2D_aimnet2_2025_m0_relaxed.log
   torsion_2D_aimnet2_2025_m0_relaxed.pkl
 
@@ -399,7 +397,7 @@ total run time: 21.06 s   (stage times are a timeline and add up to the run; par
 TEST: torsion_2D_ani_lowest.yaml
 step          : torsion_2D_ani_lowest.yaml
 command       : pergamonn --calc pes --config torsion_2D_ani_lowest.yaml
-cleaned       : removed old torsion_2D_ani_lowest/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_lowest/
 --- settings (torsion_2D_ani_lowest.yaml, comment lines removed) ---
 in_sdf: hexafluoroacetone.sdf  # this test: hexafluoroacetone (10 atoms, neutral)
 model: ani  # this test: ANI-2x (torchani built-in ensemble)
@@ -417,14 +415,13 @@ pes_start: lowest  # this test: independent starts + sweeps from the lowest poin
 pes_preopt: mmff  # this test: MMFF94 pre-optimization (the default)
 pes_max_sweeps: 3  # this test: the default, written out
 pickle_out: torsion_2D_ani_lowest.pkl  # this test: named after the test
-savedir: torsion_2D_ani_lowest  # this test: one folder per test, named after it
 logfile: torsion_2D_ani_lowest.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:17:03
-result        : PASS (exit code 0, 26 s)
+started       : 20:28:16
+result        : PASS (exit code 0, 27 s)
 --- terminal output / errors ---
 (none)
---- test log: torsion_2D_ani_lowest/torsion_2D_ani_lowest.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_lowest/torsion_2D_ani_lowest.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -447,13 +444,14 @@ result        : PASS (exit code 0, 26 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_files
 input files                    : ['hexafluoroacetone.sdf']                         
 model                          : ani                                               
 potential                      : gas phase                                         
 solvent                        : none (gas phase)                                  
 models                         : ['ani2x_gas: ani2x (ANI-2x ensemble (torchani built-in), wB97X/6-31G(d), gas phase; torchani built-in)']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 do qbc                         : False                                             
 scan                           : 2D, 144 grid points                               
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 150 (12 values, periodic)', 'dihedral [6, 7, 9, 4]: -180 .. 150 (12 values, periodic)']
@@ -466,8 +464,7 @@ fmax / frms                    : 0.003 / 0.002 eV/A
 max steps                      : 5000 (max_iter x opt_steps)                       
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_ani_lowest
-structures                     : pes_structures                                    
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_lowest
 output pickle                  : torsion_2D_ani_lowest.pkl                         
 plots                          : yes                                               
 log file                       : torsion_2D_ani_lowest.log                         
@@ -479,16 +476,16 @@ log file                       : torsion_2D_ani_lowest.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:17:04 CET                           
+date                           : 2026-11-30 20:28:17 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -505,19 +502,19 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/hexafluoroacetone.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_files/hexafluoroacetone.sdf
 
 === ani2x_gas (ani2x): 1 molecule(s) x 144 point(s), start: lowest ===
 
 independent starts: 144 optimization(s)
-Batch FIRE optimization of 144 molecule(s), padded to 10 atoms, at 02:17:05
+Batch FIRE optimization of 144 molecule(s), padded to 10 atoms, at 20:28:19
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 144 molecule(s), at most 5000 steps
-  constrained step    50  converged    1/144  max fmax(active) 0.17627      7.4 s
-  constrained step   100  converged  140/144  max fmax(active) 0.00727     11.4 s
-  constrained step   109  converged  144/144  max fmax(active) 0.00000     11.4 s
-Finished at 02:17:17: 144/144 converged, 0 failed, 11.6 s
+  constrained step    50  converged    1/144  max fmax(active) 0.17627      7.5 s
+  constrained step   100  converged  140/144  max fmax(active) 0.00727     11.5 s
+  constrained step   109  converged  144/144  max fmax(active) 0.00000     11.5 s
+Finished at 20:28:30: 144/144 converged, 0 failed, 11.7 s
 
 sweep 1/3: outward from the lowest point, 12 wave(s)
   4 optimization(s): 4 converged, 0 failed
@@ -533,9 +530,9 @@ sweep 1/3: outward from the lowest point, 12 wave(s)
   4 optimization(s): 4 converged, 0 failed
   1 optimization(s): 1 converged, 0 failed
 sweep 1: 143 restart(s), 0 point(s) improved
-1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_ani_lowest/pes_structures
+1 plot(s) written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_lowest
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_ani_lowest/torsion_2D_ani_lowest.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_lowest/torsion_2D_ani_lowest.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -545,25 +542,25 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                                 calls     total s      self s      mean s   % of run
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                           1      24.223       0.173      24.223        0.7
-  model load                             2       0.272       0.272       0.136        1.1
+per input file                           1      24.439       0.176      24.439        0.7
+  model load                             2       0.297       0.297       0.148        1.2
   MMFF pre-optimization                145       0.850       0.850       0.006        3.4
-  scan: independent points               1      12.317       0.008      12.317        0.0
-    optimization (batched)              13      22.911       0.904       1.762        3.6
-      model calls in the optimizer     888      22.006      22.006       0.025       88.1
-  scan: relaxed sweeps                   1      11.355       0.009      11.355        0.0
-plots                                    1       0.743       0.743       0.743        3.0
+  scan: independent points               1      12.424       0.008      12.424        0.0
+    optimization (batched)              13      23.100       0.910       1.777        3.6
+      model calls in the optimizer     888      22.190      22.190       0.025       88.1
+  scan: relaxed sweeps                   1      11.436       0.009      11.436        0.0
+plots                                    1       0.739       0.739       0.739        2.9
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                          24.966                  100.0
-whole run                                       24.966                              100.0
+timed parts (self)                                          25.178                  100.0
+whole run                                       25.178                              100.0
 
-total run time: 24.97 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 25.18 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
 --- output files ---
-  pes_structures/hexafluoroacetone_12695_pes_ani2x_gas.png
-  pes_structures/hexafluoroacetone_12695_pes.sdf
+  hexafluoroacetone_12695_pes_ani2x_gas.png
+  hexafluoroacetone_12695_pes.sdf
   torsion_2D_ani_lowest.log
   torsion_2D_ani_lowest.pkl
 
@@ -571,7 +568,7 @@ total run time: 24.97 s   (stage times are a timeline and add up to the run; par
 TEST: torsion_2D_ani_relaxed.yaml
 step          : torsion_2D_ani_relaxed.yaml
 command       : pergamonn --calc pes --config torsion_2D_ani_relaxed.yaml
-cleaned       : removed old torsion_2D_ani_relaxed/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_relaxed/
 --- settings (torsion_2D_ani_relaxed.yaml, comment lines removed) ---
 in_sdf: hexafluoroacetone.sdf  # this test: hexafluoroacetone (10 atoms, neutral)
 model: ani  # this test: ANI-2x (torchani built-in ensemble)
@@ -588,14 +585,13 @@ scan_step: 30  # this test: 30 deg -> 12 x 12 = 144 points, chosen for test purp
 pes_start: relaxed  # this test: outward from the point nearest the input, each from a neighbour
 pes_preopt: mmff  # this test: MMFF94 pre-optimization (the default)
 pickle_out: torsion_2D_ani_relaxed.pkl  # this test: named after the test
-savedir: torsion_2D_ani_relaxed  # this test: one folder per test, named after it
 logfile: torsion_2D_ani_relaxed.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:17:29
-result        : PASS (exit code 0, 14 s)
+started       : 20:28:43
+result        : PASS (exit code 0, 13 s)
 --- terminal output / errors ---
 (none)
---- test log: torsion_2D_ani_relaxed/torsion_2D_ani_relaxed.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_relaxed/torsion_2D_ani_relaxed.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -618,13 +614,14 @@ result        : PASS (exit code 0, 14 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_files
 input files                    : ['hexafluoroacetone.sdf']                         
 model                          : ani                                               
 potential                      : gas phase                                         
 solvent                        : none (gas phase)                                  
 models                         : ['ani2x_gas: ani2x (ANI-2x ensemble (torchani built-in), wB97X/6-31G(d), gas phase; torchani built-in)']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 do qbc                         : False                                             
 scan                           : 2D, 144 grid points                               
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 150 (12 values, periodic)', 'dihedral [6, 7, 9, 4]: -180 .. 150 (12 values, periodic)']
@@ -637,8 +634,7 @@ fmax / frms                    : 0.003 / 0.002 eV/A
 max steps                      : 5000 (max_iter x opt_steps)                       
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_ani_relaxed
-structures                     : pes_structures                                    
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_relaxed
 output pickle                  : torsion_2D_ani_relaxed.pkl                        
 plots                          : yes                                               
 log file                       : torsion_2D_ani_relaxed.log                        
@@ -650,16 +646,16 @@ log file                       : torsion_2D_ani_relaxed.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:17:30 CET                           
+date                           : 2026-11-30 20:28:44 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -676,18 +672,18 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/hexafluoroacetone.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_files/hexafluoroacetone.sdf
 
 === ani2x_gas (ani2x): 1 molecule(s) x 144 point(s), start: relaxed ===
 
 relaxed scan, wave 1/13: 1 optimization(s)
-Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 02:17:31
+Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 20:28:44
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 1 molecule(s), at most 5000 steps
-  constrained step    50  converged    0/1  max fmax(active) 0.07340      0.2 s
+  constrained step    50  converged    0/1  max fmax(active) 0.07340      0.3 s
   constrained step    73  converged    1/1  max fmax(active) 0.00000      0.4 s
-Finished at 02:17:31: 1/1 converged, 0 failed, 0.4 s
+Finished at 20:28:44: 1/1 converged, 0 failed, 0.4 s
 
 relaxed scan, wave 2/13: 4 optimization(s)
   4 optimization(s): 4 converged, 0 failed
@@ -724,9 +720,9 @@ relaxed scan, wave 12/13: 4 optimization(s)
 
 relaxed scan, wave 13/13: 1 optimization(s)
   1 optimization(s): 1 converged, 0 failed
-1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_ani_relaxed/pes_structures
+1 plot(s) written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_relaxed
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/torsion_2D_ani_relaxed/torsion_2D_ani_relaxed.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/torsion_2D_ani_relaxed/torsion_2D_ani_relaxed.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -736,23 +732,23 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         1      11.659       0.178      11.659        1.4
-  model load                           2       0.220       0.220       0.110        1.8
-  MMFF pre-optimization                2       0.108       0.108       0.054        0.9
-  optimization (batched)              13      11.153       0.810       0.858        6.5
-    model calls in the optimizer     872      10.343      10.343       0.012       83.5
-plots                                  1       0.733       0.733       0.733        5.9
+per input file                         1      11.735       0.183      11.735        1.5
+  model load                           2       0.226       0.226       0.113        1.8
+  MMFF pre-optimization                2       0.105       0.105       0.052        0.8
+  optimization (batched)              13      11.222       0.811       0.863        6.5
+    model calls in the optimizer     872      10.411      10.411       0.012       83.5
+plots                                  1       0.734       0.734       0.734        5.9
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                        12.392                  100.0
-whole run                                     12.392                              100.0
+timed parts (self)                                        12.469                  100.0
+whole run                                     12.469                              100.0
 
-total run time: 12.39 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 12.47 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
 --- output files ---
-  pes_structures/hexafluoroacetone_12695_pes_ani2x_gas.png
-  pes_structures/hexafluoroacetone_12695_pes.sdf
+  hexafluoroacetone_12695_pes_ani2x_gas.png
+  hexafluoroacetone_12695_pes.sdf
   torsion_2D_ani_relaxed.log
   torsion_2D_ani_relaxed.pkl
 
@@ -793,10 +789,10 @@ result        : PASS (exit code 0, 0 s) 4 test(s) checked, 0 failed check(s)
 SUMMARY (5/5 passed, 0 skipped, total 111 s)
          time  step
 PASS      47s  torsion_2D_aimnet2_2025_m0_lowest.yaml
-PASS      24s  torsion_2D_aimnet2_2025_m0_relaxed.yaml
-PASS      26s  torsion_2D_ani_lowest.yaml
-PASS      14s  torsion_2D_ani_relaxed.yaml
+PASS      23s  torsion_2D_aimnet2_2025_m0_relaxed.yaml
+PASS      27s  torsion_2D_ani_lowest.yaml
+PASS      13s  torsion_2D_ani_relaxed.yaml
 PASS       0s  check_results.py
 
-full log: /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_2d/test_pes_2d.log
-dashboard updated: /Users/gokcan/Documents/pergamonn-claude/test/tests_dashboard.html  (PES scan 2D: 5/5 passed, 1 run(s) kept)
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/test_pes_2d.log
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (PES scan 2D: 5/5 passed, 1 run(s) kept)

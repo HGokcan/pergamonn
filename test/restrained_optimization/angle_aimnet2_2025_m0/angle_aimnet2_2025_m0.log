@@ -21,13 +21,14 @@
 
 
 
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/input_files
 input files                    : ['ethanol.sdf']                                   
 model                          : aimnet                                            
 potential                      : gas phase                                         
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 ensemble                       : False                                             
 do qbc                         : False                                             
 optimization                   : restrained: selected angles [[0, 1, 2]]           
@@ -38,8 +39,7 @@ fmax / frms                    : 0.003 / 0.002 eV/A
 max steps                      : 5000 (max_iter x opt_steps)                       
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/angle_aimnet2_2025_m0
-structures                     : min_restrain                                      
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/angle_aimnet2_2025_m0
 output pickle                  : angle_aimnet2_2025_m0.pkl                         
 log file                       : angle_aimnet2_2025_m0.log                         
 
@@ -51,16 +51,16 @@ log file                       : angle_aimnet2_2025_m0.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:08:35 CET                           
+date                           : 2026-11-30 20:19:43 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -78,7 +78,7 @@ pyyaml                         : 6.0.3
 
 
 
-processing /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/input_files/ethanol.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/input_files/ethanol.sdf
 
 --- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
 Warp 1.19.0 initialized:
@@ -87,7 +87,7 @@ Warp 1.19.0 initialized:
      "cpu"      : "arm"
    Kernel cache:
      /Users/gokcan/Library/Caches/warp/1.19.0
-Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 02:08:37
+Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 20:19:46
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: angle, k = 50.0, tolerance 0.01 deg, up to 20 rounds
   step     44  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.2 s
@@ -97,9 +97,9 @@ Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 02:08:37
   step     50  converged    0  active    1  failed   0  max fmax(active) 0.01419      0.2 s
   step     54  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.3 s
   restraint round 2: max deviation 2.43e-03, 0 molecule(s) above tolerance
-Finished at 02:08:38: 1/1 converged, 0 failed, 0.3 s
+Finished at 20:19:46: 1/1 converged, 0 failed, 0.3 s
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/restrained_optimization/angle_aimnet2_2025_m0/angle_aimnet2_2025_m0.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/angle_aimnet2_2025_m0/angle_aimnet2_2025_m0.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -109,16 +109,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         1       2.236       0.008       2.236        0.3
-  model load                           1       1.971       1.971       1.971       88.1
-  optimization (batched)               1       0.258       0.016       0.258        0.7
-    model calls in the optimizer      55       0.241       0.241       0.004       10.8
+per input file                         1       2.436       0.014       2.436        0.6
+  model load                           1       2.159       2.159       2.159       88.6
+  optimization (batched)               1       0.263       0.016       0.263        0.6
+    model calls in the optimizer      55       0.247       0.247       0.004       10.2
   write structures                     1       0.000       0.000       0.000        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                         2.236                  100.0
-whole run                                      2.236                              100.0
+timed parts (self)                                         2.436                  100.0
+whole run                                      2.436                              100.0
 
-total run time: 2.24 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.44 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

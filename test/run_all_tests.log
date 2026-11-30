@@ -1,29 +1,31 @@
 PERGAMONN: all test suites
-date          : 2026-11-30 16:52:31 CET
+date          : 2026-11-30 20:42:06 CET
 host          : Darwin arm64
 python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
 python arch   : arm64
 pergamonn     : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/pergamonn
-suites        : score
+suites        : binding
 settings      : CLEAN=0 QUICK=0 ASE=1 DASHBOARD=1
 
 
 #################################################################################
-#  SUITE 1/1: score   (test_score.sh, started 16:52:31)
+#  SUITE 1/1: binding   (test_binding.sh, started 20:42:06)
 #################################################################################
 
-SUMMARY (3/3 passed, 0 skipped, total 99 s)
+SUMMARY (3/3 passed, 2 skipped, total 115 s)
          time  step
-PASS      96s  score_default.yaml
-PASS       1s  expect_error_no_charge.yaml
-PASS       2s  self_test_score.py
+PASS      58s  binding_default.yaml
+PASS      55s  binding_only_inter.yaml
+SKIP       0s  binding_ase.yaml
+SKIP       0s  binding_opt_in_pocket.yaml
+PASS       2s  self_test_binding.py
 
-full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/score/test_score.log
-suite result  : PASS (exit code 0, 101 s)
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/binding/test_binding.log
+suite result  : PASS (exit code 0, 116 s)
 
 =================================================================================
-ALL SUITES (1/1 passed, total 101 s)
-PASS      101s  score                      (3/3 passed, 0 skipped, total 99 s)
+ALL SUITES (1/1 passed, total 116 s)
+PASS      116s  binding                    (3/3 passed, 2 skipped, total 115 s)
 
 this log : /Users/gokcan/Documents/GitRepos/pergamonn/test/run_all_tests.log
 details  : test/<suite>/<suite log>, dashboard: test/tests_dashboard.html

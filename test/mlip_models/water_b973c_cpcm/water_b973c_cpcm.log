@@ -21,7 +21,7 @@
 
 
 
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/input_files
 input files                    : ['water.sdf']                                     
 model                          : aimnet                                            
 egas                           : False                                             
@@ -31,11 +31,12 @@ ensemble                       : True
 do qbc                         : False                                             
 solvent model                  : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 multiplicity                   : SD property 'multiplicity', else radicals + 1     
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/mlip_models/water_b973c_cpcm
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_b973c_cpcm
 output pickle                  : water_b973c_cpcm.pkl                              
 log file                       : water_b973c_cpcm.log                              
 
@@ -47,16 +48,16 @@ log file                       : water_b973c_cpcm.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:00:37 CET                           
+date                           : 2026-11-30 20:11:35 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/mlip_models
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -73,8 +74,8 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
 
-processing /Users/gokcan/Documents/pergamonn-claude/test/mlip_models/water.sdf
-results written to /Users/gokcan/Documents/pergamonn-claude/test/mlip_models/water_b973c_cpcm/water_b973c_cpcm.pkl
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/input_files/water.sdf
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_b973c_cpcm/water_b973c_cpcm.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -84,14 +85,14 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       0.185       0.102       0.185       54.8
-  read molecules (SDF)           1       0.000       0.000       0.000        0.1
-  model load                     1       0.064       0.064       0.064       34.6
-  single points (batched)        1       0.019       0.019       0.019       10.2
+per input file                   1       0.192       0.106       0.192       55.4
+  read molecules (SDF)           1       0.000       0.000       0.000        0.2
+  model load                     1       0.066       0.066       0.066       34.1
+  single points (batched)        1       0.019       0.019       0.019       10.1
   write structures               1       0.000       0.000       0.000        0.1
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   0.185                  100.0
-whole run                                0.185                              100.0
+timed parts (self)                                   0.192                   99.9
+whole run                                0.192                              100.0
 
 total run time: 0.19 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 

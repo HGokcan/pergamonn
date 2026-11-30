@@ -43,6 +43,23 @@ logq() { printf '%s\n' "$*" >> "$LOG"; }
 yaml_get() {
   "$PYTHON" -c "import sys, yaml; c = yaml.safe_load(open(sys.argv[1])) or {}; print(c.get(sys.argv[2]) or '')" "$1" "$2"
 }
+# The output folder of a YAML, resolved exactly as every --calc resolves it
+# (pergamonn_utilities/paths.py): out_path/out_dir, with the folder of the YAML and its stem as
+# the defaults. This runner does not source ../lib_tests.sh, so it carries its own copy.
+out_dir_of() {
+  local yaml="$1" base stem op od
+  base="$(cd "$(dirname "$yaml")" && pwd)"
+  stem="$(basename "$yaml" .yaml)"
+  op="$(yaml_get "$yaml" out_path)"
+  od="$(yaml_get "$yaml" out_dir)"
+  [ -z "$od" ] && od="$stem"
+  case "$od" in /*) printf '%s' "$od"; return ;; esac
+  case "$op" in
+    '') printf '%s/%s' "$base" "$od" ;;
+    /*) printf '%s/%s' "$op" "$od" ;;
+    *)  printf '%s/%s/%s' "$base" "$op" "$od" ;;
+  esac
+}
 pickle_stats() {      # "<computed>/<ligands><TAB><ligands with errors>" of an LCSE results pickle
   "$PYTHON" -c '
 import pickle, sys

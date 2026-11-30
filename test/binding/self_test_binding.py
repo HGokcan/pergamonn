@@ -35,7 +35,8 @@ Checks
                written for every pair that has one
   opt_in_pocket  the frozen atoms (backbone, cofactor, caps, residues outside the free sphere)
                have not moved; the free side chains have; output names *_opt.*
-  only_inter   no desolvation / conformation / proxy keys; E_interaction within 2 % of the
+  only_inter   the desolvation / conformation / proxy keys and local_min are present with
+               null values (the results keep one shape); E_interaction within 2 % of the
                default test's (the MM minimization is repeated in a separate run, and OpenMM on
                a multi-threaded CPU is not bit-reproducible) when the default test also ran
   ase          the ASE-restrained bound ligand agrees with the batched one (heavy-atom RMSD
@@ -260,8 +261,13 @@ def main():
         if name == 'only_inter':
             for stem, ligs in js.items():
                 for lig, d in ligs.items():
-                    check(not any(k in d for k in KEYS_FULL), f'only_inter: {stem} {lig}: no desolvation '
-                          f'/ conformation / proxy keys')
+                    # the results have the same shape whatever the settings: the keys of the
+                    # terms only_inter skips are there, with the value None
+                    check(all(k in d and d[k] is None for k in KEYS_FULL),
+                          f'only_inter: {stem} {lig}: the desolvation / conformation / proxy '
+                          f'keys are present and None')
+                    check(all(v is None for v in d['local_min'].values()),
+                          f'only_inter: {stem} {lig}: local_min is present with null values')
                     if default and lig in default[0].get(stem, {}):
                         # the two YAMLs minimize the same complex in two separate runs: OpenMM on
                         # a multi-threaded CPU is not bit-reproducible and 100 steps do not reach

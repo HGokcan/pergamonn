@@ -20,10 +20,14 @@ Exit code 1 if a check fails.
 import argparse
 import glob
 import os
+import sys as _sys
 import pickle
 import sys
 
 import yaml
+
+_sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+from pergamonn_utilities import paths as pth          # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAILS = []
@@ -44,11 +48,17 @@ def n_entries(path):
     return open(path).read().count('$$$$')
 
 
+def out_folder(name, cfg):
+    """The output folder of <name>.yaml, as every --calc resolves it."""
+    return pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+                          cfg.get('out_dir'),
+                          config_file=os.path.join(HERE, f'{name}.yaml'))[1]
+
+
 def check_test(name, cfg):
-    from pergamonn_utilities import paths as pth
-    savedir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
-                             cfg.get('out_dir'),
-                             config_file=os.path.join(HERE, f'{name}.yaml'))[1]
+    indir, savedir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+                                    cfg.get('out_dir'),
+                                    config_file=os.path.join(HERE, f'{name}.yaml'))
     with open(os.path.join(savedir, _results_name(cfg)), 'rb') as fh:
         data = pickle.load(fh)
     data = {k: v for k, v in data.items() if k != 'timings'}        # timings: not an input file
@@ -58,7 +68,7 @@ def check_test(name, cfg):
     for f in files:
         stem = os.path.splitext(os.path.basename(f))[0]
         block = data.get(stem, {})
-        n_in = n_entries(os.path.join(HERE, f))
+        n_in = n_entries(pth.input_file(indir, f))   # the inputs come from the input folder
         check(len(block) == n_in, f'{stem}: {len(block)}/{n_in} input entries in the JSON (nothing dropped)')
         good = {k: d for k, d in block.items() if not d.get('errors')}
         if name.startswith('bad_inputs'):
@@ -96,7 +106,7 @@ def check_test(name, cfg):
         if lcse_type == 'global' and name.endswith('lig_test') and 'NTM_2B7N_B_1002' in good:
             v = good['NTM_2B7N_B_1002']['lcse_global_kcal']
             check(abs(v - 1.31) <= 0.10, f'NTM_2B7N_B_1002: global LCSE {v:.3f} kcal/mol (1.31 +- 0.10)')
-        sdir = os.path.join(savedir, 'lcse_structures')
+        sdir = savedir            # the structures are in the output folder itself
         n_ok = sum(1 for d in block.values() if 'bound' in d)
         parts = ['bound', 'local_min'] + (['global_min'] if lcse_type == 'global' else [])
         for part in parts:
@@ -115,7 +125,7 @@ def main():
         if name.startswith('expect_error') or (a.tests and name not in a.tests):
             continue
         cfg = yaml.safe_load(open(y))
-        if not os.path.isfile(os.path.join(HERE, str(cfg['savedir']), _results_name(cfg))):
+        if not os.path.isfile(os.path.join(out_folder(name, cfg), _results_name(cfg))):
             continue
         check_test(name, cfg)
         n += 1

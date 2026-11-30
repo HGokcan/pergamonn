@@ -21,13 +21,14 @@
 
 
 
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/input_files
 input files                    : ['hexafluoroacetone.sdf']                         
 model                          : aimnet                                            
 potential                      : gas phase                                         
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 do qbc                         : False                                             
 scan                           : 1D, 36 grid points                                
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 170 (36 values, periodic)']
@@ -40,8 +41,7 @@ fmax / frms                    : 0.003 / 0.002 eV/A
 max steps                      : 5000 (max_iter x opt_steps)                       
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_lowest_no_preopt
-structures                     : pes_structures                                    
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/torsion_1D_lowest_no_preopt
 output pickle                  : torsion_1D_lowest_no_preopt.pkl                   
 plots                          : yes                                               
 log file                       : torsion_1D_lowest_no_preopt.log                   
@@ -54,16 +54,16 @@ log file                       : torsion_1D_lowest_no_preopt.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:13:42 CET                           
+date                           : 2026-11-30 20:24:54 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -81,7 +81,7 @@ pyyaml                         : 6.0.3
 
 
 
-processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/hexafluoroacetone.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/input_files/hexafluoroacetone.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
@@ -92,7 +92,7 @@ Warp 1.19.0 initialized:
 === aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 36 point(s), start: lowest ===
 
 independent starts: 36 optimization(s)
-Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 02:13:44
+Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 20:24:56
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 36 molecule(s), at most 5000 steps
@@ -100,8 +100,8 @@ Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 02:13:44
   constrained step   100  converged    3/36  max fmax(active) 0.09958      7.3 s
   constrained step   150  converged   17/36  max fmax(active) 0.07411     10.4 s
   constrained step   200  converged   34/36  max fmax(active) 0.07009     11.4 s
-  constrained step   236  converged   36/36  max fmax(active) 0.00000     11.6 s
-Finished at 02:13:56: 36/36 converged, 0 failed, 11.7 s
+  constrained step   236  converged   36/36  max fmax(active) 0.00000     11.7 s
+Finished at 20:25:08: 36/36 converged, 0 failed, 11.7 s
 
 sweep 1/3: outward from the lowest point, 18 wave(s)
   2 optimization(s): 2 converged, 0 failed
@@ -144,9 +144,9 @@ sweep 2/3: outward from the lowest point, 18 wave(s)
   2 optimization(s): 2 converged, 0 failed
   1 optimization(s): 1 converged, 0 failed
 sweep 2: 35 restart(s), 0 point(s) improved
-1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_lowest_no_preopt/pes_structures
+1 plot(s) written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/torsion_1D_lowest_no_preopt
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_lowest_no_preopt/torsion_1D_lowest_no_preopt.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/torsion_1D_lowest_no_preopt/torsion_1D_lowest_no_preopt.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -156,18 +156,18 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                                 calls     total s      self s      mean s   % of run
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                           1      33.031       0.208      33.031        0.6
-  model load                             2       2.028       2.028       1.014        6.1
-  scan: independent points               1      11.709       0.007      11.709        0.0
-    optimization (batched)              37      30.776       2.168       0.832        6.5
-      model calls in the optimizer    3329      28.608      28.608       0.009       86.1
-  scan: relaxed sweeps                   1      19.085       0.011      19.085        0.0
-plots                                    1       0.197       0.197       0.197        0.6
+per input file                           1      33.281       0.212      33.281        0.6
+  model load                             2       2.036       2.036       1.018        6.1
+  scan: independent points               1      11.738       0.007      11.738        0.0
+    optimization (batched)              37      31.014       2.178       0.838        6.5
+      model calls in the optimizer    3329      28.836      28.836       0.009       86.2
+  scan: relaxed sweeps                   1      19.295       0.011      19.295        0.0
+plots                                    1       0.193       0.193       0.193        0.6
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                          33.228                  100.0
-whole run                                       33.228                              100.0
+timed parts (self)                                          33.474                  100.0
+whole run                                       33.474                              100.0
 
-total run time: 33.23 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 33.47 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

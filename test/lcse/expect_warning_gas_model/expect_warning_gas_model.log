@@ -21,18 +21,18 @@
 
 
 
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files
 input files                    : ['lig_test.sdf']                                  
 model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
 LCSE type                      : local: bound - local minimum of the bound pose    
 bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
 local minimum                  : unrestrained, fmax / frms 0.0003 / 0.0002 eV/A    
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/lcse/expect_warning_gas_model
-structures                     : lcse_structures                                   
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/expect_warning_gas_model
 output pickle                  : expect_warning_gas_model.pkl                      
 log file                       : expect_warning_gas_model.log                      
 
@@ -44,16 +44,16 @@ log file                       : expect_warning_gas_model.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:17:56 CET                           
+date                           : 2026-11-30 20:29:10 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/lcse
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -71,12 +71,12 @@ pyyaml                         : 6.0.3
 
 
 @ WARNING: Ligand conformational energy should be computed with a model that is trained with implicit solvent like AIMNet2-CPCM. If you want to compute strain energy in gas phase you can employ Auto3D package from Isayev Lab (https://github.com/isayevlab/Auto3D_pkg)
-@ WARNING: ignored: model: ani, Egas: True, do_qbc: True; the AIMNet2 CPCM ensemble is used
+@ WARNING: ignored: model: ani, Egas: True, do_qbc: True, gas_d3_range: default; the AIMNet2 CPCM ensemble is used
 
-processing /Users/gokcan/Documents/pergamonn-claude/test/lcse/input_files/lig_test.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/lig_test.sdf
 
 === bound structures: 4 ligand(s), rotatable heavy-atom torsions held ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 02:17:57
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:29:10
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 4 molecule(s), at most 10000 steps
@@ -85,10 +85,10 @@ Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 02:17:57
   constrained step   150  converged    2/4  max fmax(active) 0.09303      7.9 s
   constrained step   200  converged    3/4  max fmax(active) 0.00199      9.2 s
   constrained step   238  converged    4/4  max fmax(active) 0.00000     10.1 s
-Finished at 02:18:07: 4/4 converged, 0 failed, 10.2 s
+Finished at 20:29:21: 4/4 converged, 0 failed, 10.2 s
 
 === local minima: unrestrained minimization of the bound structures ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 02:18:07
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:29:21
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.6 s
   step    100  converged    0  active    4  failed   0  max fmax(active) 0.00544      5.3 s
@@ -99,9 +99,9 @@ Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 02:18:07
   step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.5 s
   step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.6 s
   step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     12.8 s
-Finished at 02:18:20: 4/4 converged, 0 failed, 12.9 s
+Finished at 20:29:33: 4/4 converged, 0 failed, 12.9 s
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/lcse/expect_warning_gas_model/expect_warning_gas_model.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/expect_warning_gas_model/expect_warning_gas_model.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -112,15 +112,15 @@ time is part of that row: only the self column may be added up, never total s.
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
 model load                             1       0.066       0.066       0.066        0.3
-per input file                         1      23.072       0.017      23.072        0.1
-  optimization (batched)               2      23.054       0.948      11.527        4.1
-    model calls in the optimizer     652      22.106      22.106       0.034       95.5
+per input file                         1      23.049       0.017      23.049        0.1
+  optimization (batched)               2      23.031       0.939      11.515        4.1
+    model calls in the optimizer     652      22.092      22.092       0.034       95.6
   write structures                     1       0.001       0.001       0.001        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                        23.137                  100.0
-whole run                                     23.137                              100.0
+timed parts (self)                                        23.115                  100.0
+whole run                                     23.115                              100.0
 
-total run time: 23.14 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 23.12 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

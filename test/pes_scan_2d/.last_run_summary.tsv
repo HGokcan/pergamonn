@@ -1,5 +1,5 @@
 PASS	47	torsion_2D_aimnet2_2025_m0_lowest.yaml	47 s
-PASS	24	torsion_2D_aimnet2_2025_m0_relaxed.yaml	24 s
-PASS	26	torsion_2D_ani_lowest.yaml	26 s
-PASS	14	torsion_2D_ani_relaxed.yaml	14 s
+PASS	23	torsion_2D_aimnet2_2025_m0_relaxed.yaml	23 s
+PASS	27	torsion_2D_ani_lowest.yaml	27 s
+PASS	13	torsion_2D_ani_relaxed.yaml	13 s
 PASS	0	check_results.py	4 test(s) checked, 0 failed check(s)

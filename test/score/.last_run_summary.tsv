@@ -1,3 +1,3 @@
-PASS	96	score_default.yaml	96 s
+PASS	34	score_default.yaml	34 s
 PASS	1	expect_error_no_charge.yaml	expected error: perform_mm_min: False needs protein_charge: the charge of the protein residues of the pocket (the total charge of the pocket is protein_charge + cofactor_charge). Without the MM step PERGAMONN has no force field to take it from
 PASS	2	self_test_score.py	checks of the results (score_default)

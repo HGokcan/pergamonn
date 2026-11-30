@@ -1,6 +1,6 @@
-PASS	10	self_test_mlip.py	registry, files and every model
-PASS	4	water_aimnet2_2025_m0.yaml	4 s
-PASS	2	water_b973c_cpcm.yaml	2 s
+PASS	11	self_test_mlip.py	registry, files and every model
+PASS	6	water_aimnet2_2025_m0.yaml	6 s
+PASS	1	water_b973c_cpcm.yaml	1 s
 PASS	3	water_mace_off24.yaml	3 s
 SKIP	0	water_aimnet2_pd	aimnet2-pd: no test SDF with Pd yet
 SKIP	0	water_aimnet2_nse	only checked for being downloadable (4 x 9 MB); MODELS='aimnet2-nse' to run it

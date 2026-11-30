@@ -21,13 +21,14 @@
 
 
 
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/input_files
 input files                    : ['hexafluoroacetone.sdf']                         
 model                          : aimnet                                            
 potential                      : gas phase                                         
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 do qbc                         : False                                             
 scan                           : 1D, 36 grid points                                
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 170 (36 values, periodic)']
@@ -40,8 +41,7 @@ fmax / frms                    : 0.003 / 0.002 eV/A
 max steps                      : 5000 (max_iter x opt_steps)                       
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_independent_no_jitter
-structures                     : pes_structures                                    
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/torsion_1D_independent_no_jitter
 output pickle                  : torsion_1D_independent_no_jitter.pkl              
 plots                          : yes                                               
 log file                       : torsion_1D_independent_no_jitter.log              
@@ -54,16 +54,16 @@ log file                       : torsion_1D_independent_no_jitter.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:13:16 CET                           
+date                           : 2026-11-30 20:24:27 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -81,7 +81,7 @@ pyyaml                         : 6.0.3
 
 
 
-processing /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/hexafluoroacetone.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/input_files/hexafluoroacetone.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
@@ -92,19 +92,19 @@ Warp 1.19.0 initialized:
 === aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 36 point(s), start: independent ===
 
 independent starts: 36 optimization(s)
-Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 02:13:18
+Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 20:24:30
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 36 molecule(s), at most 5000 steps
-  constrained step    50  converged    0/36  max fmax(active) 0.15415      3.7 s
+  constrained step    50  converged    0/36  max fmax(active) 0.15415      3.8 s
   constrained step   100  converged   16/36  max fmax(active) 0.06514      6.9 s
   constrained step   150  converged   30/36  max fmax(active) 0.01977      8.0 s
   constrained step   200  converged   33/36  max fmax(active) 0.00760      8.5 s
   constrained step   215  converged   36/36  max fmax(active) 0.00000      8.6 s
-Finished at 02:13:27: 36/36 converged, 0 failed, 8.6 s
-1 plot(s) written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_independent_no_jitter/pes_structures
+Finished at 20:24:39: 36/36 converged, 0 failed, 8.7 s
+1 plot(s) written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/torsion_1D_independent_no_jitter
 
-results written to /Users/gokcan/Documents/pergamonn-claude/test/pes_scan_1d/torsion_1D_independent_no_jitter/torsion_1D_independent_no_jitter.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/torsion_1D_independent_no_jitter/torsion_1D_independent_no_jitter.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -114,18 +114,18 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                                 calls     total s      self s      mean s   % of run
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                           1      10.901       0.110      10.901        1.0
-  model load                             2       2.040       2.040       1.020       18.4
-  MMFF pre-optimization                 37       0.110       0.110       0.003        1.0
-  scan: independent points               1       8.649       0.002       8.649        0.0
-    optimization (batched)               1       8.639       0.165       8.639        1.5
-      model calls in the optimizer     216       8.475       8.475       0.039       76.4
-plots                                    1       0.195       0.195       0.195        1.8
+per input file                           1      11.175       0.113      11.175        1.0
+  model load                             2       2.245       2.245       1.123       19.7
+  MMFF pre-optimization                 37       0.114       0.114       0.003        1.0
+  scan: independent points               1       8.711       0.002       8.711        0.0
+    optimization (batched)               1       8.701       0.165       8.701        1.4
+      model calls in the optimizer     216       8.536       8.536       0.040       74.8
+plots                                    1       0.229       0.229       0.229        2.0
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                          11.096                  100.0
-whole run                                       11.096                              100.0
+timed parts (self)                                          11.404                  100.0
+whole run                                       11.404                              100.0
 
-total run time: 11.10 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 11.40 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

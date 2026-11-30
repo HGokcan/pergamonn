@@ -1,10 +1,10 @@
 =================================================================================
 PERGAMONN instantaneous property tests (wb97m, ensemble and member 0)
-date          : 2026-11-29 02:00:46 CET
+date          : 2026-11-30 20:11:45 CET
 host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
-test folder   : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props
+test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
 pergamonn     : pergamonn
-python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
 python ver    : 3.12.16 (arm64)
 torch         : 2.12.1
 aimnet        : 0.2.6
@@ -22,9 +22,8 @@ QUICK         : 0
 TEST: wb97m_ensemble_dir.yaml
 step          : wb97m_ensemble_dir.yaml
 command       : pergamonn --calc instant --config wb97m_ensemble_dir.yaml
-cleaned       : removed old wb97m_ensemble_dir/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_dir/
 --- settings (wb97m_ensemble_dir.yaml, comment lines removed) ---
-inpdir: input_files  # this test: every SDF file in input_files/ (water.sdf, ethanol.sdf)
 model: aimnet  # this test: AIMNet2
 model_name: wb97m  # this test: AIMNet2 wB97M-D3
 device: 'cpu'  # this test: CPU (runs on a laptop)
@@ -32,15 +31,17 @@ Egas: True  # this test: gas phase
 Esol: False  # this test: no CPCM energy
 ensemble: True  # this test: the ensemble
 do_qbc: False  # this test: no QBC
+gas_d3_range: full  # this test: the whole D3 sum, as in a production run
+gas_smoothing_fraction: 0.0  # this test: no taper, which is what gas_d3_range: full means
+gas_lr_coulomb: simple  # this test: simple, the method for a molecule without a periodic cell
 pickle_out: wb97m_ensemble_dir.pkl  # this test: named after the test
-savedir: wb97m_ensemble_dir  # this test: one folder per test, named after it
 logfile: wb97m_ensemble_dir.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:00:47
+started       : 20:11:45
 result        : PASS (exit code 0, 5 s)
 --- terminal output / errors ---
 (none)
---- test log: wb97m_ensemble_dir/wb97m_ensemble_dir.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_dir/wb97m_ensemble_dir.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -63,7 +64,7 @@ result        : PASS (exit code 0, 5 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/input_files
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files
 input files                    : ['ethanol.sdf', 'water.sdf']                      
 model                          : aimnet                                            
 egas                           : True                                              
@@ -73,11 +74,12 @@ ensemble                       : True
 do qbc                         : False                                             
 solvent                        : none (gas phase)                                  
 gas model                      : wb97m (AIMNet2 (2024), wB97M-D3, gas phase; mean of 4 members: aimnet2_wb97m_d3_0.pt, aimnet2_wb97m_d3_1.pt, aimnet2_wb97m_d3_2.pt, aimnet2_wb97m_d3_3.pt)
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 multiplicity                   : SD property 'multiplicity', else radicals + 1     
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/wb97m_ensemble_dir
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_dir
 output pickle                  : wb97m_ensemble_dir.pkl                            
 log file                       : wb97m_ensemble_dir.log                            
 
@@ -88,16 +90,16 @@ log file                       : wb97m_ensemble_dir.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:00:48 CET                           
+date                           : 2026-11-30 20:11:46 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -114,15 +116,15 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/input_files/ethanol.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/ethanol.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
      /Users/gokcan/Library/Caches/warp/1.19.0
-processing /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/input_files/water.sdf
-results written to /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/wb97m_ensemble_dir/wb97m_ensemble_dir.pkl
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/water.sdf
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_dir/wb97m_ensemble_dir.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -132,16 +134,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   2       2.269       0.104       1.134        4.6
+per input file                   2       2.253       0.107       1.126        4.7
   read molecules (SDF)           2       0.000       0.000       0.000        0.0
-  model load                     2       2.122       2.122       1.061       93.5
+  model load                     2       2.102       2.102       1.051       93.3
   single points (batched)        2       0.043       0.043       0.021        1.9
-  write structures               2       0.000       0.000       0.000        0.0
+  write structures               2       0.001       0.001       0.000        0.0
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.269                  100.0
-whole run                                2.269                              100.0
+timed parts (self)                                   2.253                  100.0
+whole run                                2.253                              100.0
 
-total run time: 2.27 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.25 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -155,9 +157,9 @@ total run time: 2.27 s   (stage times are a timeline and add up to the run; part
 TEST: wb97m_ensemble_file.yaml
 step          : wb97m_ensemble_file.yaml
 command       : pergamonn --calc instant --config wb97m_ensemble_file.yaml
-cleaned       : removed old wb97m_ensemble_file/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_file/
 --- settings (wb97m_ensemble_file.yaml, comment lines removed) ---
-in_sdf: input_files/ethanol.sdf  # this test: ethanol (9 atoms, neutral): one SDF file
+in_sdf: ethanol.sdf  # this test: ethanol (9 atoms, neutral): one SDF file
 model: aimnet  # this test: AIMNet2
 model_name: wb97m  # this test: AIMNet2 wB97M-D3
 device: 'cpu'  # this test: CPU (runs on a laptop)
@@ -166,14 +168,13 @@ Esol: False  # this test: no CPCM energy
 ensemble: True  # this test: the ensemble
 do_qbc: False  # this test: no QBC
 pickle_out: wb97m_ensemble_file.pkl  # this test: named after the test
-savedir: wb97m_ensemble_file  # this test: one folder per test, named after it
 logfile: wb97m_ensemble_file.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:00:52
+started       : 20:11:50
 result        : PASS (exit code 0, 5 s)
 --- terminal output / errors ---
 (none)
---- test log: wb97m_ensemble_file/wb97m_ensemble_file.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_file/wb97m_ensemble_file.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -196,7 +197,7 @@ result        : PASS (exit code 0, 5 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files
 input files                    : ['ethanol.sdf']                                   
 model                          : aimnet                                            
 egas                           : True                                              
@@ -206,11 +207,12 @@ ensemble                       : True
 do qbc                         : False                                             
 solvent                        : none (gas phase)                                  
 gas model                      : wb97m (AIMNet2 (2024), wB97M-D3, gas phase; mean of 4 members: aimnet2_wb97m_d3_0.pt, aimnet2_wb97m_d3_1.pt, aimnet2_wb97m_d3_2.pt, aimnet2_wb97m_d3_3.pt)
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 multiplicity                   : SD property 'multiplicity', else radicals + 1     
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/wb97m_ensemble_file
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_file
 output pickle                  : wb97m_ensemble_file.pkl                           
 log file                       : wb97m_ensemble_file.log                           
 
@@ -221,16 +223,16 @@ log file                       : wb97m_ensemble_file.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:00:53 CET                           
+date                           : 2026-11-30 20:11:51 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -247,14 +249,14 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/input_files/ethanol.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/ethanol.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
      /Users/gokcan/Library/Caches/warp/1.19.0
-results written to /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/wb97m_ensemble_file/wb97m_ensemble_file.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_file/wb97m_ensemble_file.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -264,16 +266,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       2.250       0.103       2.250        4.6
+per input file                   1       2.239       0.106       2.239        4.7
   read molecules (SDF)           1       0.000       0.000       0.000        0.0
-  model load                     1       2.115       2.115       2.115       94.0
+  model load                     1       2.100       2.100       2.100       93.8
   single points (batched)        1       0.032       0.032       0.032        1.4
   write structures               1       0.000       0.000       0.000        0.0
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.250                  100.0
-whole run                                2.250                              100.0
+timed parts (self)                                   2.239                  100.0
+whole run                                2.239                              100.0
 
-total run time: 2.25 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.24 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -286,9 +288,8 @@ total run time: 2.25 s   (stage times are a timeline and add up to the run; part
 TEST: wb97m_single_model0_dir.yaml
 step          : wb97m_single_model0_dir.yaml
 command       : pergamonn --calc instant --config wb97m_single_model0_dir.yaml
-cleaned       : removed old wb97m_single_model0_dir/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_dir/
 --- settings (wb97m_single_model0_dir.yaml, comment lines removed) ---
-inpdir: input_files  # this test: every SDF file in input_files/ (water.sdf, ethanol.sdf)
 model: aimnet  # this test: AIMNet2
 model_name: wb97m  # this test: AIMNet2 wB97M-D3
 device: 'cpu'  # this test: CPU (runs on a laptop)
@@ -298,14 +299,13 @@ ensemble: False  # this test: one member, not the ensemble
 model_no: 0  # this test: member 0 of wb97m
 do_qbc: False  # this test: no QBC
 pickle_out: wb97m_single_model0_dir.pkl  # this test: named after the test
-savedir: wb97m_single_model0_dir  # this test: one folder per test, named after it
 logfile: wb97m_single_model0_dir.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:00:57
-result        : PASS (exit code 0, 4 s)
+started       : 20:11:55
+result        : PASS (exit code 0, 5 s)
 --- terminal output / errors ---
 (none)
---- test log: wb97m_single_model0_dir/wb97m_single_model0_dir.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_dir/wb97m_single_model0_dir.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -328,7 +328,7 @@ result        : PASS (exit code 0, 4 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/input_files
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files
 input files                    : ['ethanol.sdf', 'water.sdf']                      
 model                          : aimnet                                            
 egas                           : True                                              
@@ -338,11 +338,12 @@ ensemble                       : False
 do qbc                         : False                                             
 solvent                        : none (gas phase)                                  
 gas model                      : wb97m:0 (AIMNet2 (2024), wB97M-D3, gas phase; member 0: aimnet2_wb97m_d3_0.pt)
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 multiplicity                   : SD property 'multiplicity', else radicals + 1     
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/wb97m_single_model0_dir
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_dir
 output pickle                  : wb97m_single_model0_dir.pkl                       
 log file                       : wb97m_single_model0_dir.log                       
 
@@ -353,16 +354,16 @@ log file                       : wb97m_single_model0_dir.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:00:58 CET                           
+date                           : 2026-11-30 20:11:56 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -379,15 +380,15 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/input_files/ethanol.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/ethanol.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
      /Users/gokcan/Library/Caches/warp/1.19.0
-processing /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/input_files/water.sdf
-results written to /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/wb97m_single_model0_dir/wb97m_single_model0_dir.pkl
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/water.sdf
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_dir/wb97m_single_model0_dir.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -397,16 +398,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   2       2.174       0.103       1.087        4.7
+per input file                   2       2.154       0.106       1.077        4.9
   read molecules (SDF)           2       0.000       0.000       0.000        0.0
-  model load                     2       2.049       2.049       1.025       94.3
-  single points (batched)        2       0.021       0.021       0.010        0.9
+  model load                     2       2.023       2.023       1.012       93.9
+  single points (batched)        2       0.024       0.024       0.012        1.1
   write structures               2       0.000       0.000       0.000        0.0
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.174                  100.0
-whole run                                2.174                              100.0
+timed parts (self)                                   2.154                  100.0
+whole run                                2.154                              100.0
 
-total run time: 2.17 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.15 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -420,9 +421,9 @@ total run time: 2.17 s   (stage times are a timeline and add up to the run; part
 TEST: wb97m_single_model0_file.yaml
 step          : wb97m_single_model0_file.yaml
 command       : pergamonn --calc instant --config wb97m_single_model0_file.yaml
-cleaned       : removed old wb97m_single_model0_file/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_file/
 --- settings (wb97m_single_model0_file.yaml, comment lines removed) ---
-in_sdf: input_files/ethanol.sdf  # this test: ethanol (9 atoms, neutral): one SDF file
+in_sdf: ethanol.sdf  # this test: ethanol (9 atoms, neutral): one SDF file
 model: aimnet  # this test: AIMNet2
 model_name: wb97m  # this test: AIMNet2 wB97M-D3
 device: 'cpu'  # this test: CPU (runs on a laptop)
@@ -432,14 +433,13 @@ ensemble: False  # this test: one member, not the ensemble
 model_no: 0  # this test: member 0 of wb97m
 do_qbc: False  # this test: no QBC
 pickle_out: wb97m_single_model0_file.pkl  # this test: named after the test
-savedir: wb97m_single_model0_file  # this test: one folder per test, named after it
 logfile: wb97m_single_model0_file.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:01:01
-result        : PASS (exit code 0, 5 s)
+started       : 20:12:00
+result        : PASS (exit code 0, 4 s)
 --- terminal output / errors ---
 (none)
---- test log: wb97m_single_model0_file/wb97m_single_model0_file.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_file/wb97m_single_model0_file.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -462,7 +462,7 @@ result        : PASS (exit code 0, 5 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files
 input files                    : ['ethanol.sdf']                                   
 model                          : aimnet                                            
 egas                           : True                                              
@@ -472,11 +472,12 @@ ensemble                       : False
 do qbc                         : False                                             
 solvent                        : none (gas phase)                                  
 gas model                      : wb97m:0 (AIMNet2 (2024), wB97M-D3, gas phase; member 0: aimnet2_wb97m_d3_0.pt)
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 multiplicity                   : SD property 'multiplicity', else radicals + 1     
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/wb97m_single_model0_file
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_file
 output pickle                  : wb97m_single_model0_file.pkl                      
 log file                       : wb97m_single_model0_file.log                      
 
@@ -487,16 +488,16 @@ log file                       : wb97m_single_model0_file.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:01:02 CET                           
+date                           : 2026-11-30 20:12:01 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -513,14 +514,14 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/input_files/ethanol.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/ethanol.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
      /Users/gokcan/Library/Caches/warp/1.19.0
-results written to /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/wb97m_single_model0_file/wb97m_single_model0_file.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_file/wb97m_single_model0_file.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -530,16 +531,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       2.168       0.105       2.168        4.8
+per input file                   1       2.144       0.104       2.144        4.8
   read molecules (SDF)           1       0.000       0.000       0.000        0.0
-  model load                     1       2.045       2.045       2.045       94.3
+  model load                     1       2.022       2.022       2.022       94.3
   single points (batched)        1       0.018       0.018       0.018        0.8
   write structures               1       0.000       0.000       0.000        0.0
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.168                  100.0
-whole run                                2.168                              100.0
+timed parts (self)                                   2.144                  100.0
+whole run                                2.144                              100.0
 
-total run time: 2.17 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.14 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -584,9 +585,9 @@ SUMMARY (5/5 passed, 0 skipped, total 19 s)
          time  step
 PASS       5s  wb97m_ensemble_dir.yaml
 PASS       5s  wb97m_ensemble_file.yaml
-PASS       4s  wb97m_single_model0_dir.yaml
-PASS       5s  wb97m_single_model0_file.yaml
+PASS       5s  wb97m_single_model0_dir.yaml
+PASS       4s  wb97m_single_model0_file.yaml
 PASS       0s  check_results.py
 
-full log: /Users/gokcan/Documents/pergamonn-claude/test/instantaneous_props/test_instant.log
-dashboard updated: /Users/gokcan/Documents/pergamonn-claude/test/tests_dashboard.html  (Instantaneous properties: 5/5 passed, 1 run(s) kept)
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/test_instant.log
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (Instantaneous properties: 5/5 passed, 1 run(s) kept)

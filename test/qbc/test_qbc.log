@@ -1,10 +1,10 @@
 =================================================================================
 PERGAMONN QBC tests (aimnet2-2025 members 0-3, single point)
-date          : 2026-11-29 02:00:41 CET
+date          : 2026-11-30 20:11:39 CET
 host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
-test folder   : /Users/gokcan/Documents/pergamonn-claude/test/qbc
+test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc
 pergamonn     : pergamonn
-python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
 python ver    : 3.12.16 (arm64)
 torch         : 2.12.1
 aimnet        : 0.2.6
@@ -22,9 +22,9 @@ QUICK         : 0
 TEST: qbc_aimnet2_2025_file.yaml
 step          : qbc_aimnet2_2025_file.yaml
 command       : pergamonn --calc instant --config qbc_aimnet2_2025_file.yaml
-cleaned       : removed old qbc_aimnet2_2025_file/
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/qbc_aimnet2_2025_file/
 --- settings (qbc_aimnet2_2025_file.yaml, comment lines removed) ---
-in_sdf: input_files/ethanol.sdf  # this test: ethanol (9 atoms, neutral)
+in_sdf: ethanol.sdf  # this test: ethanol (9 atoms, neutral)
 model: aimnet  # this test: AIMNet2
 model_name: aimnet2-2025  # this test: the default gas model, written out
 device: 'cpu'  # this test: CPU (runs on a laptop)
@@ -33,14 +33,13 @@ Esol: False  # this test: no CPCM energy
 ensemble: True  # this test: the ensemble (required with do_qbc)
 do_qbc: True  # this test: QBC with the 4 members 0-3
 pickle_out: qbc_aimnet2_2025_file.pkl  # this test: named after the test
-savedir: qbc_aimnet2_2025_file  # this test: one folder per test, named after it
 logfile: qbc_aimnet2_2025_file.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 02:00:41
-result        : PASS (exit code 0, 4 s)
+started       : 20:11:40
+result        : PASS (exit code 0, 5 s)
 --- terminal output / errors ---
 (none)
---- test log: qbc_aimnet2_2025_file/qbc_aimnet2_2025_file.log ---
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/qbc_aimnet2_2025_file/qbc_aimnet2_2025_file.log ---
     (previous line repeated 1 more times)
 =================================================================================
     ____    _____   ____     ____      _      __  __    ___    _   _   _   _
@@ -63,7 +62,7 @@ result        : PASS (exit code 0, 4 s)
 ---------------------------------------------------------------------------------
 
     (previous line repeated 2 more times)
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/input_files
 input files                    : ['ethanol.sdf']                                   
 model                          : aimnet                                            
 egas                           : True                                              
@@ -74,11 +73,12 @@ do qbc                         : True
 solvent                        : none (gas phase)                                  
 gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
 qbc models                     : ['aimnet2-2025:0', 'aimnet2-2025:1', 'aimnet2-2025:2', 'aimnet2-2025:3']
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 multiplicity                   : SD property 'multiplicity', else radicals + 1     
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/qbc/qbc_aimnet2_2025_file
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/qbc_aimnet2_2025_file
 output pickle                  : qbc_aimnet2_2025_file.pkl                         
 log file                       : qbc_aimnet2_2025_file.log                         
 
@@ -89,16 +89,16 @@ log file                       : qbc_aimnet2_2025_file.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:00:42 CET                           
+date                           : 2026-11-30 20:11:41 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/qbc 
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -115,14 +115,14 @@ pyyaml                         : 6.0.3
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/pergamonn-claude/test/qbc/input_files/ethanol.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/input_files/ethanol.sdf
 Warp 1.19.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
      /Users/gokcan/Library/Caches/warp/1.19.0
-results written to /Users/gokcan/Documents/pergamonn-claude/test/qbc/qbc_aimnet2_2025_file/qbc_aimnet2_2025_file.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/qbc_aimnet2_2025_file/qbc_aimnet2_2025_file.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -132,16 +132,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       2.258       0.102       2.258        4.5
+per input file                   1       2.252       0.104       2.252        4.6
   read molecules (SDF)           1       0.000       0.000       0.000        0.0
-  model load                     5       2.124       2.124       0.425       94.0
+  model load                     5       2.116       2.116       0.423       94.0
   single points (batched)        4       0.032       0.032       0.008        1.4
   write structures               1       0.000       0.000       0.000        0.0
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.258                  100.0
-whole run                                2.258                              100.0
+timed parts (self)                                   2.252                  100.0
+whole run                                2.252                              100.0
 
-total run time: 2.26 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.25 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -169,8 +169,8 @@ result        : PASS (exit code 0, 0 s) 1 test(s) checked, 0 failed check(s)
 =================================================================================
 SUMMARY (2/2 passed, 0 skipped, total 5 s)
          time  step
-PASS       4s  qbc_aimnet2_2025_file.yaml
+PASS       5s  qbc_aimnet2_2025_file.yaml
 PASS       0s  check_results.py
 
-full log: /Users/gokcan/Documents/pergamonn-claude/test/qbc/test_qbc.log
-dashboard updated: /Users/gokcan/Documents/pergamonn-claude/test/tests_dashboard.html  (QBC (aimnet2-2025 members): 2/2 passed, 1 run(s) kept)
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/test_qbc.log
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (QBC (aimnet2-2025 members): 2/2 passed, 1 run(s) kept)

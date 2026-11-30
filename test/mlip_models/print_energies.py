@@ -13,6 +13,10 @@ import sys
 
 import yaml
 
+import sys as _sys
+_sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+from pergamonn_utilities import paths as pth          # noqa: E402
+
 # the package itself, for pergamonn_utilities.units (one source for every conversion)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
@@ -26,8 +30,10 @@ def main(names):
         model = cfg.get('model_name', 'aimnet2-2025') + (
             f':{cfg.get("model_no", 0)}' if cfg.get('ensemble') is False else '')
         # pickle_out is the results file; json_out is its old key name
-        path = os.path.join(cfg.get('savedir') or '.',
-                            cfg.get('pickle_out') or cfg.get('json_out', ''))
+        outdir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+                                cfg.get('out_dir'),
+                                config_file=os.path.abspath(f'{name}.yaml'))[1]
+        path = os.path.join(outdir, cfg.get('pickle_out') or cfg.get('json_out', ''))
         try:
             with open(path, 'rb') as fh:
                 mol = next(iter(pickle.load(fh)['water'].values()))

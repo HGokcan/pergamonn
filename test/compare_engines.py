@@ -7,8 +7,9 @@
 TEST_DIR (the folder of a test suite; no default when this script is in test/) holds pairs of runs made by a test runner:
 <name>/ (engine: batched) and <name>_ase/ (engine: ase), same molecules and models, and the
 same restraints for --kind restrained. --kind local compares local (unrestrained) runs, whose
-structures are in min_local/<stem>_local_min*.sdf and which have no restrained coordinates;
---kind restrained (default) uses min_restrain/<stem>_restrained_min*.sdf.
+structures are <stem>_local_min*.sdf in the output folder and which have no restrained
+coordinates;
+--kind restrained (default) uses <stem>_restrained_min*.sdf of the output folder.
 
 For every molecule and model of every pair:
   dE      E(batched) - E(ASE), kcal/mol (NNP energies at the two restrained minima;
@@ -82,9 +83,9 @@ def sdf_suffix(label):
 
 
 def structures(run_dir, stem, label, cache, kind='restrained'):
-    folder, tail = (('min_local', '_local_min') if kind == 'local'
-                    else ('min_restrain', '_restrained_min'))
-    path = os.path.join(run_dir, folder, f'{stem}{tail}{sdf_suffix(label)}.sdf')
+    # every output of a run is in its output folder itself (pergamonn_utilities/paths.py)
+    tail = '_local_min' if kind == 'local' else '_restrained_min'
+    path = os.path.join(run_dir, f'{stem}{tail}{sdf_suffix(label)}.sdf')
     if path not in cache:
         cache[path] = read_sdf(path) if os.path.isfile(path) else {}
     return cache[path]

@@ -21,7 +21,7 @@
 
 
 
-input directory                : -                                                 
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/input_files
 input files                    : ['water.sdf']                                     
 model                          : aimnet                                            
 egas                           : True                                              
@@ -31,11 +31,12 @@ ensemble                       : True
 do qbc                         : False                                             
 solvent                        : none (gas phase)                                  
 gas model                      : mace-off24 (MACE-OFF24 medium, wB97M-D3(BJ)/def2-TZVPPD (SPICE v1 + v2), gas phase, neutral organic molecules; MACE-OFF24_medium.model)
-model folder                   : /Users/gokcan/Documents/pergamonn-claude/mlip_models
+D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
+model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 multiplicity                   : SD property 'multiplicity', else radicals + 1     
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
-output directory               : /Users/gokcan/Documents/pergamonn-claude/test/mlip_models/water_mace_off24
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_mace_off24
 output pickle                  : water_mace_off24.pkl                              
 log file                       : water_mace_off24.log                              
 
@@ -47,16 +48,16 @@ log file                       : water_mace_off24.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-29 02:00:38 CET                           
+date                           : 2026-11-30 20:11:37 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
 cpu count                      : 10 cores                                          
 memory                         : 24.0 GB                                           
-python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python3.12)
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
 torch devices                  : threads 1; cuda not available; mps available      
 pergamonn                      : 0.2.0                                             
-working directory              : /Users/gokcan/Documents/pergamonn-claude/test/mlip_models
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models
 torch                          : 2.12.1                                            
 aimnet                         : 0.2.6                                             
 mace-torch                     : 0.3.17                                            
@@ -80,9 +81,9 @@ WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
   By using this model you accept the terms of the license. It may be used for academic,
   non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
 =================================================================================
-processing /Users/gokcan/Documents/pergamonn-claude/test/mlip_models/water.sdf
+processing /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/input_files/water.sdf
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
-results written to /Users/gokcan/Documents/pergamonn-claude/test/mlip_models/water_mace_off24/water_mace_off24.pkl
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_mace_off24/water_mace_off24.pkl
 
 TIMINGS
 ---------------------------------------------------------------------------------
@@ -92,16 +93,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                         calls     total s      self s      mean s   % of run
 --------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       1.931       0.101       1.931        5.2
+per input file                   1       2.007       0.106       2.007        5.3
   read molecules (SDF)           1       0.000       0.000       0.000        0.0
-  model load                     1       1.748       1.748       1.748       90.5
-  single points (batched)        1       0.082       0.082       0.082        4.2
+  model load                     1       1.818       1.818       1.818       90.6
+  single points (batched)        1       0.083       0.083       0.083        4.1
   write structures               1       0.000       0.000       0.000        0.0
 --------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   1.931                  100.0
-whole run                                1.931                              100.0
+timed parts (self)                                   2.007                  100.0
+whole run                                2.007                              100.0
 
-total run time: 1.93 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.01 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

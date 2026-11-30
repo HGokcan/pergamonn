@@ -43,7 +43,6 @@ GPU number (gpuid)             : - (chosen by the platform)
 batchsize (atoms)              : 24576                                             
 model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/score/score_default
-structures                     : binding_structures                                
 output pickle                  : score_default.pkl                                 
 log file                       : score_default.log                                 
 
@@ -55,7 +54,7 @@ log file                       : score_default.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 16:53:13 CET                           
+date                           : 2026-11-30 20:36:47 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -96,21 +95,21 @@ tyk2_protein_1.pdb: the backbone is capped already (H, or ACE / NME); nothing ad
 tyk2_protein_1.pdb: protonation read from the side chains: HIS 1:4 -> HIE, HIS 1:18 -> HIP, HIS 1:67 -> HIE, HIS 1:69 -> HID, HIS 1:104 -> HID, HIS 1:132 -> HIE, HIS 1:208 -> HIE
 pocket: 2368 atoms, charge +5 (protein_charge +5), 0 cap(s) added
 STEP 3 bound conformation: restrained minimization of the ligands in CPCM (batched, rotatable heavy-atom torsions held, rdkit)
-Batch FIRE optimization of 1 molecule(s), padded to 32 atoms, at 16:53:38
+Batch FIRE optimization of 1 molecule(s), padded to 32 atoms, at 20:36:50
   convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 25000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 1 molecule(s), at most 25000 steps
   constrained step    50  converged    0/1  max fmax(active) 0.03742      1.3 s
   constrained step    57  converged    1/1  max fmax(active) 0.00000      1.5 s
-Finished at 16:53:39: 1/1 converged, 0 failed, 1.5 s
+Finished at 20:36:51: 1/1 converged, 0 failed, 1.5 s
 STEP 4 interaction energy, gas phase (aimnet2-2025)
 STEP 5 desolvation: E_gas(L) - E_CPCM(L) of the bound ligands (b973c_cpcm)
 STEP 6 local minima of the bound ligands in CPCM (batched)
-Batch FIRE optimization of 1 molecule(s), padded to 32 atoms, at 16:53:51
+Batch FIRE optimization of 1 molecule(s), padded to 32 atoms, at 20:37:03
   convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 25000 steps per molecule
-  step     50  converged    0  active    1  failed   0  max fmax(active) 0.03823      1.3 s
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.03823      1.2 s
   step     61  converged    1  active    0  failed   0  max fmax(active) 0.00000      1.5 s
-Finished at 16:53:53: 1/1 converged, 0 failed, 1.6 s
+Finished at 20:37:04: 1/1 converged, 0 failed, 1.5 s
   ejm_31               E_int    -50.63  E_desolv    17.54  E_conf    3.18  E_binding_proxy    -29.91 kcal/mol
 
 ==========================================================================================
@@ -120,20 +119,20 @@ tyk2_protein_2.pdb: the backbone is capped already (H, or ACE / NME); nothing ad
 tyk2_protein_2.pdb: protonation read from the side chains: HIS 1:4 -> HIE, HIS 1:18 -> HIP, HIS 1:67 -> HIE, HIS 1:69 -> HID, HIS 1:104 -> HID, HIS 1:132 -> HIE, HIS 1:208 -> HIE
 pocket: 2368 atoms, charge +5 (protein_charge +5), 0 cap(s) added
 STEP 3 bound conformation: restrained minimization of the ligands in CPCM (batched, rotatable heavy-atom torsions held, rdkit)
-Batch FIRE optimization of 1 molecule(s), padded to 35 atoms, at 16:53:53
+Batch FIRE optimization of 1 molecule(s), padded to 35 atoms, at 20:37:04
   convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 25000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 1 molecule(s), at most 25000 steps
   constrained step    47  converged    1/1  max fmax(active) 0.00000      1.5 s
-Finished at 16:53:54: 1/1 converged, 0 failed, 1.5 s
+Finished at 20:37:06: 1/1 converged, 0 failed, 1.5 s
 STEP 4 interaction energy, gas phase (aimnet2-2025)
 STEP 5 desolvation: E_gas(L) - E_CPCM(L) of the bound ligands (b973c_cpcm)
 STEP 6 local minima of the bound ligands in CPCM (batched)
-Batch FIRE optimization of 1 molecule(s), padded to 35 atoms, at 16:54:06
+Batch FIRE optimization of 1 molecule(s), padded to 35 atoms, at 20:37:17
   convergence: fmax <= 0.03 eV/A and frms <= 0.015 eV/A, at most 25000 steps per molecule
   step     50  converged    0  active    1  failed   0  max fmax(active) 0.03791      1.4 s
   step     61  converged    1  active    0  failed   0  max fmax(active) 0.00000      1.7 s
-Finished at 16:54:08: 1/1 converged, 0 failed, 1.7 s
+Finished at 20:37:19: 1/1 converged, 0 failed, 1.8 s
   ejm_42               E_int    -54.10  E_desolv    17.09  E_conf    2.97  E_binding_proxy    -34.05 kcal/mol
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/score/score_default/score_default.pkl
@@ -145,38 +144,38 @@ the steps of the run, in order (they do not overlap)
 
 stage                                                  calls     total s                  mean s   % of run
 ----------------------------------------------------  ------  ----------  ----------  ----------  ---------
-model load                                                 1      20.209                  20.209       37.6
-read ligands                                               2       0.012                   0.006        0.0
-STEP 0-2 skipped: the input is the pocket                  2       3.648                   1.824        6.8
+model load                                                 1       2.510                   2.510        8.0
+read ligands                                               2       0.008                   0.004        0.0
+STEP 0-2 skipped: the input is the pocket                  2       0.348                   0.174        1.1
 model and charge checks                                    2       0.001                   0.000        0.0
-STEP 3 bound conformation                                  2       2.965                   1.483        5.5
-STEP 4 interaction energies, gas (PL, P, L)                2      23.573                  11.787       43.9
-STEP 5 desolvation, bound ligand in CPCM                   2       0.005                   0.003        0.0
-STEP 6 local minima of the ligands in CPCM                 2       3.291                   1.645        6.1
-assemble results + write structures                        2       0.015                   0.007        0.0
+STEP 3 bound conformation                                  2       3.021                   1.510        9.6
+STEP 4 interaction energies, gas (PL, P, L)                2      22.198                  11.099       70.7
+STEP 5 desolvation, bound ligand in CPCM                   2       0.000                   0.000        0.0
+STEP 6 local minima of the ligands in CPCM                 2       3.306                   1.653       10.5
+assemble results + write structures                        2       0.010                   0.005        0.0
 ----------------------------------------------------  ------  ----------  ----------  ----------  ---------
-stages together                                                   53.719                              100.0
+stages together                                                   31.402                              100.0
 
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
 part                                                   calls     total s      self s      mean s   % of run
 ----------------------------------------------------  ------  ----------  ----------  ----------  ---------
-model load                                                 2       7.359       7.359       3.679       13.7
-one protein + its ligands [model load]                     1      31.544      16.466      31.544       30.6
-  restrained minimization (batched)                        2       2.965       0.005       1.482        0.0
-    optimization (batched) [STEP 3]                        2       2.959       0.286       1.480        0.5
-      model calls in the optimizer [STEP 3]              106       2.674       2.674       0.025        5.0
-  single points (gas/CPCM)                                 2      23.573      23.573      11.787       43.9
-  optimization (batched) [STEP 6]                          2       3.290       0.025       1.645        0.1
-    model calls in the optimizer [STEP 6]                124       3.266       3.266       0.026        6.1
+model load                                                 2       2.422       2.422       1.211        7.7
+one protein + its ligands [model load]                     1      14.516       0.391      14.516        1.2
+  restrained minimization (batched)                        2       3.021       0.001       1.510        0.0
+    optimization (batched) [STEP 3]                        2       3.020       0.276       1.510        0.9
+      model calls in the optimizer [STEP 3]              106       2.744       2.744       0.026        8.7
+  single points (gas/CPCM)                                 2      22.198      22.198      11.099       70.7
+  optimization (batched) [STEP 6]                          2       3.305       0.023       1.653        0.1
+    model calls in the optimizer [STEP 6]                124       3.283       3.283       0.026       10.4
   write structures                                         2       0.009       0.009       0.005        0.0
-one protein + its ligands [assemble results + writ~]       1      14.816       0.056      14.816        0.1
+one protein + its ligands [assemble results + writ~]       1      14.464       0.055      14.464        0.2
 ----------------------------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                                            53.719                  100.0
-whole run                                                         53.719                              100.0
+timed parts (self)                                                            31.402                  100.0
+whole run                                                         31.402                              100.0
 
-total run time: 53.72 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 31.40 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

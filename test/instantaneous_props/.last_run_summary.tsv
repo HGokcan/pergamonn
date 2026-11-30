@@ -1,5 +1,5 @@
 PASS	5	wb97m_ensemble_dir.yaml	5 s
 PASS	5	wb97m_ensemble_file.yaml	5 s
-PASS	4	wb97m_single_model0_dir.yaml	4 s
-PASS	5	wb97m_single_model0_file.yaml	5 s
+PASS	5	wb97m_single_model0_dir.yaml	5 s
+PASS	4	wb97m_single_model0_file.yaml	4 s
 PASS	0	check_results.py	4 test(s) checked, 0 failed check(s)
