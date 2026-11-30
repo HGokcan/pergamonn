@@ -1,0 +1,11 @@
+# Paths are relative to this file. Input coordinates are not modified.
+device: cuda
+ensemble: false
+model_no: 0
+gas_d3_range: full
+cases:
+  - id: ptp1b_23466
+    pocket: inputs/ptp1b/23466/pocket.pdb
+    pocket_charge: 6
+    bound_ligand: inputs/ptp1b/23466/ligand_bound_L2.sdf
+    local_ligand: inputs/ptp1b/23466/ligand_local_L3.sdf

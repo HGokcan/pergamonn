@@ -96,6 +96,8 @@ def main():
                the bound conformation of the ligand, then E_interaction (gas model) +
                E_desolvation + E_conformation (AIMNet2 CPCM) = E_binding_proxy
                part of pergamonn_binding
+           * score    score a prepared pocket and ligand at fixed coordinates; no OpenMM
+               or ligand minimization. Full scoring needs bound and local ligand geometries.
            * lcse     ligand conformational strain energy (LCSE), AIMNet2 CPCM:
                lcse_type: global (bound - global minimum from a conformer search, RDKit or
                OMEGA) or local (bound - local minimum of the bound pose)
@@ -174,6 +176,13 @@ def main():
         from pergamonn_binding.calc_binding import calc_binding
         calc_binding(config=args.config, logfile=args.logfile).run()
 
+    elif args.calc == 'score':
+        from pergamonn_binding.calc_score import run_score
+        try:
+            run_score(args.config, logfile=args.logfile)
+        except (ValueError, OSError, RuntimeError) as err:
+            parser.exit(1, f'@ ERROR: {err}\n')
+
     elif(args.calc=='lcse'):
         # ligand conformational strain energy (pergamonn_lcse)
         from pergamonn_lcse.calc_lcse import calc_lcse
@@ -218,7 +227,7 @@ def main():
                         
     else:
         print(f'@ ERROR: unknown calculation type --calc {args.calc}; it must be one of '
-              f'binding, lcse, opt, instant, pes (pergamonn --help)')
+              f'binding, score, lcse, opt, instant, pes (pergamonn --help)')
         sys.exit(1)
 
 

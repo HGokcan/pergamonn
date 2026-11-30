@@ -1,0 +1,2 @@
+inputs/**/*.pdb -text -whitespace
+inputs/**/*.sdf -text -whitespace

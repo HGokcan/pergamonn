@@ -1,0 +1,10 @@
+target,ligand,pocket_charge,ligand_charge,fixed_geometry_method,interaction_kcal_mol,desolvation_kcal_mol,local_strain_kcal_mol,score_kcal_mol,delta_score_vs_legacy_kcal_mol
+tyk2,ejm_31,5,0,legacy_full_d3,-51.574264,16.949525,4.706908,-29.917831,0.000000
+tyk2,ejm_31,5,0,current_default_d3,-51.211439,16.949625,4.706925,-29.554888,0.362942
+tyk2,ejm_31,5,0,current_full_d3,-51.582128,16.949527,4.706925,-29.925677,-0.007846
+tyk2,ejm_42,5,0,legacy_full_d3,-54.414624,16.814915,4.349430,-33.250279,0.000000
+tyk2,ejm_42,5,0,current_default_d3,-54.019748,16.815001,4.349441,-32.855307,0.394972
+tyk2,ejm_42,5,0,current_full_d3,-54.416965,16.814988,4.349441,-33.252536,-0.002257
+ptp1b,23466,6,-2,legacy_full_d3,-488.134449,183.578922,1.063936,-303.491591,0.000000
+ptp1b,23466,6,-2,current_default_d3,-487.759391,183.578351,1.064628,-303.116411,0.375180
+ptp1b,23466,6,-2,current_full_d3,-488.137515,183.578249,1.064628,-303.494638,-0.003046
