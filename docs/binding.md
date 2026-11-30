@@ -76,6 +76,87 @@ cofactor can never be guessed wrongly.
 
 * NEEDS CHECKING: Crystal waters are removed (`keep_water: True` keeps them) and ions are kept.
 
+### Inputs that are already minimized (`perform_mm_min: False`)
+
+If the complexes have been minimized elsewhere, `perform_mm_min: False` skips STEP 1 and 2 of
+the MM route: no OpenMM is loaded at all, the protein and the poses are used exactly as they
+are in the files, and the pocket is **the residues you give**:
+
+```yaml
+perform_mm_min: False
+pocket_residues: [A:896, A:897, A:898, A:900, 905]   # the pocket, exactly these residues
+protein_charge: 4                     # charge of the protein residues of the pocket
+# a cofactor, if the pocket holds one (all three keys together):
+cofactor_residue_no: 401
+cofactor_residue_name: HEM
+cofactor_charge: -1
+```
+
+Every such run carries a warning in its log, because the MM step is what normally removes a
+clash before an NNP ever sees the structure. What a clash costs depends on `opt_in_pocket`, so
+the warning says the one that applies:
+
+- `opt_in_pocket: False` (default) — only the ligand is minimized, so a clash is never relaxed:
+    it stays in the pocket + ligand single point as a very high energy, and `E_interaction` and
+    the proxy come out wrong. One ligand's `E_interaction` far from the others is the sign.
+- `opt_in_pocket: True` — the pocket and the ligand are optimized together, so a clash can turn
+    into real reactivity (a bond formed or broken) and the energies then describe another
+    chemical species. `valid_structure` and the written structures are where that shows.
+
+**The charges are yours in this mode**, because there is no force field to take them from:
+
+| key | meaning |
+|---|---|
+| `protein_charge` | the charge of the protein residues of the pocket. Required: without it the run stops |
+| `cofactor_residue_no`, `cofactor_residue_name` | the cofactor's residue number and name in the PDB, given together (one each, or a list of each). `None` when there is no cofactor |
+| `cofactor_charge` | its charge, `0` if not given (with a warning). Without a cofactor it is `0`, and a non-zero value with no cofactor is an error |
+| the pocket charge | `protein_charge + cofactor_charge`, printed in the log as `charge +1 (protein_charge +2 + cofactor_charge -1)` |
+
+PERGAMONN still sums the residue-name rules as a check: if that sum differs from your
+`protein_charge`, the log gets a warning with both numbers and **your** value is used. The
+closed-shell check still applies, so a charge of the wrong parity stops that ligand with the
+odd-electron message.
+
+**Every residue of the pocket has to be accounted for.** Protein residues (protonation and
+terminal variants included: `ASH`, `GLH`, `LYN`, `HID`, `HIE`, `HIP`, `CYM`, `CYX`, `ACE`,
+`NME`) and water are known. Anything else — a cofactor, a metal, a second ligand left in the
+PDB — stops the run with a message naming the residues and the three keys to give for them. A
+declared cofactor that is not in the pocket is an error too. Residues outside the pocket are
+not checked: they play no part in any energy.
+
+With a cofactor, no separate cofactor SDF is written in this mode: its atoms stay in the
+pocket PDB, and the results carry `mm.cofactor_charge` and `mm.N_cofactor_atoms`. Without a
+cofactor the results hold no cofactor keys at all.
+
+| | |
+|---|---|
+| format | `101`, `'101'`, `A:101`, `A:101B` (insertion code). Without a chain the residue must be in one chain only, otherwise the run stops and asks for the chain |
+| what is cut | exactly those residues, with cap hydrogens at the cut bonds. `rcut`, `pocket_extend` and `pocket_fill_gap` play no part, and the results report `rcut_A`, `d_A` and `R_sphere_A` as `None` with `selection: pocket_residues` |
+| charges | from the residue names (`ASP`/`GLU`/`LYS`/`ARG`/`HIS`/`CYS` protonation, termini, ions), not from an MM system. Check the protonation of your PDB: an odd electron count stops that ligand with a message naming both charges |
+| every input | the same residues are cut from **every** input PDB, and the log says so. A PDB that does not hold one of them stops the run when the settings are read, before any model is loaded |
+| cofactor | a cofactor SDF is refused in this mode (its charge would need the MM parametrization). Keep the cofactor in the minimized PDB and name its residue in `pocket_residues` |
+| the results | `mm.performed: False`, with `charge_method` and `platform` `None`, and the bound conformation is compared with the input pose (`heavy_atom_rmsd_to_input_A` instead of `heavy_atom_rmsd_to_mm_A`) |
+
+**The file names in this mode.** With `inpdir`, the inputs are conformations of **one** protein,
+numbered, and each protein has its own ligand file:
+
+```
+tyk2_protein_1.pdb   tyk2_ligand_1.sdf
+tyk2_protein_2.pdb   tyk2_ligand_2.sdf
+tyk2_protein_3.pdb   tyk2_ligand_3.sdf
+```
+
+The results are keyed `tyk2_1`, `tyk2_2`, `tyk2_3`. These are errors, not warnings, because
+each of them would otherwise compare numbers that are not comparable:
+
+- a second protein in the folder (`bace_protein_1.pdb` next to `tyk2_protein_1.pdb`): the
+    message names both sets of files. One `<base>` per folder;
+- a PDB that is not `<base>_protein_<n>.pdb` (`tyk2_protein.pdb`, say);
+- a protein without its `<base>_ligand_<n>.sdf`, or a ligand file without its protein.
+
+`protein_pdb` + `in_sdf` and `pairs` also work with `perform_mm_min: False` and are not held to
+that naming — there the input is explicit.
+
 ## How it is computed
 
 ### 1. The pocket, once per pair
@@ -108,6 +189,8 @@ every ligand's own minimized protein — so every ligand of a pair gets exactly 
 protein atoms in the same order, which is what makes the energies comparable.
 
 ### 2. MM minimization (OpenMM)
+
+Skipped entirely with `perform_mm_min: False` (above).
 
 Each protein–ligand(–cofactor) complex is minimized before the pocket is cut to ensure there is no steric clashes:
 
@@ -192,6 +275,11 @@ MM step can run on the CPU while the NNP runs on a GPU.
 | `opt_in_pocket` | optimize the pocket + ligand instead of the ligand alone | `False` |
 | `free_cutoff` | `opt_in_pocket`: free side chains within this sphere (Å, + d) | `3.0` |
 | `fmax_pocket`, `frms_pocket` | `opt_in_pocket`: convergence of the free atoms (eV/Å) | `0.01`, `0.005` |
+| `perform_mm_min` | run the MM minimization; `False`: the inputs are already minimized | `True` |
+| `pocket_residues` | `perform_mm_min: False`: the residues of the pocket, e.g. `[A:896, 900]` | — (required then) |
+| `protein_charge` | `perform_mm_min: False`: charge of the protein residues of the pocket | — (required then) |
+| `cofactor_residue_no`, `cofactor_residue_name` | `perform_mm_min: False`: the cofactor residue in the PDB (both, or lists of both) | `None` |
+| `cofactor_charge` | its charge; `0` without a cofactor | `0` |
 | `engine` | `batched` or `ase` | `batched` |
 | `fmax_conformer`, `frms_conformer` | bound and local minimization (eV/Å; `frms` is batched only) | `0.03`, `0.015` |
 | `max_iter`, `opt_steps` | largest steps per molecule = `max_iter` × `opt_steps` | `500`, `50` |
@@ -245,8 +333,8 @@ results
 | `models` | the models used (gas, cpcm, and the pocket model with `opt_in_pocket`) |
 | `bound` | `method`, `engine`, `converged`, `fmax_eV_per_A`, `heavy_atom_rmsd_to_mm_A`, and either `n_torsions_held` / `torsion_max_dev_deg` / `ase_epsilon`, or `n_free_pocket_atoms` / `max_move_free_pocket_atoms_A` / `max_move_frozen_pocket_atoms_A` |
 | `local_min` | `converged`, `fmax_eV_per_A`, `heavy_atom_rmsd_to_bound_A` |
-| `mm` | `charge_method`, `platform`, `cofactor` (the SDF, or `null`), `cofactor_charge`, `protein_charge`, `N_protein_atoms`, `N_cofactor_atoms` |
-| `pocket` | `rcut_A`, `d_A`, `R_sphere_A`, `centre`, `n_residues`, `n_residues_in_sphere`, `n_atoms` |
+| `mm` | `performed` (`False` with `perform_mm_min: False`, and then `charge_method` and `platform` are `None`), `charge_method`, `platform`, `cofactor` (the SDF, or `None`), `cofactor_charge`, `protein_charge`, `N_protein_atoms`, `N_cofactor_atoms` |
+| `pocket` | `rcut_A`, `d_A`, `R_sphere_A`, `centre`, `n_residues`, `n_residues_in_sphere`, `n_atoms`, `selection` (`ligand sphere (rcut + d)` or `pocket_residues`; then the three sphere values are `None` and `residues` lists the pocket) |
 | `files` | the structures written for this ligand, relative to `savedir` |
 | `notes`, `errors` | warnings about this ligand, and what went wrong |
 

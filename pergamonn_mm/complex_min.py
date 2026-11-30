@@ -47,6 +47,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from pergamonn_mm.charges import DEFAULT_METHODS, assign_charges
+from pergamonn_protein_tools.pocket import AMINO   # one definition, shared with the pocket
 
 WATER_NAMES = {'HOH', 'WAT', 'H2O', 'TIP3', 'SOL'}
 ION_NAMES = {'NA', 'K', 'CL', 'MG', 'CA', 'ZN', 'MN', 'LI', 'RB', 'CS', 'F', 'BR', 'I', 'CU',
@@ -56,9 +57,6 @@ IMPLICIT = {'hct': 'implicit/hct.xml', 'obc1': 'implicit/obc1.xml', 'obc2': 'imp
             'gbn': 'implicit/gbn.xml', 'gbn2': 'implicit/gbn2.xml'}
 RESTRAIN = ('backbone', 'heavy', 'none')
 BACKBONE = {'CA', 'C', 'N', 'O'}
-AMINO = {'ALA', 'ARG', 'ASN', 'ASP', 'ASH', 'CYS', 'CYX', 'CYM', 'GLN', 'GLU', 'GLH', 'GLY',
-         'HIS', 'HID', 'HIE', 'HIP', 'ILE', 'LEU', 'LYS', 'LYN', 'MET', 'PHE', 'PRO', 'SER',
-         'THR', 'TRP', 'TYR', 'VAL', 'ACE', 'NME'}
 
 
 # device -> OpenMM platforms to try, in order

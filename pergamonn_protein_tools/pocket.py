@@ -46,6 +46,11 @@ METALS = {'NA', 'K', 'MG', 'CA', 'ZN', 'FE', 'MN', 'CU', 'CO', 'NI', 'LI', 'CD',
 ION_CHARGE = {'NA': 1, 'K': 1, 'LI': 1, 'CL': -1, 'BR': -1, 'I': -1, 'F': -1, 'MG': 2,
               'CA': 2, 'ZN': 2, 'MN': 2, 'CU': 2, 'CO': 2, 'NI': 2, 'CD': 2, 'FE': 2}
 WATER = {'HOH', 'WAT', 'H2O', 'TIP3', 'SOL'}
+# protein residue names, protonation and terminal variants included (pergamonn_mm.complex_min
+# imports this set, so the MM step and the pocket agree on what a protein residue is)
+AMINO = {'ALA', 'ARG', 'ASN', 'ASP', 'ASH', 'CYS', 'CYX', 'CYM', 'GLN', 'GLU', 'GLH', 'GLY',
+         'HIS', 'HID', 'HIE', 'HIP', 'ILE', 'LEU', 'LYS', 'LYN', 'MET', 'PHE', 'PRO', 'SER',
+         'THR', 'TRP', 'TYR', 'VAL', 'ACE', 'NME'}
 ATOMIC_NUMBER = {'H': 1, 'B': 5, 'C': 6, 'N': 7, 'O': 8, 'F': 9, 'NA': 11, 'MG': 12, 'SI': 14,
                  'P': 15, 'S': 16, 'CL': 17, 'K': 19, 'CA': 20, 'MN': 25, 'FE': 26, 'CO': 27,
                  'NI': 28, 'CU': 29, 'ZN': 30, 'SE': 34, 'BR': 35, 'I': 53}
@@ -356,7 +361,8 @@ def extract_pocket(protein, lig_xyz=None, rcut=8.0, extend=1, fill_gap=3, keep_w
     file); the same residues are cut from this structure, e.g. the minimized protein of one
     ligand, and capped in its own coordinates. A selected residue missing from the structure is
     an error. Without selection, the residues are selected here from lig_xyz (one ligand or a
-    list of ligands).
+    list of ligands). A selection whose radius / d / rcut are None (a list of residues given by
+    hand) is cut just the same, and those values stay None in the pocket.
     residue_charges: optional {(chain, resseq, icode): charge} for residues the name rules do
     not cover (cofactors), or to check them (e.g. from the MM system)."""
     s = read_pdb(protein) if isinstance(protein, str) else protein
@@ -423,8 +429,10 @@ def extract_pocket(protein, lig_xyz=None, rcut=8.0, extend=1, fill_gap=3, keep_w
 
     sub = Structure(rec, name, resn, ch, seq, ic, el, np.array(xyz, dtype=float),
                     source=src).build_residues()
+    # radius / d / rcut are None for a selection that was given as a list of residues
+    # (--calc binding, perform_mm_min: False): there is no sphere to report
     return Pocket(sub, charge, [tuple(s.residues[r][:4]) for r in sel], caps, centre, radius,
-                  d, float(rcut), n_direct)
+                  d, None if rcut is None else float(rcut), n_direct)
 
 
 # ---------------------------------------------------------------------------------------------

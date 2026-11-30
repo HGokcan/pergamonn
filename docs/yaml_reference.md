@@ -153,6 +153,12 @@ with `opt_in_pocket: True`.
 | `epsilon` | float | `1.0e-7` | `engine: ase`: FixInternals projection threshold |
 | `ase_optimizer` | `lbfgs` / `bfgs` | `lbfgs` | `engine: ase`: the ASE optimizer, for the ligand and the pocket alike |
 | `rotor_source` | `rdkit` / `openeye` | `rdkit` | which toolkit finds the torsions held in STEP 3 |
+| `perform_mm_min` | bool | `True` | `False`: the inputs are already minimized, no OpenMM is used ([Binding](binding.md#inputs-that-are-already-minimized-perform_mm_min-false)) |
+| `pocket_residues` | list | — | the pocket with `perform_mm_min: False`: `[A:896, A:897, 900]`. Required then, ignored (with a warning) otherwise |
+| `protein_charge` | int | — | `perform_mm_min: False`: charge of the protein residues of the pocket. Required then |
+| `cofactor_residue_no` | int / list | `None` | `perform_mm_min: False`: the cofactor's residue number(s) in the PDB |
+| `cofactor_residue_name` | name / list | `None` | its residue name(s), e.g. `HEM`. Given together with the number(s) |
+| `cofactor_charge` | int / list | `0` | its charge(s); the pocket charge is `protein_charge + cofactor_charge` |
 | `only_inter` | bool | `False` | stop after `E_interaction` |
 | `protein_ff` | name | `ff14sb` | protein force field of the MM step |
 | `ligand_ff` | name | `gaff-2.11` | ligand / cofactor force field (`openff-2.x` selectable) |
