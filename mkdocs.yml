@@ -36,6 +36,7 @@ nav:
       - "PES scans (--calc pes)": pes.md
       - "Ligand strain (--calc lcse)": lcse.md
       - "Binding energy proxy (--calc binding)": binding.md
+      - "Prepared structures (--calc score)": score.md
   - "Tests (pergamonn --test)": tests.md
   - YAML reference: yaml_reference.md
   - Changes from the original code: changes.md

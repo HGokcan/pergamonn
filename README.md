@@ -28,6 +28,7 @@ padded batches and evaluates them at once, on the CPU or a CUDA GPU.
 | `pes` | relaxed potential energy surface scans of 1 or 2 dihedrals, angles or bonds, with three start strategies, MMFF pre-optimization and plots | [PES scans](pes.md) |
 | `lcse` | ligand conformational strain energy: bound pose against its local minimum, or against the global minimum of a conformer search (RDKit or OpenEye OMEGA) | [LCSE](lcse.md) |
 | `binding` | binding energy proxy of protein-ligand pairs: MM minimization, the pocket, the bound ligand, then E_interaction + E_desolvation + E_conformation | [Binding](binding.md) |
+| `score` | the same three energy terms on a supplied pocket and ligand geometries; no minimization | [Prepared scoring](docs/score.md) |
 | `--test` | the test suites of the package, with an HTML dashboard of all runs | [Tests](tests.md) |
 
 Models (all selected by name in the YAML; files are downloaded and checked on first use):

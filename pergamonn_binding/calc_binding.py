@@ -22,12 +22,14 @@ cofactor SDF), all in memory; structures are written once, at the end:
             E_interaction = E(PL) - E(P) - E(L), with the bound ligand in PL and L
   STEP 5  electronic desolvation penalty: E_desolvation = E_gas(L) - E_CPCM(L), bound ligand
   STEP 6  local conformational energy: E_conformation = E_CPCM(bound) - E_CPCM(local minimum)
-          (local minimum: unrestrained minimization of the bound ligand in CPCM)
+          (local minimum: unrestrained minimization in CPCM, starting at the bound ligand
+          by default or at the post-MM ligand if local_start: post_mm)
   STEP 7  E_binding_proxy = E_interaction + E_desolvation + E_conformation
   only_inter: True stops after step 4 (no desolvation, conformation or proxy).
 
 Optimizers: the batched optimizers (CPU or GPU) by default; engine: ase uses ASE (LBFGS with
 FixInternals for the restrained ligand, BFGS with FixAtoms for the pocket) instead.
+The restrained ASE optimizer can also be set to BFGS. This does not change the local FIRE optimizer.
 
 Outputs (savedir/structures_dir), XXX = protein PDB name without a trailing '_protein'
 (tyk2_protein.pdb -> tyk2), Y = ligand / pose name:
@@ -101,6 +103,7 @@ class BindingSettings:
     model_name: str = 'aimnet2-2025'          # gas-phase model: E(PL), E(P), E(L)
     ensemble: bool = True
     model_no: int = 0
+    gas_d3_range: str = 'default'             # default | full (all gas pairs in a finite pocket)
     device: str = 'cpu'                       # NNP: cpu | gpu | cuda | cuda:N
     gpuid: int = None                         # GPU number, NNP (cuda:N) and MM (DeviceIndex)
     batchsize_atoms: int = None
@@ -116,6 +119,9 @@ class BindingSettings:
     fmax_pocket: float = 0.01                 # eV/A
     frms_pocket: float = 0.005                # eV/A
     engine: str = 'batched'                   # batched | ase
+    rotor_source: str = 'rdkit'               # rdkit | openeye (licensed)
+    ase_restrained_optimizer: str = 'lbfgs'   # lbfgs | bfgs; only for the restrained ASE step
+    local_start: str = 'bound'                # bound | post_mm; local optimizer otherwise unchanged
     fmax_conformer: float = 0.03              # eV/A, bound (restrained) and local minimization
     frms_conformer: float = 0.015             # eV/A
     max_iter: int = 500                       # max steps = max_iter * opt_steps
@@ -188,6 +194,24 @@ class BindingSettings:
         self.engine = str(self.engine).lower()
         if self.engine not in ('batched', 'ase'):
             raise BindingSettingsError(f"engine must be 'batched' or 'ase', got {self.engine!r}")
+        for field_name, choices in [('rotor_source', ('rdkit', 'openeye')),
+                                    ('ase_restrained_optimizer', ('lbfgs', 'bfgs')),
+                                    ('local_start', ('bound', 'post_mm')),
+                                    ('gas_d3_range', ('default', 'full'))]:
+            value = str(getattr(self, field_name)).lower()
+            if value not in choices:
+                raise BindingSettingsError(f'{field_name} must be one of {choices}, got {value!r}')
+            setattr(self, field_name, value)
+        if self.ase_restrained_optimizer == 'bfgs' and (self.engine != 'ase' or self.opt_in_pocket):
+            raise BindingSettingsError('ase_restrained_optimizer: bfgs requires engine: ase and '
+                                       'opt_in_pocket: false')
+        if self.rotor_source == 'openeye':
+            if self.opt_in_pocket:
+                raise BindingSettingsError('rotor_source: openeye requires opt_in_pocket: false')
+            if not rs.openeye_available():
+                raise BindingSettingsError('rotor_source: openeye requires licensed OpenEye OEChem')
+        if self.only_inter and self.local_start != 'bound':
+            raise BindingSettingsError('local_start: post_mm requires the full score (only_inter: false)')
         if self.rcut <= 0 or self.free_cutoff < 0:
             raise BindingSettingsError('rcut must be > 0 and free_cutoff >= 0')
         if str(self.model).lower() != 'aimnet':
@@ -206,6 +230,9 @@ class BindingSettings:
             raise BindingSettingsError(f'model_no must be 0-{n - 1}, got {self.model_no}')
         self.model_name = key
         self.gas_key = key if self.ensemble else f'{key}:{self.model_no}'
+        if self.gas_d3_range == 'full' and (self.ensemble or key != 'aimnet2-2025'):
+            raise BindingSettingsError('gas_d3_range: full requires model_name: aimnet2-2025 and '
+                                       'ensemble: false')
         gas_level = mlip_registry.resolve(key).level
         if not mlip_registry.resolve(CPCM_MODEL).level.startswith(gas_level):
             self.warnings.append(f'the gas model {key} ({gas_level}) and the CPCM model (B97-3c/CPCM) '
@@ -374,7 +401,11 @@ class calc_binding:
             import pergamonn_mm
             pergamonn_mm.set_verbosity(s.mm_verbose)   # library chatter of the MM step
             benchmark.stage('model load')
-            self.gas_fn = load_engrad_fn(s.gas_key, s.torch_device)
+            if s.gas_d3_range == 'full':
+                from pergamonn_binding.prepared_energy import make_gas
+                self.gas_fn = make_gas(s.gas_key, s.torch_device, s.gas_d3_range)
+            else:
+                self.gas_fn = load_engrad_fn(s.gas_key, s.torch_device)
             self.cpcm_fn = load_engrad_fn(CPCM_MODEL, s.torch_device)
             self.nb_fn = load_engrad_fn(CPCM_NB_MODEL, s.torch_device) if s.opt_in_pocket else None
             results = {}
@@ -400,15 +431,19 @@ class calc_binding:
             'pairs (protein, ligands, cofactor)': [' + '.join(os.path.basename(x) for x in p if x)
                                                    for p in s.pair_list],
             'gas model (E_PL, E_P, E_L)': mlip_registry.describe(s.gas_key),
+            'gas D3 range': s.gas_d3_range,
             'CPCM model (bound, local min)': mlip_registry.describe(CPCM_MODEL),
             'solvent': 'water (CPCM)',
             'pocket sphere': f'rcut {s.rcut} A + half the diagonal of the box over all ligands',
             'bound conformation': ('pocket optimization (free side chains within '
                                    f'{s.free_cutoff} A sphere, fmax {s.fmax_pocket} eV/A, '
                                    f'model {CPCM_NB_MODEL})' if s.opt_in_pocket else
-                                   'restrained minimization of the ligand (rotatable heavy-atom '
-                                   'torsions held)'),
+                                   f'restrained minimization of the ligand ({s.rotor_source} torsions held)'),
             'optimizer engine': s.engine,
+            'torsion source': s.rotor_source if not s.opt_in_pocket else 'not used',
+            'ASE restrained optimizer': (s.ase_restrained_optimizer if s.engine == 'ase'
+                                         and not s.opt_in_pocket else 'not used'),
+            'local relaxation starts from': s.local_start if not s.only_inter else 'not used',
             'conformer fmax / frms (eV/A)': f'{s.fmax_conformer} / {s.frms_conformer}',
             'max steps': s.max_iter * s.opt_steps,
             'only interaction energy': s.only_inter,
@@ -544,8 +579,8 @@ class calc_binding:
             self._pocket_opt(mols, data, ok, free_keys, cof_names)
         else:
             print(f'STEP 3 bound conformation: restrained minimization of the ligands in CPCM '
-                  f'({s.engine}, rotatable heavy-atom torsions held)', flush=True)
-            self._restrained(mols, data, ok)
+                  f'({s.engine}, {s.rotor_source} torsions held)', flush=True)
+            self._restrained(mols, data, ok, ligands_sdf)
         for i in ok:
             if data[i]['bound'].get('error'):
                 res[names[i]]['errors'].append(f'bound conformation: {data[i]["bound"]["error"]}')
@@ -579,8 +614,10 @@ class calc_binding:
                 for i in ok:
                     data[i]['E_L_cpcm'] = data[i]['bound']['energy']
             benchmark.stage('STEP 6 local minima of the ligands in CPCM')
-            print('STEP 6 local minima of the bound ligands in CPCM (batched)', flush=True)
-            loc = self._optimize(self.cpcm_fn, mols, [(i, data[i]['bound']['positions']) for i in ok],
+            print(f'STEP 6 local minima in CPCM (batched, starting from {s.local_start})', flush=True)
+            starts = [(i, data[i]['lig_xyz'] if s.local_start == 'post_mm'
+                       else data[i]['bound']['positions']) for i in ok]
+            loc = self._optimize(self.cpcm_fn, mols, starts,
                                  s.fmax_conformer, s.frms_conformer)
             for i, r in zip(ok, loc):
                 data[i]['local'] = r
@@ -641,14 +678,46 @@ class calc_binding:
                         'error': out['errors'][j]})
         return res
 
-    def _restrained(self, mols, data, ok):
+    def _restrained(self, mols, data, ok, ligands_sdf=None):
         s = self.settings
-        tors = {i: rs.rdkit_torsions(mols[i]) for i in ok}
+        if s.rotor_source == 'openeye':
+            # Perceive on the original SDF records; no conformer generation, hydrogen
+            # addition, or second serialization that might alter atom/bond ordering.
+            from openeye import oechem
+            oe_quartets = rs.oe_torsions(ligands_sdf, get_ring=True)
+            if len(oe_quartets) != len(mols):
+                raise BindingSettingsError('OEChem and RDKit returned different SDF record counts; '
+                                           'cannot match torsions to the ligand poses')
+            stream = oechem.oemolistream(str(ligands_sdf))
+            tors = {}
+            requested = set(ok)
+            try:
+                for i, oe_mol in enumerate(stream.GetOEMols()):
+                    if i not in requested:
+                        continue
+                    mol = mols[i]
+                    oe_atoms = [(a.GetIdx(), a.GetAtomicNum()) for a in oe_mol.GetAtoms()]
+                    rd_atoms = [(a.GetIdx(), a.GetAtomicNum()) for a in mol.GetAtoms()]
+                    oe_bonds = {tuple(sorted((b.GetBgnIdx(), b.GetEndIdx()))) for b in oe_mol.GetBonds()}
+                    rd_bonds = {tuple(sorted((b.GetBeginAtomIdx(), b.GetEndAtomIdx()))) for b in mol.GetBonds()}
+                    err = ('OEChem and RDKit atom indexing or connectivity differs'
+                           if oe_atoms != rd_atoms or oe_bonds != rd_bonds else
+                           rs.validate_indices(oe_quartets[i], mol.GetNumAtoms(), 'dihedral'))
+                    if err:
+                        data[i]['bound'] = {'error': f'OpenEye torsions: {err}'}
+                    else:
+                        tors[i] = oe_quartets[i]
+            finally:
+                stream.close()
+            if any(i not in tors and 'bound' not in data[i] for i in ok):
+                raise BindingSettingsError('OEChem did not supply the expected ligand records')
+            ok = [i for i in ok if i in tors]
+        else:
+            tors = {i: rs.rdkit_torsions(mols[i]) for i in ok}
         for i in ok:                      # nothing to hold: the step is a free minimization
             if not tors[i]:
-                print(f'  {_name_of(mols[i], i):<20s} no rotatable heavy-atom torsion: the bound '
-                      f'conformation is an unrestrained minimization in CPCM, so '
-                      f'E_conformation is 0 by construction', flush=True)
+                print(f'  {_name_of(mols[i], i):<20s} no torsions to hold: the bound '
+                      f'conformation is an unrestrained minimization in CPCM', flush=True)
         if s.engine == 'batched':
             out = self._optimize(self.cpcm_fn, mols, [(i, data[i]['lig_xyz']) for i in ok],
                                  s.fmax_conformer, s.frms_conformer, torsions=[tors[i] for i in ok])
@@ -661,7 +730,7 @@ class calc_binding:
             data[i]['pocket_xyz'] = data[i]['pocket'].xyz
 
     def _ase_restrained(self, mol, xyz, charge, torsions):
-        """engine: ase -- the bound conformation with ASE: LBFGS with exact FixInternals
+        """engine: ase -- the bound conformation with ASE: LBFGS or BFGS with exact FixInternals
         constraints on the rotatable heavy-atom torsions.
 
         `epsilon` is FixInternals' own threshold for its position projection. The torsions of
@@ -676,8 +745,9 @@ class calc_binding:
         deviation is checked against restrain_tol_deg by the caller."""
         from ase import Atoms
         from ase.constraints import FixInternals
-        from ase.optimize import LBFGS
+        from ase.optimize import BFGS, LBFGS
         s = self.settings
+        optimizer = BFGS if s.ase_restrained_optimizer == 'bfgs' else LBFGS
         err = None
         for k in range(EPSILON_TRIES if torsions else 1):
             eps = s.epsilon * 10 ** k
@@ -690,8 +760,8 @@ class calc_binding:
                     dihedrals_deg=[[v, list(map(int, t))] for t, v in zip(torsions, target)],
                     epsilon=eps))
             try:
-                conv = LBFGS(atoms, logfile=None).run(fmax=s.fmax_conformer,
-                                                      steps=s.max_iter * s.opt_steps)
+                conv = optimizer(atoms, logfile=None).run(fmax=s.fmax_conformer,
+                                                          steps=s.max_iter * s.opt_steps)
             except Exception as e:                            # noqa: BLE001 (next epsilon)
                 err = f'{type(e).__name__}: {e}'
                 continue
@@ -810,6 +880,7 @@ class calc_binding:
                           'L': mol.GetNumAtoms()}
         out['models'] = {'gas': s.gas_key, 'cpcm': CPCM_MODEL,
                          **({'pocket_optimization': CPCM_NB_MODEL} if s.opt_in_pocket else {})}
+        out['gas_d3_range'] = s.gas_d3_range
         out['bound'] = {'method': 'pocket optimization' if s.opt_in_pocket else 'restrained minimization',
                         'engine': s.engine, 'converged': b.get('converged'), 'fmax_eV_per_A': b.get('fmax'),
                         'heavy_atom_rmsd_to_mm_A': _rmsd(b['positions'][heavy], d['lig_xyz'][heavy])}
@@ -821,11 +892,12 @@ class calc_binding:
                 max_move_free_pocket_atoms_A=float(move[fm].max()) if fm.any() else 0.0,
                 max_move_frozen_pocket_atoms_A=float(move[~fm].max()) if (~fm).any() else 0.0)
         else:
-            out['bound'].update(n_torsions_held=b.get('n_torsions'),
+            out['bound'].update(rotor_source=s.rotor_source, n_torsions_held=b.get('n_torsions'),
                                 torsion_max_dev_deg=b.get('max_dev'))
             if s.engine == 'ase':
                 # the epsilon FixInternals needed (s.epsilon, or larger after a retry)
                 out['bound']['ase_epsilon'] = b.get('epsilon')
+                out['bound']['ase_optimizer'] = s.ase_restrained_optimizer
             dev = b.get('max_dev')
             if dev is not None and dev > s.restrain_tol_deg:
                 d.setdefault('notes', []).append(
@@ -835,7 +907,8 @@ class calc_binding:
                        f'exactly)' if s.engine == 'ase' and b.get('epsilon') else ''))
         if not s.only_inter:
             loc = d['local']
-            out['local_min'] = {'converged': loc['converged'], 'fmax_eV_per_A': loc['fmax'],
+            out['local_min'] = {'start': s.local_start, 'converged': loc['converged'],
+                                'fmax_eV_per_A': loc['fmax'],
                                 'heavy_atom_rmsd_to_bound_A': (_rmsd(loc['positions'][heavy], b['positions'][heavy])
                                                                if loc['positions'] is not None else None)}
         mm = d['mm']
