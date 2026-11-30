@@ -20,6 +20,14 @@ log and ignored. Explanations are on the page of each calculation type.
 | `device` | `cpu` / `gpu` / `cuda` / `cuda:N` | `cpu` | compute device |
 | `gpuid` | int | `0` | GPU used with `device: gpu` |
 | `batchsize_atoms` | int | CPU: 1024 per GB of RAM; GPU: 24576 | atoms per batch |
+| `gas_d3_range` | `full` / `default` | `full` | DFT-D3 range of the `.pt` models: the whole sum, or aimnet's 15 Å cutoff |
+| `gas_smoothing_fraction` | 0 ≤ *f* < 1 | `0.0` | width of the D3 taper as a fraction of the cutoff; `0.0`: none |
+| `gas_lr_coulomb` | `simple` / `dsf` / `ewald` / `pme` | `simple` | long-range Coulomb method of the `.pt` models |
+
+The three `gas_*` keys apply to the AIMNet2 `.pt` models, whose dispersion and Coulomb
+terms are added by `aimnet`; a `.jpt` model (AIMNet2-CPCM) and ANI-2x carry or lack their
+own and ignore them. The defaults need not be given
+([Models](models.md#long-range-terms-dispersion-and-coulomb)).
 
 ## `--calc instant`
 
@@ -94,7 +102,8 @@ and `ase_optimizer` (the scans have no ASE path), plus the keys below. `pickle_o
 
 [LCSE](lcse.md). `pickle_out` default: `pergamonn_lcse_results.pkl`. Always the AIMNet2 CPCM
 ensemble; `Egas`, `Esol`, `ensemble`, `do_qbc`, `single_model` and `model_no` are ignored
-with a warning.
+with a warning, and so are `gas_d3_range`, `gas_smoothing_fraction` and `gas_lr_coulomb` (the
+CPCM model carries its own long-range terms).
 
 | key | type | default | meaning |
 |---|---|---|---|

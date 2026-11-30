@@ -85,6 +85,7 @@ from pergamonn_opt_tools.calc_optimization import (
     YAML_KEYS as OPT_YAML_KEYS, OptSettings, OptSettingsError, _clean, model_plan,
     molecule_keys, molecule_multiplicities, read_rdkit_molecules)
 from pergamonn_utilities import benchmark
+from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import HARTREE2KCAL
@@ -486,6 +487,7 @@ class calc_pes:
             'potential': 'CPCM (implicit solvent)' if s.esol else 'gas phase',
             'solvent': solvent_text(s.sol_model_name) if s.esol else 'none (gas phase)',
             'models': [f'{label}: {mlip_registry.describe(f)}' for _, label, f, _ in self.plan],
+            'D3 / Coulomb': lr.long_range_text(s, s.gas_long_range),
             'model folder': mlip_registry.model_dir(),
             'do qbc': s.do_qbc,
             'scan': f'{len(s.restraint_indices)}D, {len(g)} grid points',
@@ -538,7 +540,7 @@ class calc_pes:
         charges = [Chem.GetFormalCharge(m) if m is not None else 0 for m in mols]
         pre_ok = [i for i in range(len(mols)) if errors[i] is None]
         for _, label, model_file, _ in self.plan:   # elements and multiplicity every model supports
-            fn = load_engrad_fn(model_file, s.torch_device, engine)
+            fn = load_engrad_fn(model_file, s.torch_device, engine, s.gas_long_range)
             for i, e in enumerate(element_errors(
                     fn, [[a.GetAtomicNum() for a in m.GetAtoms()] if m is not None else []
                          for m in mols], model_file, charges, self._mults)):
@@ -564,7 +566,7 @@ class calc_pes:
             print(f'\n=== {label} ({model_file}): {len(ok)} molecule(s) x {len(g)} point(s), '
                   f'start: {s.pes_start} ===', flush=True)
             engine = 'ANI' if s.model == 'ani' else 'AIMNET'
-            engrad_fn = load_engrad_fn(model_file, s.torch_device, engine)
+            engrad_fn = load_engrad_fn(model_file, s.torch_device, engine, s.gas_long_range)
             res = {i: [None] * len(g) for i in ok}
             if ok:
                 if s.pes_start == 'relaxed':

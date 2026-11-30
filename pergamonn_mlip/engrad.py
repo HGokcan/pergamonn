@@ -28,6 +28,16 @@ from pergamonn_utilities.units import ENERGY_UNITS, HARTREE2EV, LENGTH_UNITS
 
 ANI2X_ELEMENTS = frozenset((1, 6, 7, 8, 9, 16, 17))
 
+# Long-range terms of the aimnet2_pt models: the .pt file holds neither, aimnet's
+# AIMNet2Calculator adds them from the model metadata. Its own defaults are a DFT-D3 cutoff of
+# 15 A with smoothing_fraction 0.2 (dispersion full below 12 A, tapered 12-15 A, zero beyond)
+# and Coulomb 'simple' (every pair) without periodic boundaries. FULL_D3_CUTOFF is "no cutoff":
+# larger than any system PERGAMONN sends, and finite so that cutoff * (1 - fraction) stays a
+# number. See pergamonn_utilities.long_range for the settings that choose between them.
+FULL_D3_CUTOFF = 1.0e6          # angstrom, effectively infinite
+AIMNET_D3_CUTOFF = 15.0         # angstrom, the calculator's own default
+LR_COULOMB_METHODS = ('simple', 'dsf', 'ewald', 'pme')
+
 
 def _freeze(module):
     for p in module.parameters():
@@ -218,6 +228,33 @@ class EnGrad_Ensemble(nn.Module):
 
 
 # ---------------------------------------------------------------------------
+def _apply_long_range(fn, d3_cutoff=None, d3_smoothing=None, lr_coulomb=None):
+    """Tell the AIMNet2Calculator of an aimnet2_pt wrapper which long-range settings to use.
+
+    Only the .pt engine has a calculator to configure: in the dense .jpt the terms are inside
+    the TorchScript, and EnGrad_AIMNetNB uses its own cutoffs (aev.rc_s and COUL_CUTOFF).
+    Ensembles and unit wrappers are walked through; the return value is the number of
+    calculators configured (0: nothing here can take these settings)."""
+    inner = getattr(fn, 'inner', None)
+    if inner is not None:                                   # EnGrad_Units
+        return _apply_long_range(inner, d3_cutoff, d3_smoothing, lr_coulomb)
+    members = getattr(fn, 'members', None)
+    if members is not None:                                 # EnGrad_Ensemble
+        return sum(_apply_long_range(m, d3_cutoff, d3_smoothing, lr_coulomb) for m in members)
+    calc = getattr(fn, 'calc', None)                        # EnGrad_AIMNetPT only
+    if calc is None:
+        return 0
+    done = 0
+    if d3_cutoff is not None and getattr(calc, 'has_external_dftd3', False):
+        calc.set_dftd3_cutoff(cutoff=float(d3_cutoff),
+                              smoothing_fraction=float(d3_smoothing or 0.0))
+        done = 1
+    if lr_coulomb is not None and getattr(calc, 'has_external_coulomb', False):
+        calc.set_lrcoulomb_method(str(lr_coulomb))
+        done = 1
+    return done
+
+
 def _aimnet_calculator(path, device):
     try:
         from aimnet.calculators import AIMNet2Calculator
@@ -274,7 +311,18 @@ class EnGrad_Units(nn.Module):
 
 
 @lru_cache(maxsize=None)
-def _load_cached(key, device_str):
+def _load_cached(key, device_str, long_range=None):
+    """long_range = (d3_cutoff A, d3_smoothing_fraction, lr_coulomb) or None (the calculator's
+    own defaults). It is part of the cache key, so a model configured one way is never handed
+    out to a caller that asked for another. fn.long_range records what was applied (None when
+    the model carries its own terms and nothing could be set)."""
+    fn = _load_uncached(key, device_str, long_range)
+    if long_range:
+        fn.long_range = long_range if _apply_long_range(fn, *long_range) else None
+    return fn
+
+
+def _load_uncached(key, device_str, long_range=None):
     device = torch.device(device_str)
     if key.endswith('.model') and (os.path.sep in key or os.path.isfile(key)):   # a MACE file
         from pergamonn_mlip.engrad_mace import EnGrad_MACE, load_mace_model
@@ -299,13 +347,18 @@ def _load_cached(key, device_str):
         return EnGrad_AIMNetNB(_freeze(model), elements=spec.elements, spec=spec)
     if len(paths) == 1:
         return _load_file(paths[0], device, spec=spec, elements=spec.elements)
-    members = [_load_cached(f'{spec.name}:{i}', device_str) for i in range(len(paths))]
+    members = [_load_cached(f'{spec.name}:{i}', device_str, long_range)
+               for i in range(len(paths))]
     return EnGrad_Ensemble(members, spec=spec)
 
 
-def load_engrad_fn(key, device='cpu'):
-    """Load (once per process) the wrapper of a registry model ('name' or 'name:n') or a file."""
-    fn = _load_cached(str(key), str(torch.device(device)))
+def load_engrad_fn(key, device='cpu', long_range=None):
+    """Load (once per process) the wrapper of a registry model ('name' or 'name:n') or a file.
+
+    long_range = (d3_cutoff A, d3_smoothing_fraction, lr_coulomb method) configures the
+    long-range terms of an aimnet2_pt model (pergamonn_utilities.long_range); None leaves the
+    calculator's own defaults, and a model whose terms are inside the file is left alone."""
+    fn = _load_cached(str(key), str(torch.device(device)), long_range)
     spec = getattr(fn, 'spec', None)
     if spec is not None and (spec.length_unit != 'angstrom' or spec.energy_unit != 'ev'):
         return EnGrad_Units(fn, spec)       # bohr / hartree model: converted to angstrom and eV
@@ -393,4 +446,5 @@ def describe(engrad_fn):
 
 
 __all__ = ['EnGrad_ANI', 'EnGrad_AIMNet', 'EnGrad_AIMNetPT', 'EnGrad_Ensemble', 'EnGradASE',
-           'load_engrad_fn', 'element_errors', 'describe']
+           'load_engrad_fn', 'element_errors', 'describe',
+           'FULL_D3_CUTOFF', 'AIMNET_D3_CUTOFF', 'LR_COULOMB_METHODS']

@@ -130,7 +130,9 @@ A log contains, in order:
 1. The PERGAMONN header and the banner of the calculation type.
 2. **The settings block**: every setting as used. This includes the input files, the
       model(s) with their files, `solvent : water (CPCM)` / `THF (CPCM)` / `none (gas phase)`,
-      the model folder, the multiplicity source, the device and the output names.
+      the long-range terms of the models (`D3 / Coulomb`, in binding `gas D3 / Coulomb`; see
+      [Models](models.md#long-range-terms-dispersion-and-coulomb)), the model folder, the
+      multiplicity source, the device and the output names.
 3. **The `ENVIRONMENT` block**: date, host, operating system, CPU and memory, python, what
       torch can compute on (threads, CUDA devices, MPS), the installed PERGAMONN, and the
       version of every package the calculations use (torch, aimnet, mace-torch, torchani,

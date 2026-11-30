@@ -65,6 +65,7 @@ from pergamonn_opt_tools.batched_instantaneous import (
 from pergamonn_opt_tools.calc_instantaneous import _as_bool, _under
 from pergamonn_utilities import benchmark
 from pergamonn_utilities.ase_optimizers import ase_optimizer, check_ase_optimizer
+from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import EV2HARTREE, HARTREE2KCAL
@@ -181,6 +182,12 @@ class BindingSettings:
     device: str = 'cpu'                       # NNP: cpu | gpu | cuda | cuda:N
     gpuid: int = None                         # GPU number, NNP (cuda:N) and MM (DeviceIndex)
     batchsize_atoms: int = None
+    # long-range terms of the gas model: aimnet adds D3 and Coulomb to the .pt models, the file
+    # itself has neither (pergamonn_utilities.long_range). The defaults ask for the whole D3
+    # sum, because aimnet's own 15 A cutoff does not cancel in E(PL) - E(P) - E(L).
+    gas_d3_range: str = lr.DEFAULT_D3_RANGE              # full (no cutoff) | default (15 A)
+    gas_smoothing_fraction: float = lr.DEFAULT_SMOOTHING   # taper width / cutoff; 0.0: none
+    gas_lr_coulomb: str = lr.DEFAULT_LR_COULOMB           # simple | dsf | ewald | pme
 
     # pocket
     rcut: float = 8.0                         # A, sphere radius = rcut + half the ligand-box diagonal
@@ -233,6 +240,7 @@ class BindingSettings:
     picklefile: str = None
     torch_device: object = None
     gas_key: str = None
+    gas_long_range: object = None     # (cutoff, smoothing, method) handed to load_engrad_fn
     warnings: list = field(default_factory=list)
 
     @classmethod
@@ -242,7 +250,7 @@ class BindingSettings:
         names = {f for f in cls.__dataclass_fields__ if f not in ('pair_list', 'picklefile', 'torch_device',
                                                                  'pocket_keys', 'cofactor_list',
                                                                  'pair_labels', 'given', 'gas_key',
-                                                                 'warnings')}
+                                                                 'gas_long_range', 'warnings')}
         for key, value in (config or {}).items():
             # the results file used to be JSON: the old key names are still read
             k = {'Egas': None, 'egas': None, 'Esol': None, 'esol': None, 'do_qbc': None,
@@ -267,7 +275,7 @@ class BindingSettings:
                 setattr(self, k, _as_bool(getattr(self, k), k))
             for k in ('rcut', 'free_cutoff', 'fmax_pocket', 'frms_pocket', 'fmax_conformer',
                       'frms_conformer', 'restrain_tol_deg', 'epsilon', 'mm_k_restraint',
-                      'mm_tolerance'):
+                      'mm_tolerance', 'gas_smoothing_fraction'):
                 setattr(self, k, float(getattr(self, k)))
             for k in ('model_no', 'max_iter', 'opt_steps', 'pocket_extend', 'pocket_fill_gap', 'mm_nsteps'):
                 setattr(self, k, int(float(getattr(self, k))))
@@ -354,6 +362,9 @@ class BindingSettings:
             self.warnings.append(f'the gas model {key} ({gas_level}) and the CPCM model (B97-3c/CPCM) '
                                  f'differ in level of theory: E_desolvation = E_gas - E_CPCM mixes two '
                                  f'methods')
+        # the long-range terms: only the gas model is an aimnet2_pt model here (the CPCM
+        # models are TorchScript and carry their own terms)
+        self.gas_long_range = lr.resolve_long_range(self, [self.model_name], BindingSettingsError)
         self._resolve_paths()
         try:
             self.mm_settings()                      # checks the MM keys now, not per pair
@@ -648,7 +659,7 @@ class calc_binding:
             import pergamonn_mm
             pergamonn_mm.set_verbosity(s.mm_verbose)   # library chatter of the MM step
             benchmark.stage('model load')
-            self.gas_fn = load_engrad_fn(s.gas_key, s.torch_device)
+            self.gas_fn = load_engrad_fn(s.gas_key, s.torch_device, s.gas_long_range)
             self.cpcm_fn = load_engrad_fn(CPCM_MODEL, s.torch_device)
             self.nb_fn = load_engrad_fn(CPCM_NB_MODEL, s.torch_device) if s.opt_in_pocket else None
             results = {}
@@ -685,6 +696,7 @@ class calc_binding:
             'pairs (protein, ligands, cofactor)': [' + '.join(os.path.basename(x) for x in p if x)
                                                    for p in s.pair_list],
             'gas model (E_PL, E_P, E_L)': mlip_registry.describe(s.gas_key),
+            'gas D3 / Coulomb': lr.long_range_text(s, s.gas_long_range),
             'CPCM model (bound, local min)': mlip_registry.describe(CPCM_MODEL),
             'solvent': 'water (CPCM)',
             'pocket sphere': f'rcut {s.rcut} A + half the diagonal of the box over all ligands',
@@ -1340,6 +1352,9 @@ class calc_binding:
                           'L': mol.GetNumAtoms()}
         out['models'] = {'gas': s.gas_key, 'cpcm': CPCM_MODEL,
                          **({'pocket_optimization': CPCM_NB_MODEL} if s.opt_in_pocket else {})}
+        # the long-range settings of the gas model; every key is None when they could not be
+        # applied, so the shape of the results does not depend on the model
+        out['long_range'] = lr.long_range_block(s, s.gas_long_range)
         out['bound'] = {
             'method': 'pocket optimization' if s.opt_in_pocket else 'restrained minimization',
             'engine': s.engine,

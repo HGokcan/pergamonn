@@ -58,6 +58,7 @@ from pergamonn_opt_tools.calc_instantaneous import _as_bool, _under
 CPCM_MODELS = {'b973c': 'b973c_cpcm'}
 from pergamonn_opt_tools.calc_optimization import _clean, molecule_keys, read_rdkit_molecules
 from pergamonn_utilities import benchmark
+from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import HARTREE2KCAL, KCAL2EV
@@ -158,7 +159,10 @@ class LcseSettings:
             elif key in OLD_IGNORED:
                 s.warnings.append(f'{key!r} (old strain key) is not used any more and is ignored')
             elif key in ('Egas', 'egas', 'Esol', 'esol', 'ensemble', 'do_qbc', 'single_model',
-                         'model_no'):
+                         'model_no',
+                         # LCSE always uses the AIMNet2-CPCM TorchScript model, whose D3 and
+                         # Coulomb terms are inside the model file: nothing to configure
+                         'gas_d3_range', 'gas_smoothing_fraction', 'gas_lr_coulomb'):
                 s._ignored_model_keys.append(f'{key}: {value}')
             else:
                 s.warnings.append(f'unknown setting {key!r} is ignored')
@@ -345,6 +349,8 @@ class calc_lcse:
             'model': mlip_registry.describe(s.model_file),
             'solvent': f'{mlip_registry.resolve(s.model_file).solvent} (CPCM)',
             'model folder': mlip_registry.model_dir(),
+            # the CPCM model is TorchScript: its long-range terms cannot be set from PERGAMONN
+            'D3 / Coulomb': lr.long_range_text(s, None),
             'LCSE type': ('global: bound - global minimum (conformer search); local LCSE also reported'
                           if s.lcse_type == 'global' else 'local: bound - local minimum of the bound pose'),
             'bound structure': f'all rotatable heavy-atom torsions held (tolerance {s.restrain_tol_deg} deg), '

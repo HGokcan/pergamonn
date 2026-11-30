@@ -59,6 +59,7 @@ from pergamonn_opt_tools.batched_instantaneous import (
     DEFAULT_GPU_BATCHSIZE_ATOMS, compute_properties, load_engrad_fn,
     read_molecules, resolve_device)
 from pergamonn_utilities import benchmark
+from pergamonn_utilities import long_range as lr
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import HARTREE2KCAL
@@ -83,6 +84,8 @@ YAML_KEYS = {
     'write_forces': 'write_forces',
     'device': 'device', 'gpuid': 'gpuid', 'batchsize_atoms': 'batchsize_atoms',
     'mult': 'mult', 'multiplicity': 'mult',
+    'gas_d3_range': 'gas_d3_range', 'gas_smoothing_fraction': 'gas_smoothing_fraction',
+    'gas_lr_coulomb': 'gas_lr_coulomb',
 }
 
 
@@ -175,8 +178,14 @@ class InstantSettings:
     batchsize_atoms: int = None
     mult: int = None            # spin multiplicity of every molecule (see pergamonn_mlip.spin)
     sol_model_name: str = CPCM_MODEL    # derived from model_name (not a YAML key)
+    # long-range terms of the aimnet2_pt models: aimnet adds D3 and Coulomb, the .pt file has
+    # neither (pergamonn_utilities.long_range); the defaults ask for the whole D3 sum
+    gas_d3_range: str = lr.DEFAULT_D3_RANGE              # full (no cutoff) | default (15 A)
+    gas_smoothing_fraction: float = lr.DEFAULT_SMOOTHING   # taper width / cutoff; 0.0: none
+    gas_lr_coulomb: str = lr.DEFAULT_LR_COULOMB           # simple | dsf | ewald | pme
 
     # filled by resolve()
+    gas_long_range: object = None   # (cutoff, smoothing, method) handed to load_engrad_fn
     inpfiles: list = field(default_factory=list)
     picklefile: str = None
     torch_device: object = None
@@ -305,6 +314,9 @@ class InstantSettings:
                 self.warnings.append(f'compute_solvation: the gas model {self.model_name} ({gas_level}) '
                                      f'and the CPCM model ({sol_level}) are not at the same level of '
                                      f'theory; E_solvation mixes two methods')
+        # the long-range settings, for the models this run will actually load
+        self.gas_long_range = lr.resolve_long_range(
+            self, [m for _, _, m in model_plan(self)], InstantSettingsError)
 
     def _resolve_device(self):
         try:
@@ -476,6 +488,7 @@ class calc_instantaneous:
             cfg['gas model'] = mlip_registry.describe(files['gas'][0])
         if labels['qbc']:
             cfg['qbc models'] = files['qbc']
+        cfg['D3 / Coulomb'] = lr.long_range_text(s, s.gas_long_range)
         cfg['model folder'] = mlip_registry.model_dir()
         cfg['multiplicity'] = (f'{s.mult} for every molecule' if s.mult is not None else
                                "SD property 'multiplicity', else radicals + 1")
@@ -527,7 +540,7 @@ class calc_instantaneous:
         computed = {}
         for k in order:
             role, label, model_key = self.plan[k]
-            engrad_fn = load_engrad_fn(model_key, s.torch_device, engine)
+            engrad_fn = load_engrad_fn(model_key, s.torch_device, engine, s.gas_long_range)
             errs = element_errors(engrad_fn, numbers, model_key, charges, mults)
             ok = [i for i, e in enumerate(errs) if e is None and 'error_multiplicity' not in errors[i]]
             for i, e in enumerate(errs):

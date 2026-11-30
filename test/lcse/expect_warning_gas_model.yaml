@@ -48,6 +48,9 @@ model_name: b973c  # this test: the B97-3c CPCM ensemble b973c_cpcm_ens_f.jpt
 Egas: True  # this test: gas-phase key: warning, ignored
 # not an LCSE setting: gas-phase keys are ignored with a warning
 do_qbc: True  # this test: gas-phase key: warning, ignored
+# not an LCSE setting: the long-range terms of the CPCM model are inside the model file,
+# so gas_d3_range, gas_smoothing_fraction and gas_lr_coulomb are ignored with a warning
+gas_d3_range: default  # this test: long-range key: warning, ignored
 # cpu, gpu, cuda or cuda:N; default cpu
 device: 'cpu'  # this test: CPU (runs on a laptop)
 

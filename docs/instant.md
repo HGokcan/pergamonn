@@ -84,7 +84,12 @@ model_name: aimnet2-pd        # a CPCM model: Esol only
 | `compute_solvation` | E(CPCM) − E(gas) | `False` |
 | `write_forces` | forces and fmax in the results | `False` |
 | `mult` | spin multiplicity of every molecule ([Models](models.md#spin-multiplicity)) | from each molecule |
+| `gas_d3_range` | `full` (the whole D3 sum) or `default` (aimnet's 15 Å cutoff) | `full` |
+| `gas_smoothing_fraction` | width of the D3 taper, as a fraction of the cutoff | `0.0` |
+| `gas_lr_coulomb` | long-range Coulomb: `simple`, `dsf`, `ewald` or `pme` | `simple` |
 | `device`, `gpuid`, `batchsize_atoms` | [Running PERGAMONN](usage.md#device-and-batch-size) | `cpu`, `0`, automatic |
+
+The three `gas_*` keys set the long-range terms of the `.pt` models; the defaults ask for the whole D3 sum and need not be given. See [Models](models.md#long-range-terms-dispersion-and-coulomb).
 
 **Rules between the switches** (applied in this order and shown in the settings block):
 

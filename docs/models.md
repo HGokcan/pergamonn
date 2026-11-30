@@ -123,6 +123,43 @@ So a closed-shell molecule without any of these is a singlet. For molecules with
 multiplicity > 1 the results get a `multiplicity` field. LCSE refuses radicals: the CPCM model
 is closed-shell.
 
+## Long-range terms: dispersion and Coulomb
+
+An AIMNet2 `.pt` file holds neither the dispersion nor the long-range Coulomb energy: the
+`AIMNet2Calculator` of the `aimnet` package adds them from the model metadata when the model is
+evaluated. Its own defaults cut DFT-D3 off at 15 Å, tapered from 12 Å
+(`smoothing_fraction: 0.2`), and use `simple` long-range Coulomb (every pair) for systems
+without a periodic cell.
+
+A 15 Å cutoff is wide for a small molecule and narrow for a protein pocket, and it does not
+cancel in an interaction energy: `E(PL) − E(P) − E(L)` is a difference of three systems whose
+atoms sit at different distances, so each one discards a different part of the dispersion tail.
+PERGAMONN therefore asks for the **whole D3 sum** by default, and three keys control it:
+
+| key | values | default | meaning |
+|---|---|---|---|
+| `gas_d3_range` | `full` / `default` | `full` | `full`: the whole sum, no cutoff (cutoff 10⁶ Å). `default`: aimnet's 15 Å cutoff |
+| `gas_smoothing_fraction` | 0 ≤ *f* < 1 | `0.0` | width of the taper as a fraction of the cutoff: the taper runs from `cutoff × (1 − f)` to the cutoff. `0.0`: no taper |
+| `gas_lr_coulomb` | `simple` / `dsf` / `ewald` / `pme` | `simple` | long-range Coulomb method. `simple` is every pair, which is what a molecule or a pocket needs; the others are for periodic systems |
+
+Notes:
+
+- The keys exist in `--calc opt`, `--calc instant`, `--calc pes` and `--calc binding`, and the
+    settings block of the log shows the result as a `D3 / Coulomb` (binding: `gas D3 / Coulomb`)
+    line. Nothing has to be given: the defaults above are what runs.
+- They apply to the **`.pt` models** (registry engine `aimnet2_pt`). A `.jpt` model
+    (AIMNet2-CPCM) carries its long-range terms inside the TorchScript, and ANI-2x has none, so
+    for those the settings cannot be applied: they are ignored, with a warning if they were
+    given as something other than the default. `--calc lcse` always uses the CPCM model, so it
+    accepts the keys and reports them as ignored.
+- `gas_d3_range: default` with `gas_smoothing_fraction: 0.2` reproduces aimnet's own
+    behaviour exactly.
+- **Absolute energies depend on this.** Dispersion is attractive, so the full sum lowers every
+    total energy, and by a different amount for each system; results from runs with different
+    `gas_d3_range` are comparable in neither absolute nor interaction energies.
+- Cost: D3 without a cutoff is an all-pairs two-body sum, cheap next to a model evaluation.
+    The `TIMINGS` section of the log shows what it costs in practice.
+
 ## Model files, downloads and checksums
 
 - **Where the files are.** Files are kept in `mlip_models/<family>/`, or in

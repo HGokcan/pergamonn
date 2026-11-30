@@ -22,6 +22,15 @@ model: aimnet  # this test: AIMNet2
 model_name: aimnet2-2025  # this test: aimnet2-2025, its member 0 (ensemble: False, model_no: 0)
 # cpu, gpu, cuda or cuda:N; default cpu
 device: 'cpu'  # this test: CPU (runs on a laptop)
+# DFT-D3 range of the .pt models (aimnet adds D3 and Coulomb, the .pt file has neither):
+# full = the whole sum, no cutoff; default = aimnet's 15 A cutoff; default full
+gas_d3_range: full  # this test: the whole D3 sum, as in a production run
+# width of the D3 taper as a fraction of the cutoff (from cutoff * (1 - f) to cutoff);
+# 0.0 = no taper (aimnet's own value is 0.2); default 0.0
+gas_smoothing_fraction: 0.0  # this test: no taper, which is what gas_d3_range: full means
+# long-range Coulomb method of the .pt models: simple (every pair) | dsf | ewald | pme;
+# default simple
+gas_lr_coulomb: simple  # this test: simple, the method for a molecule without a periodic cell
 
 # --- what to compute ---
 # gas-phase energy / potential with the gas model; default True

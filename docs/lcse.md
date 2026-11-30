@@ -126,6 +126,10 @@ These defaults are the two-stage protocol of the original LCSE work.
 | `fmax_2`, `frms_2`, `pre_fmax_2`, `pre_frms_2`, `pre_emax_2`, `emax_2`, `max_iter_2` | stage 2 (table above) | |
 | `device`, `gpuid`, `batchsize_atoms` | [Running PERGAMONN](usage.md#device-and-batch-size) | |
 
+`gas_d3_range`, `gas_smoothing_fraction` and `gas_lr_coulomb` are accepted and
+reported as ignored: LCSE always uses the AIMNet2-CPCM model, whose dispersion and
+Coulomb terms are inside the model file. See [Models](models.md#long-range-terms-dispersion-and-coulomb).
+
 **YAML files of the original strain code** still run:
 
 - `fmax`, `frms`, `pre_fmax`, `pre_frms`, `pre_emax`, `emax` and `max_iter` are read as the

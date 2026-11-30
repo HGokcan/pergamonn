@@ -81,18 +81,21 @@ def _load_neurochem(info_file, device_str):
     return EnGrad_ANI(model)
 
 
-def load_engrad_fn(model_file=None, device='cpu', engine='AIMNET'):
+def load_engrad_fn(model_file=None, device='cpu', engine='AIMNET', long_range=None):
     """Load (once) and return the energy/gradient wrapper of a model.
 
     model_file: a registry name ('aimnet2-2025', 'aimnet2-2025:0', 'b973c_cpcm', 'ani2x'; see
     mlip_models/registry.yaml) or a model file (.jpt / .pt; a bare file name is looked up in
-    mlip_models/). engine 'ANI' with no name or an ANI name gives ANI-2x."""
+    mlip_models/). engine 'ANI' with no name or an ANI name gives ANI-2x.
+    long_range: (d3_cutoff A, d3_smoothing_fraction, lr_coulomb) for the aimnet2_pt models
+    (pergamonn_utilities.long_range), or None for the calculator's own defaults."""
     device = resolve_device(device)
     if str(engine).upper() == 'ANI' and (model_file is None or model_file in ANI_MODEL_NAMES):
         model_file = 'ani2x'
     if model_file is not None and str(model_file).endswith('.info'):
         return _load_neurochem(str(model_file), str(device))
-    return _mlip_load(DEFAULT_AIMNET_MODEL if model_file is None else model_file, device)
+    return _mlip_load(DEFAULT_AIMNET_MODEL if model_file is None else model_file, device,
+                      long_range)
 
 
 # ---------------------------------------------------------------------------

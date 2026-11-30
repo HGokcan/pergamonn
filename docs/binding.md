@@ -281,6 +281,23 @@ its local minimum (an unrestrained CPCM minimization found us the bound conforme
 
 `only_inter: True` stops after `E_interaction`: no desolvation, no conformation, no proxy.
 
+### Dispersion and Coulomb in the gas-phase step
+
+The gas model is an AIMNet2 `.pt` model, so its dispersion and long-range Coulomb energies are
+added by `aimnet` and not by the model file. aimnet's own default truncates DFT-D3 at 15 Å with
+a taper from 12 Å, which **does not cancel** in `E(PL) − E(P) − E(L)`: a pocket of radius
+`rcut` + d is wider than that, and the three systems discard different parts of the dispersion
+tail. PERGAMONN therefore asks for the whole D3 sum by default
+(`gas_d3_range: full`, `gas_smoothing_fraction: 0.0`) and for `simple` long-range Coulomb
+(`gas_lr_coulomb`, every pair, which is what a non-periodic pocket needs). `gas_d3_range:
+default` restores aimnet's 15 Å cutoff; with `gas_smoothing_fraction: 0.2` it reproduces
+aimnet's behaviour exactly. The settings block of the log shows the result as
+`gas D3 / Coulomb`, and the results file records it per ligand under `long_range`. Absolute and
+interaction energies from runs with different values are not comparable. See [Models](models.md#long-range-terms-dispersion-and-coulomb).
+
+The CPCM model is TorchScript and carries its own long-range terms, so the keys do not affect
+steps 4 and 6.
+
 ## Engines and devices
 
 `engine: batched` (default) optimizes every pose/ligand in a file at once (batched), on the CPU or a GPU.
@@ -308,6 +325,9 @@ MM step can run on the CPU while the NNP runs on a GPU.
 | `structures_dir` | folder of the output structures (in `savedir`) | `binding_structures` |
 | `model` / `model_name` | `aimnet` / the **gas** model; CPCM is always `b973c_cpcm`. Both models should be at b97-3c level of theory. | `aimnet-b973c` / `aimnet2-2025 (default)` |
 | `ensemble`, `model_no` | gas model: the ensemble, or one member | `True`, `0` |
+| `gas_d3_range` | gas model: `full` (the whole D3 sum) or `default` (aimnet's 15 Å cutoff) | `full` |
+| `gas_smoothing_fraction` | width of the D3 taper, as a fraction of the cutoff | `0.0` |
+| `gas_lr_coulomb` | long-range Coulomb: `simple`, `dsf`, `ewald` or `pme` | `simple` |
 | `device`, `gpuid`, `batchsize_atoms` | the NNP ([Running PergamoNN](usage.md#device-and-batch-size)) | `cpu` |
 | `rcut` | pocket: R = `rcut` + half the ligand-box diagonal (Å) | `8.0` |
 | `pocket_extend`, `pocket_fill_gap` | chain repairs of the selection (residues) | `1`, `3` |
@@ -349,7 +369,7 @@ results
 ├── 'tyk2'                        protein name (tyk2_protein.pdb -> 'tyk2')
 │   ├── 'jmc_23'                  ligand title from the SDF
 │   │   ├── 'E_PL_gas_hartrees'   ... the energies and the three terms
-│   │   ├── 'ligand_charge', 'pocket_charge', 'n_atoms', 'models'
+│   │   ├── 'ligand_charge', 'pocket_charge', 'n_atoms', 'models', 'long_range'
 │   │   ├── 'bound'               how the bound conformation was obtained
 │   │   ├── 'local_min'           the free ligand minimum in CPCM
 │   │   ├── 'mm'                  the MM step
@@ -371,6 +391,7 @@ results
 | `E_binding_proxy_hartrees` / `_kcal` | the sum of the three |
 | `ligand_charge`, `pocket_charge`, `n_atoms` | charges, and the atom counts of PL, P and L |
 | `models` | the models used (gas, cpcm, and the pocket model with `opt_in_pocket`) |
+| `long_range` | the long-range settings of the gas model: `gas_d3_range`, `gas_d3_cutoff_A`, `gas_smoothing_fraction`, `gas_lr_coulomb`; all four `None` when the model carries its own terms |
 | `bound` | `method`, `engine`, `converged`, `fmax_eV_per_A`, `heavy_atom_rmsd_A`, `rmsd_reference` (`MM-minimized pose` or `input pose`), `n_torsions_held`, `torsion_max_dev_deg`, `ase_epsilon`, `n_free_pocket_atoms`, `max_move_free_pocket_atoms_A`, `max_move_frozen_pocket_atoms_A` |
 | `conformation` | the `<n>` of a numbered input, `None` otherwise |
 | `local_min` | `converged`, `fmax_eV_per_A`, `heavy_atom_rmsd_to_bound_A` |

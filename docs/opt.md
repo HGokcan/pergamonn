@@ -163,10 +163,15 @@ Rules:
 | `restrain_max_rounds` | augmented-Lagrangian rounds | `20` |
 | `epsilon` | ASE `FixInternals` tolerance | `1e-7` |
 | `ase_optimizer` | `engine: ase`: `lbfgs` or `bfgs` | `lbfgs` |
+| `gas_d3_range` | `full` (the whole D3 sum) or `default` (aimnet's 15 Å cutoff) | `full` |
+| `gas_smoothing_fraction` | width of the D3 taper, as a fraction of the cutoff | `0.0` |
+| `gas_lr_coulomb` | long-range Coulomb: `simple`, `dsf`, `ewald` or `pme` | `simple` |
 | `keep_aselogs` | keep the ASE optimizer logs | `False` |
 | `check_structures` | check every optimized structure for broken / new bonds | `True` |
 | `mult` | spin multiplicity of every molecule | from each molecule |
 | `device`, `gpuid`, `batchsize_atoms` | [Running PERGAMONN](usage.md#device-and-batch-size) | |
+
+The three `gas_*` keys set the long-range terms of the `.pt` models (dispersion and Coulomb); the defaults ask for the whole D3 sum and need not be given. See [Models](models.md#long-range-terms-dispersion-and-coulomb).
 
 `pes`, `scan_step`, `scan_min_val` and `scan_max_val` belong to `--calc pes` and are ignored
 here, with a warning.

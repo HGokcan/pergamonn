@@ -38,6 +38,15 @@ What is new or different in this version of PERGAMONN compared with the original
     `none (gas phase)`), and prints a licence warning for MACE models.
 - **One model interface.** The batched engines and the ASE engine use the same model
     wrapper, so they compute the same potential.
+- **Long-range terms are set by PERGAMONN.** The dispersion and long-range Coulomb energies of
+    the `.pt` models are added by `aimnet`, which by default cuts DFT-D3 off at 15 Å with a
+    taper from 12 Å. That cutoff does not cancel in an interaction energy over a protein
+    pocket, so `gas_d3_range` (default `full`: the whole sum), `gas_smoothing_fraction`
+    (default `0.0`: no taper) and `gas_lr_coulomb` (default `simple`) now ask aimnet for the
+    settings PERGAMONN wants, in every calculation type
+    ([Models](models.md#long-range-terms-dispersion-and-coulomb)). The original code left
+    aimnet's defaults in place, so absolute and interaction energies from it are not comparable
+    with these; `gas_d3_range: default` with `gas_smoothing_fraction: 0.2` reproduces them.
 
 ## Calculations
 

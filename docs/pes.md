@@ -189,6 +189,9 @@ Other keys and their effect:
 - `restrain` and `pes` are always on; `False` is ignored with a warning.
 - `rotor_source`, `epsilon` and `keep_aselogs` have no meaning for a scan and are ignored
     with a warning.
+- `gas_d3_range` (default `full`), `gas_smoothing_fraction` (default `0.0`) and
+    `gas_lr_coulomb` (default `simple`) set the long-range terms of the `.pt` models,
+    as in `--calc opt`. See [Models](models.md#long-range-terms-dispersion-and-coulomb).
 
 ## Outputs
 
