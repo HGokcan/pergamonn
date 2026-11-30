@@ -362,7 +362,10 @@ def model_plan(settings):
         return plan
     base = gas_label(gas)
     if settings.egas:
-        plan.append(('gas', f'{base}_gas', gas if settings.ensemble else f'{gas}:{settings.model_no}'))
+        # one member carries its number in the label, as --calc opt does it, so a single-member
+        # result is never mistaken for an ensemble one: E_<model>_gas_<n>_hartrees
+        plan.append(('gas', f'{base}_gas' if settings.ensemble else f'{base}_gas_{settings.model_no}',
+                     gas if settings.ensemble else f'{gas}:{settings.model_no}'))
     if settings.do_qbc:
         plan += [('qbc', f'{base}_gas_{i}', f'{gas}:{i}') for i in QBC_MODEL_NUMBERS]
     return plan

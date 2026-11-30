@@ -1,9 +1,9 @@
-# PERGAMONN documentation (MkDocs). The pages are the Markdown files in docs/, which also
+# PergamoNN documentation (MkDocs). The pages are the Markdown files in docs/, which also
 # read as they are on GitHub.
 #   build the HTML:   mkdocs build            -> docs_html/   (open docs_html/index.html)
 #   live preview:     mkdocs serve            -> http://127.0.0.1:8000
 # Read the Docs builds the same site from git with .readthedocs.yaml.
-site_name: PERGAMONN
+site_name: PergamoNN
 site_description: Molecular structure calculations with neural network potentials
 site_author: Hatice Gokcan
 docs_dir: docs
@@ -28,7 +28,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Installation: installation.md
-  - Running PERGAMONN: usage.md
+  - Running PergamoNN: usage.md
   - Models: models.md
   - Calculations:
       - "Single points (--calc instant)": instant.md
