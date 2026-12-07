@@ -145,10 +145,6 @@ def registry():
     return _load(REGISTRY_FILE)
 
 
-def default_model(phase):
-    return registry().defaults[phase]
-
-
 def resolve(name, phase=None):
     """ModelSpec for 'name' or 'name:n' (n = ensemble member)."""
     reg = registry()

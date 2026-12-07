@@ -145,28 +145,6 @@ class perform_restrained_minimization():
                           
        return Nrotatable,torsions
  
-    def compute_torsion(self,A,B,C,D):
-
-       norm=np.linalg.norm
-       #vectors
-       BA=B-A #vector formed by a2-a1
-       BC=B-C #vector formed by a2-a3
-       CD=D-C #vector formed by a4-a3
-  
-       BA/=norm(BA) #vector/norm
-       BC/=norm(BC)
-       CD/=norm(CD)
-  
-       N1=np.cross(BA,BC)
-       N2=np.cross(BC,CD)
-       M=np.cross(N1,BC)
-  
-       DotP1=np.dot(N1,N2)
-       DotP2=np.dot(M,N2)
-       theta=180.0/np.pi*np.arctan2(DotP2,DotP1)
-
-       return theta
-
     def set_ase_constrains(self,aseatoms,fatoms=None):
 
         out_fix_indices=[]

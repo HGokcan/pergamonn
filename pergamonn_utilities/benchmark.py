@@ -71,7 +71,6 @@ PARTS = {
     'lcse': [
         ('per input file', 'pergamonn_lcse.calc_lcse:calc_lcse.process_file'),
         ('conformer generation', 'pergamonn_lcse.conformer_generator:generate_conformers'),
-        ('unique conformers', 'pergamonn_utilities.get_unique_conformers:get_unique_mols.run'),
         ('valid conformers', 'pergamonn_utilities.get_unique_conformers:get_valid_mols.run'),
         ('write structures', 'pergamonn_lcse.calc_lcse:calc_lcse._write_structures'),
     ],

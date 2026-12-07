@@ -186,13 +186,6 @@ def inter_residue_bonds(s):
     return sorted(bonds)
 
 
-def _atom(s, r, name):
-    for i in s.residues[r][4]:
-        if s.name[i] == name:
-            return i
-    return None
-
-
 def chain_segments(s, bonds):
     """Lists of residue indices linked by peptide bonds C(i)-N(i+1), in sequence order."""
     nxt, prv = {}, {}

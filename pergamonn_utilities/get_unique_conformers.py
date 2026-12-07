@@ -1,102 +1,11 @@
 import numpy as np
 from rdkit import Chem
-from rdkit.Chem import rdMolTransforms
 from rdkit.Chem import rdMolAlign
 
 from rdkit.Chem import AllChem
 
 #obtained from
 #Auto3D :https://github.com/isayevlab/Auto3D_pkg/blob/main/src/Auto3D/utils.py
-class get_unique_mols():
-
-    def __init__(self,rdkitmols,crit=0.3,do_rms=True):
-
-       self.in_mols=rdkitmols
-       self.crit=crit
-       self.valid_mols=[]
-       self.unique_mols=[]
-       self.do_rms=do_rms
-       
-       
-    def check_connectivity(self,mol):
-       """Check if there is a new bond formed or a bond broken in the molecule"""
-       # Initialize UFF bond radii (Rappe et al. JACS 1992)
-       # Units of angstroms 
-       # These radii neglect the bond-order and electronegativity corrections in the original paper. Where several values exist for the same atom, the largest was used. 
-       Radii = {1:0.354, 
-                5:0.838, 6:0.757, 7:0.700,  8:0.658,  9:0.668,
-                14:1.117, 15:1.117, 16:1.064, 17:1.044,
-                32: 1.197, 33:1.211, 34:1.190, 35:1.192,
-                51:1.407, 52:1.386,  53:1.382}
-      
-       atoms = [atom for atom in mol.GetAtoms()]
-       n = len(atoms)
-       for i in range(n):
-           for j in range(i+1, n, 1):
-               atom_i = atoms[i]
-               atom_i_idx = atom_i.GetIdx()
-               atomic_num_i = atom_i.GetAtomicNum()
-               pos_i = mol.GetConformer().GetAtomPosition(atom_i_idx)
-      
-               atom_j = atoms[j]
-               atom_j_idx = atom_j.GetIdx()
-               atomic_num_j = atom_j.GetAtomicNum()
-               pos_j = mol.GetConformer().GetAtomPosition(atom_j_idx)
-      
-               bond = mol.GetBondBetweenAtoms(atom_i_idx, atom_j_idx)
-               reference_length = Radii[atomic_num_i] + Radii[atomic_num_j]
-               if bond:
-                   # make sure the bond is not broken
-                   length = rdMolTransforms.GetBondLength(mol.GetConformers()[0], atom_i_idx, atom_j_idx)
-                   if length > reference_length * 1.25:
-                       return False
-               else:
-                   # make sure the bond is not formed
-                   dist = np.linalg.norm(np.array(pos_i) - np.array(pos_j))
-                   if dist < reference_length * 1.1:
-                       return False
-       return True
-
-    def remove_similar(self,mols):    
-
-       #Remove similar structures
-       unique_mols = []
-       for mol_i in mols:
-           unique = True
-           for mol_j in unique_mols:
-               try:
-                   # temperoray bug fix for https://github.com/rdkit/rdkit/issues/6826 
-                   #removing Hs speeds up the calculation
-                   rmsd = rdMolAlign.GetBestRMS(Chem.RemoveHs(mol_i), Chem.RemoveHs(mol_j))  
-               except RuntimeError:
-                   rmsd = 0
-               if rmsd < self.crit:
-                   unique = False
-                   break
-           if unique:
-               unique_mols.append(mol_i)
-               
-       return unique_mols
-
-
-    def run(self):  
-    
-       #first get only valid molecules
-       for i,mol in enumerate(self.in_mols):
-         if mol is not None:
-           is_valid=self.check_connectivity(mol)
-           if(is_valid):
-              self.valid_mols.append(mol)
-        
-       if (self.do_rms):       
-          #now remove duplicates
-          self.unique_mols=self.remove_similar(self.valid_mols)
-       else:
-          self.unique_mols=self.valid_mols
-          
-       return self.unique_mols
-
-
 #####################################################
 #USE DISTANCE MATRIX, GENERATE REFERENCE AND BOND MATRICES    
 class get_valid_mols(): 
