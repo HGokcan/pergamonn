@@ -1,5 +1,5 @@
 # PERGAMONN --calc instant test: SDF input, every way a file can state its charge and its
-# multiplicity, with the one model that accepts an open shell
+# multiplicity, with a model that accepts an open shell
 # Model: aimnet2-nse (charge and spin aware); the other models refuse multiplicity > 1
 # results per molecule: E_aimnet2_nse_gas_hartrees, atomic_charges_*, charge, [multiplicity]
 # check_results.py: every molecule computed, no errors
@@ -22,7 +22,8 @@
 
 # --- model ---
 model: aimnet            # NNP family: aimnet or ani; default aimnet
-model_name: aimnet2-nse   # default aimnet2-2025; this test: the only open-shell model
+model_name: aimnet2-nse   # default aimnet2-2025; this test: an open-shell model (aimnet2-nse
+                          # and mace-omol-0 are the two; mace-omol-0 is a 422 MB download)
 device: 'cpu'             # cpu, gpu, cuda or cuda:N; default cpu
 ensemble: True            # gas model: the ensemble mean; default True
 

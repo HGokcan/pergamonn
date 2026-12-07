@@ -119,9 +119,13 @@ def instant(name, cfg, data):
             e = {k: v for k, v in d.items() if k.startswith('E_') and k.endswith('_hartrees')}
             check(e and all(finite(v) for v in e.values()),
                   f'{name}: {key}: {len(e)} energies, all finite')
+            # the atomic charges sum to the charge of the molecule, which is not always 0:
+            # the results carry it, and older pickles that do not held neutral molecules
+            total = d.get('charge', 0) or 0
             for k, q in d.items():
                 if k.startswith('atomic_charges_') and q:
-                    check(abs(sum(q)) < 0.02, f'{name}: {key}: {k} sum {sum(q):+.4f} e (neutral molecule)')
+                    check(abs(sum(q) - total) < 0.02,
+                          f'{name}: {key}: {k} sum {sum(q):+.4f} e (charge {total:+d})')
             members = sorted(k for k in e if k[:-len('_hartrees')].rsplit('_', 1)[-1].isdigit())
             if cfg.get('do_qbc') and len(members) == 4:
                 ens = members[0].rsplit('_', 2)[0] + '_hartrees'

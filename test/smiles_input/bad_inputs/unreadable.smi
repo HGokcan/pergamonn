@@ -1,0 +1,3 @@
+# an unclosed ring: RDKit cannot read it, so the molecule is dropped
+ethanol,CCO
+broken,C1CC

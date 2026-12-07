@@ -1,0 +1,15 @@
+# PERGAMONN --calc opt test: EXPECTED ERROR: a charge column that disagrees with its SMILES
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# bad_inputs/charge_mismatch.smi says  acetate,CC(=O)[O-],0,1 . A SMILES states its charge
+# exactly -- [O-] is one formal charge of -1 -- so the row contradicts itself. Guessing which
+# half is the typo would be worse than stopping, so the run stops and quotes both values.
+in_dir: bad_inputs
+in_mol: charge_mismatch.smi
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+restrain: False
+logfile: expect_error_charge_mismatch.log
+pickle_out: expect_error_charge_mismatch.pkl
+overwrite_pickle: True

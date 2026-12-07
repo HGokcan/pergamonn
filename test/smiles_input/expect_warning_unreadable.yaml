@@ -1,0 +1,19 @@
+# PERGAMONN --calc opt test: EXPECTED WARNING: a SMILES RDKit cannot read is dropped and the
+# rest of the file is optimized
+#
+# The runner counts this test as PASS when pergamonn finishes (exit code 0).
+#
+# bad_inputs/unreadable.smi holds an unclosed ring (C1CC) next to an ordinary ethanol. A row
+# RDKit cannot parse is reported and left out, like an SDF entry it cannot read; the file is
+# not thrown away for it.
+in_dir: bad_inputs
+in_mol: unreadable.smi
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+restrain: False
+opt_steps: 50
+max_iter: 20
+logfile: expect_warning_unreadable.log
+pickle_out: expect_warning_unreadable.pkl
+overwrite_pickle: True

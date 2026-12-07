@@ -61,6 +61,8 @@ SUITE_NAMES = {
     'batching': 'Batching (one call per model)',
     'xyz_input': 'XYZ input (charge and multiplicity given)',
     'charge_mult': 'Charge and multiplicity',
+    'smiles_input': 'SMILES input (.smi, opt only)',
+    'open_shell': 'Open shell (radicals and triplets)',
     'mm_pocket': 'MM minimization + pocket',
     'binding': 'Binding energy proxy',
     'score': 'Prepared pockets (no MM, no extraction)',

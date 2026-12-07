@@ -31,7 +31,8 @@ adds an implicit hydrogen - so the file reads as a closed-shell molecule and wou
 computed as one. 9 electrons cannot be a singlet, so parity catches it.
 
 Model-free: everything here is the input layer, so no model file is needed. The YAMLs of this
-suite are the runs that use one, including the only open-shell model (aimnet2-nse).
+suite are the runs that use one, including aimnet2-nse, one of the two models that use a
+spin multiplicity (the other is mace-omol-0, 422 MB, so the tests use aimnet2-nse).
 
 Run from this folder:   python self_test_charge_mult.py
 """

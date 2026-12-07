@@ -1,0 +1,20 @@
+# One molecule per row, comma separated. The columns are read by where the numbers are:
+#
+#   name,smiles                 the charge and the multiplicity come from the SMILES
+#   smiles                      the same, and the name becomes smi<row>
+#   name,smiles,charge,mult     both stated
+#   smiles,charge,mult          both stated, the name becomes smi<row>
+#
+# A charge column has to agree with the SMILES, which states the charge exactly. A
+# multiplicity is only needed when the SMILES has two or more radical electrons, because
+# a triplet and an open-shell singlet are written identically; with one unpaired electron
+# the doublet is certain. Blank lines and lines starting with '#' are skipped, so this
+# header is a comment and the row below shows what a header would look like.
+# name,smiles,charge,mult
+ethanol,CCO
+acetate,CC(=O)[O-]
+methylammonium,C[NH3+]
+methyl_radical,[CH3]
+dioxygen_triplet,[O][O],0,3
+dioxygen_singlet,[O][O],0,1
+CCCO

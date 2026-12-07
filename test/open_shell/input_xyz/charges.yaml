@@ -1,0 +1,5 @@
+# An XYZ carries neither a charge nor a multiplicity, so the run states both. These are
+# the open-shell cases: a doublet and a triplet, which only aimnet2-nse can compute.
+methyl.xyz:   {charge: 0, mult: 2}
+dioxygen.xyz: {charge: 0, mult: 3}
+ethanol.xyz:  {charge: 0, mult: 1}

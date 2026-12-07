@@ -1,0 +1,17 @@
+# PERGAMONN --calc instant test: open-shell molecules from XYZ files, with aimnet2-nse
+# Model: aimnet2-nse
+# Structures (in the output folder): <input stem>_result.xyz, extended XYZ
+# check_results.py: every molecule computed, no errors
+#
+# An XYZ carries neither a charge nor a multiplicity, so input_xyz/charges.yaml states both
+# for all three files: a doublet (methyl.xyz), a triplet (dioxygen.xyz) and a singlet
+# (ethanol.xyz). The same molecules as nse_sdf.yaml, told a different way.
+in_dir: input_xyz
+in_charges: charges.yaml
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+ensemble: True
+logfile: nse_xyz.log
+pickle_out: nse_xyz.pkl
+overwrite_pickle: True

@@ -1,0 +1,17 @@
+# PERGAMONN --calc instant test: EXPECTED WARNINGS: a closed-shell model refuses the
+# open-shell molecules and computes the rest
+#
+# The runner counts this test as PASS when pergamonn finishes (exit code 0).
+#
+# aimnet2-2025 is closed-shell, like every model but aimnet2-nse. The doublet and the triplet
+# of radicals.sdf are reported and left out, with error_* in their results, while ethanol is
+# computed. This is the check that a multiplicity read from a file reaches the model gate
+# instead of being quietly ignored -- a closed-shell model must never return a number for an
+# open-shell molecule.
+model: aimnet
+model_name: aimnet2-2025  # the default model, closed-shell, on purpose
+device: 'cpu'
+ensemble: True
+logfile: expect_warning_closed_shell_model.log
+pickle_out: expect_warning_closed_shell_model.pkl
+overwrite_pickle: True
