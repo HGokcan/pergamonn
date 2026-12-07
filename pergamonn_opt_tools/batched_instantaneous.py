@@ -8,8 +8,7 @@ Two ways to use this module:
   old interface (the molecules with ``E_tot`` [Hartree], ``fmax`` [eV/A] and
   ``partial_charges`` set as SD properties). Nothing in the package calls it
   any more (``pergamonn_binding`` builds its own batches); it is kept for
-  outside code. ``batched_instantatenous`` is kept as an alias of the old
-  (misspelled) name.
+  outside code.
 
 The molecules are RDKit molecules. Open Babel (pybel) was used for the reading
 and for the molecule objects until this change; every block it was used in keeps
@@ -73,13 +72,6 @@ def padding_species(lists, pad_value=-1):
 # ---------------------------------------------------------------------------
 # model loading
 # ---------------------------------------------------------------------------
-def model_path(model_file):
-    """Absolute path of a model file; bare names are looked up in the model folder (mlip_models/)."""
-    if model_file is None:
-        model_file = mlip_registry.resolve(DEFAULT_AIMNET_MODEL).members[0].file
-    return model_file if os.path.isabs(model_file) else os.path.join(mlip_registry.model_dir(), model_file)
-
-
 @lru_cache(maxsize=None)
 def _load_neurochem(info_file, device_str):
     from torchani.models import BuiltinEnsemble
@@ -320,7 +312,3 @@ class batched_instantaneous:
             set_sd(mol, 'fmax', props['fmax_eV_per_A'][i])
             set_sd(mol, 'partial_charges', props['charges'][i])
         return mols
-
-
-# old (misspelled) name, kept for existing imports
-batched_instantatenous = batched_instantaneous
