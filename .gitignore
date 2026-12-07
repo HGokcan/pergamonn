@@ -26,5 +26,8 @@ __pycache__/
 # TODO
 docs/TODO_documentation.md
 
+#
+build/
+
 # ---------- Claude / local tooling ----------
 .claude/settings.local.json
