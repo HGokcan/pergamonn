@@ -65,7 +65,7 @@ from pergamonn_utilities import long_range as lr
 from pergamonn_utilities import mol_input as mi
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.ase_optimizers import ase_optimizer, check_ase_optimizer
-from pergamonn_utilities.printing import pergamonn_header, print_section_header
+from pergamonn_utilities.printing import pergamonn_header, print_section_header, stop
 from pergamonn_utilities.units import EV2HARTREE, HARTREE2KCAL
 
 BANNER = """
@@ -575,20 +575,25 @@ class calc_optimization:
 
             # every input is read and checked before a model is loaded, so an input problem
             # is on the screen before the first optimization (pergamonn_utilities.mol_input)
-            molecules, dropped, info, warns = mi.read_inputs(
-                s.inpfiles, s.input_fmt, cfg_charge=s.charge, cfg_mult=s.mult,
-                charges_path=s.charges_file, perceive=True, err=OptSettingsError)
-            mi.print_inputs(info, list(s.input_warnings) + warns, molecules, dropped)
-            if not molecules:
-                raise OptSettingsError(
-                    'no molecule of the input files can be optimized; see the warnings above')
-            self._refuse_perceived_torsions(molecules)
-            if s.input_fmt == 'xyz' and s.engine == 'ase' and s.restrain:
-                # _run_ase hands the input file to restrained_min_performer, which reads the
-                # SDF itself; the batched engine takes the molecules it is given.
-                raise OptSettingsError(
-                    'engine: ase reads the input file itself and reads SDF only, so a '
-                    'restrained optimization of XYZ input needs engine: batched (the default)')
+            # anything wrong with the inputs stops the run with '@ ERROR' here, where the
+            # log already exists, rather than as a traceback
+            try:
+                molecules, dropped, info, warns = mi.read_inputs(
+                    s.inpfiles, s.input_fmt, cfg_charge=s.charge, cfg_mult=s.mult,
+                    charges_path=s.charges_file, perceive=True, err=OptSettingsError)
+                mi.print_inputs(info, list(s.input_warnings) + warns, molecules, dropped)
+                if not molecules:
+                    raise OptSettingsError(
+                        'no molecule of the input files can be optimized; see the warnings above')
+                self._refuse_perceived_torsions(molecules)
+                if s.input_fmt == 'xyz' and s.engine == 'ase' and s.restrain:
+                    # _run_ase hands the input file to restrained_min_performer, which reads
+                    # the SDF itself; the batched engine takes the molecules it is given.
+                    raise OptSettingsError(
+                        'engine: ase reads the input file itself and reads SDF only, so a '
+                        'restrained optimization of XYZ input needs engine: batched (the default)')
+            except (OptSettingsError, mi.MolInputError) as err:
+                stop(err)
             # one optimization for the whole run: the molecules of every input file go into
             # the same calls, grouped by size (optimize / _buckets). The results are grouped
             # back by input file, so the pickle keeps the shape it has always had.

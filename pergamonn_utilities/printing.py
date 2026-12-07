@@ -20,6 +20,19 @@ def pergamonn_header():
     print(SEPARATOR)
 
 
+def stop(message, code=1):
+    """Report '@ ERROR: ...' and exit.
+
+    The message goes to the log and, when stdout is redirected into one, to the terminal as
+    well: a run that stops because of its input has to say so where the person is looking.
+    """
+    text = f'@ ERROR: {message}'
+    print(text, flush=True)
+    if sys.stdout is not sys.__stdout__:
+        print(text, file=sys.__stdout__, flush=True)
+    sys.exit(code)
+
+
 def print_section_header(banner, config_dict):
     """Print a calculation banner followed by a key/value table of its settings."""
     out = sys.stdout

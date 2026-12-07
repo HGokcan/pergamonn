@@ -89,7 +89,7 @@ from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
 from pergamonn_utilities import mol_input as mi
 from pergamonn_utilities.environment import print_environment
-from pergamonn_utilities.printing import pergamonn_header, print_section_header
+from pergamonn_utilities.printing import pergamonn_header, print_section_header, stop
 from pergamonn_utilities.units import HARTREE2KCAL
 
 BANNER = """
@@ -471,13 +471,18 @@ class calc_pes:
 
             # every input is read and checked before a model is loaded, so an input problem
             # is on the screen before the first grid point (pergamonn_utilities.mol_input)
-            molecules, dropped, info, warns = mi.read_inputs(
-                s.inpfiles, s.input_fmt, cfg_charge=s.charge, cfg_mult=s.mult,
-                charges_path=s.charges_file, perceive=True, err=OptSettingsError)
-            mi.print_inputs(info, list(s.input_warnings) + warns, molecules, dropped)
-            if not molecules:
-                raise OptSettingsError(
-                    'no molecule of the input files can be scanned; see the warnings above')
+            # anything wrong with the inputs stops the run with '@ ERROR' here, where the
+            # log already exists, rather than as a traceback
+            try:
+                molecules, dropped, info, warns = mi.read_inputs(
+                    s.inpfiles, s.input_fmt, cfg_charge=s.charge, cfg_mult=s.mult,
+                    charges_path=s.charges_file, perceive=True, err=OptSettingsError)
+                mi.print_inputs(info, list(s.input_warnings) + warns, molecules, dropped)
+                if not molecules:
+                    raise OptSettingsError(
+                        'no molecule of the input files can be scanned; see the warnings above')
+            except (OptSettingsError, mi.MolInputError) as err:
+                stop(err)
             by_file = {}
             for rec in molecules:
                 by_file.setdefault(rec.path, []).append(rec)
