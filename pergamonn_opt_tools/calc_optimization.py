@@ -110,9 +110,17 @@ BOOL_KEYS = ('overwrite_pickle', 'egas', 'esol', 'ensemble', 'do_qbc', 'restrain
              'keep_aselogs', 'check_structures')
 
 
-# a bucket's largest molecule is at most this many times its smallest, so the padding of an
-# optimizer call is bounded by how much the sizes inside it differ (calc_optimization._buckets)
-BUCKET_RATIO = 2.0
+# What one model call costs on top of the atoms it evaluates, counted in padded atoms, used
+# to group the molecules of a run into optimizer calls (calc_optimization._buckets). Grouping
+# molecules of different sizes wastes work, because a call is padded to its largest molecule
+# and the model evaluates (and masks) every padded slot; splitting them costs one more call.
+# This constant is the exchange rate between the two: how many wasted padded atoms an extra
+# call is worth. A conservative estimate -- measure it by timing a batch of n identical
+# molecules against n calls of one, and taking the fixed part.
+CALL_OVERHEAD_ATOMS = 256
+# the dynamic program below is O(n^2); past this many molecules it only looks back this far,
+# which leaves the partition near-optimal instead of exact
+BUCKET_WINDOW = 2048
 
 
 class OptSettingsError(ValueError):
@@ -769,23 +777,52 @@ class calc_optimization:
         return per_model
 
     def _buckets(self, mols, ok):
-        """Run-wide indices grouped so every optimizer call is padded to its own width.
+        """Run-wide indices grouped into the cheapest set of optimizer calls.
 
-        padding_coords pads a call to its largest molecule, so one big molecule among many
-        small ones would pad every small one up to its size. Sorting by atom count and
-        starting a new bucket when the largest molecule would be more than BUCKET_RATIO times
-        the smallest keeps that waste bounded. Molecules of a similar size - a single SDF of
-        conformers, say - stay in one bucket, exactly as before, and the optimizer still
-        splits a bucket into model calls by batchsize_atoms.
+        padding_coords pads a call to its largest molecule and the model evaluates every
+        padded slot, so the work of a call is count * largest, not the atoms it actually
+        holds. Splitting a run into more calls cuts that padding and costs one fixed
+        overhead per call (CALL_OVERHEAD_ATOMS). The cheapest partition is the one that
+        minimises
+
+            sum over calls of (count * largest + CALL_OVERHEAD_ATOMS * calls_needed)
+
+        which is why this is not a rule of thumb about molecule sizes: a ratio cannot see how
+        many molecules a bucket holds, and padding 1000 small molecules up to a medium one
+        costs far more than padding one. Sorted by atom count, the best partition is always
+        into runs of neighbours, so a dynamic program gives the exact optimum: cost[j] is the
+        cheapest way to place the first j molecules, and cut[j] remembers where its last
+        bucket starts.
         """
-        out, cur = [], []
-        for i in sorted(ok, key=lambda k: mols[k].GetNumAtoms()):
-            n = mols[i].GetNumAtoms()
-            if cur and n > BUCKET_RATIO * mols[cur[0]].GetNumAtoms():
-                out.append(cur)
-                cur = []
-            cur.append(i)
-        return out + ([cur] if cur else [])
+        s = self.settings
+        order = sorted(ok, key=lambda k: mols[k].GetNumAtoms())
+        if not order:
+            return []
+        sizes = [mols[i].GetNumAtoms() for i in order]
+        n = len(order)
+        limit = max(1, int(s.batchsize_atoms))
+        overhead = float(CALL_OVERHEAD_ATOMS)
+
+        def call_cost(i, j):
+            """Padded atoms plus call overhead for the molecules order[i:j]."""
+            width = sizes[j - 1]                    # sorted: the last one is the largest
+            count = j - i
+            per_call = max(1, limit // width)       # what BatchOptimizer fits in one call
+            calls = -(-count // per_call)           # ceil
+            return count * width + overhead * calls
+
+        best = [0.0] + [float('inf')] * n
+        cut = [0] * (n + 1)
+        for j in range(1, n + 1):
+            for i in range(j - 1, max(-1, j - 1 - BUCKET_WINDOW), -1):
+                value = best[i] + call_cost(i, j)
+                if value < best[j]:
+                    best[j], cut[j] = value, i
+        out, j = [], n
+        while j > 0:
+            out.append(order[cut[j]:j])
+            j = cut[j]
+        return out[::-1]
 
     def _report_failures(self, molecules, res):
         """Name the molecules that did not converge or failed.
