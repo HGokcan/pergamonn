@@ -83,7 +83,7 @@ from pergamonn_opt_tools.calc_instantaneous import _as_bool
 from pergamonn_opt_tools.calc_instantaneous import solvent_text
 from pergamonn_opt_tools.calc_optimization import (
     YAML_KEYS as OPT_YAML_KEYS, OptSettings, OptSettingsError, _clean, model_plan,
-    molecule_keys, molecule_multiplicities, read_rdkit_molecules)
+    molecule_keys, read_rdkit_molecules)
 from pergamonn_utilities import benchmark
 from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
@@ -129,6 +129,8 @@ def _num_list(value, key, n):
 
 @dataclass
 class PesSettings(OptSettings):
+    CALC = 'pes'          # a scan starts from a geometry somebody meant: no SMILES input
+
     pickle_out: str = 'pergamonn_pes_results.pkl'
     restrain: bool = True
     pes: object = True

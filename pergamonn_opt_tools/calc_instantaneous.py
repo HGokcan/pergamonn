@@ -273,6 +273,7 @@ class InstantSettings:
             self.input_path, self.in_mol, InstantSettingsError)
         if not self.inpfiles:
             raise InstantSettingsError(f'no .sdf or .xyz files found in {self.input_path}')
+        mi.refuse_format('instant', self.input_fmt, InstantSettingsError)
         self.charges_file = (pth.input_file(self.input_path, self.in_charges)
                              if self.in_charges else None)
         self.picklefile = _under(self.savedir, self.pickle_out)
