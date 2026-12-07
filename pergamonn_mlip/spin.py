@@ -7,7 +7,11 @@ For a molecule read from an SDF, the first of:
   4. 1
 
 So the file decides whenever it says anything, and the YAML value is used only for the
-molecules whose file states neither form. Note what RDKit does NOT do: a radical written
+molecules whose file states neither form. One unpaired electron can only be a doublet, so
+that case is read and not announced; two or more could be the maximum spin or a lower one
+(a triplet and an open-shell singlet are written identically), so the value is reported as
+an assumption. The same rule holds for SMILES input, where the radicals come from the
+string: see pergamonn_utilities.mol_input. Note what RDKit does NOT do: a radical written
 with a missing hydrogen and no  M  RAD  line gets an implicit hydrogen instead of a radical
 electron, so it is read as a closed-shell molecule. An  M  RAD  line (or the SD property, or
 mult) is the only way to declare an open-shell molecule; the electron-parity check in
@@ -60,7 +64,15 @@ def sdf_multiplicity(mol, default=None):
                     f"{rad + 1}; the SD property is used")
         return sd, 'sdf', note
     if rad:
-        return rad + 1, 'M  RAD', None
+        # Two or more unpaired electrons: rad + 1 is the maximum spin, and the file cannot
+        # say whether that is what it means. O-O with a radical on each oxygen is the triplet
+        # written exactly as the open-shell singlet would be, and the parity check passes
+        # either way, so the only honest thing is to say that the value was assumed.
+        note = (f'{rad} radical electrons and no multiplicity stated: multiplicity '
+                f'{rad + 1} is assumed, the highest the radicals allow. Give a '
+                f"'multiplicity' SD property or mult to ask for another spin state"
+                if rad > 1 else None)
+        return rad + 1, 'M  RAD', note
     if default is not None:
         return int(default), 'config', None
     return 1, 'default', None
