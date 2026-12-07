@@ -515,12 +515,12 @@ class BindingSettings:
                           pth.input_file(self.input_path, self.in_mol),
                           pth.input_file(self.input_path, self.cofactor_sdf)
                           if self.cofactor_sdf else None))
-        # binding needs the bonds the file states (OpenFF parametrization, rotatable bonds):
-        # the bonds of an XYZ file would be perceived from the coordinates.
+        # binding reads SDF ligands only: it needs the bonds the file states (OpenFF
+        # parametrization, rotatable bonds) and the pose the file holds.
         for _p in pairs:
             for _f in (_p[1], _p[2]):
-                if _f and mi.fmt_of(_f) == 'xyz':
-                    mi.refuse_xyz('binding', 'xyz', BindingSettingsError)
+                if _f:
+                    mi.refuse_format('binding', mi.fmt_of(_f), BindingSettingsError)
         if not self.perform_mm_min:
             cof = sorted({os.path.basename(p[2]) for p in pairs if p[2]})
             if cof:
