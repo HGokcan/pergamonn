@@ -23,5 +23,8 @@ __pycache__/
 .LSOverride
 ._*
 
+# TODO
+docs/TODO_documentation.md
+
 # ---------- Claude / local tooling ----------
 .claude/settings.local.json
