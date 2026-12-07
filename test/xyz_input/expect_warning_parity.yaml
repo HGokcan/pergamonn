@@ -1,0 +1,20 @@
+# PERGAMONN --calc instant test: EXPECTED WARNING: a charge and a multiplicity that cannot
+# both be right, so the molecule is dropped
+#
+# This run succeeds: it reads two files, drops one molecule and computes the other. The
+# electron-parity check is what catches it -- water with charge 0 has 10 electrons, and 10
+# electrons cannot carry multiplicity 2, because mult - 1 unpaired electrons have to leave an
+# even number to pair up. The molecule is reported and dropped; it gets no results entry, and
+# the '_run' metadata of the pickle records it with the reason.
+#
+# The runner counts this test as PASS when pergamonn finishes (exit code 0); the dropped
+# molecule shows up as a warning in the log and in the metadata.
+in_dir: bad_inputs
+in_mol: bad_parity.xyz, water.xyz
+model: aimnet
+model_name: aimnet2-2025
+device: 'cpu'
+ensemble: True
+logfile: expect_warning_parity.log
+pickle_out: expect_warning_parity.pkl
+overwrite_pickle: True

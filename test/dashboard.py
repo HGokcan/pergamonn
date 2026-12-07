@@ -58,10 +58,18 @@ SUITE_NAMES = {
     'pes_scan_2d': 'PES scan 2D',
     'lcse': 'LCSE (ligand strain)',
     'units': 'Unit conversions',
+    'batching': 'Batching (one call per model)',
+    'xyz_input': 'XYZ input (charge and multiplicity given)',
     'mm_pocket': 'MM minimization + pocket',
     'binding': 'Binding energy proxy',
     'score': 'Prepared pockets (no MM, no extraction)',
 }
+
+
+# the run's own records in a results pickle, not input files: 'timings' holds the
+# benchmark table, '_run' what was read from every input file (charges, multiplicities,
+# the molecules that were dropped) -- pergamonn_utilities.mol_input.RUN_KEY
+SKIP_KEYS = ('timings', '_run')
 
 
 # ---------------------------------------------------------------------------
@@ -267,7 +275,7 @@ def collect_test(suite_dir, yaml_name, dashboard_dir=HERE):
     rows, header, cfg = yaml_with_comments(path)
     # the output folder, resolved as every --calc resolves it (pergamonn_utilities/paths.py):
     # out_path/out_dir, with the folder of the YAML and its stem as the defaults
-    savedir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+    savedir = pth.resolve_io(cfg.get('in_path', cfg.get('inp_path')), cfg.get('in_dir', cfg.get('inp_dir')), cfg.get('out_path'),
                              cfg.get('out_dir'), config_file=os.path.join(suite_dir, yaml_name))[1]
     out = {'settings': rows, 'about': header, 'results': None, 'log': None, 'files': []}
     jname = cfg.get('pickle_out') or cfg.get('json_out')     # json_out: old key name
@@ -277,7 +285,8 @@ def collect_test(suite_dir, yaml_name, dashboard_dir=HERE):
             with open(jpath, 'rb') as fh:
                 data = pickle.load(fh)
             out['timings'] = data.get('timings')                       # the run's own timings
-            out['results'] = {k: v for k, v in data.items() if k != 'timings'}
+            out['inputs'] = (data.get('_run') or {}).get('inputs')     # charges, drops
+            out['results'] = {k: v for k, v in data.items() if k not in SKIP_KEYS}
         except (OSError, ValueError, pickle.UnpicklingError) as err:
             out['results_error'] = f'{type(err).__name__}: {err}'
     lname = cfg.get('logfile')

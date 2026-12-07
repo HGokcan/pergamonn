@@ -33,6 +33,12 @@ from pergamonn_utilities import paths as pth          # noqa: E402
 N_FAIL = 0
 
 
+# the run's own records in a results pickle, not input files: 'timings' holds the
+# benchmark table, '_run' what was read from every input file (charges, multiplicities,
+# the molecules that were dropped) -- pergamonn_utilities.mol_input.RUN_KEY
+SKIP_KEYS = ('timings', '_run')
+
+
 def check(ok, msg):
     global N_FAIL
     print(f'  {"PASS" if ok else "FAIL"} {msg}', flush=True)
@@ -46,22 +52,38 @@ def finite(x):
 
 def folders(name, cfg):
     """(input folder, output folder) of NAME.yaml, as every --calc resolves them."""
-    return pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+    return pth.resolve_io(cfg.get('in_path', cfg.get('inp_path')), cfg.get('in_dir', cfg.get('inp_dir')), cfg.get('out_path'),
                           cfg.get('out_dir'), config_file=os.path.abspath(f'{name}.yaml'))
 
 
-def input_counts(name, cfg):
-    """{file stem: number of SDF entries} of the inputs of a YAML."""
+def input_counts(name, cfg, run=None):
+    """{file stem: how many molecules the results should hold} for the inputs of a YAML.
+
+    An SDF holds one molecule per '$$$$'; an XYZ file holds exactly one. Molecules the run
+    dropped (the electron-parity check, an entry RDKit cannot read) are subtracted, from the
+    '_run' metadata of the pickle: a drop is reported and recorded, not silent, so the count
+    still has to add up.
+    """
     indir = folders(name, cfg)[0]
-    if cfg.get('in_sdf'):
+    named = cfg.get('in_mol') or cfg.get('in_sdf')          # in_sdf: the old name of in_mol
+    if named:
         files = [pth.input_file(indir, f.strip())
-                 for f in str(cfg.get('in_sdf', '')).split(',') if f.strip()]
+                 for f in (named if isinstance(named, list) else str(named).split(','))
+                 if str(f).strip()]
     else:
-        files = sorted(glob.glob(os.path.join(indir, '*.sdf')))
+        files = (sorted(glob.glob(os.path.join(indir, '*.sdf')))
+                 or sorted(glob.glob(os.path.join(indir, '*.xyz'))))
+    dropped = {f: len(v.get('dropped') or [])
+               for f, v in ((run or {}).get('inputs') or {}).items()}
     out = {}
     for f in files:
-        with open(f) as fh:
-            out[os.path.splitext(os.path.basename(f))[0]] = sum(1 for l in fh if l.strip() == '$$$$')
+        base = os.path.basename(f)
+        if base.lower().endswith('.xyz'):
+            n = 1
+        else:
+            with open(f) as fh:
+                n = sum(1 for l in fh if l.strip() == '$$$$')
+        out[os.path.splitext(base)[0]] = n - dropped.get(base, 0)
     return out
 
 
@@ -72,14 +94,16 @@ def load(name):
                         cfg.get('pickle_out') or cfg.get('json_out', ''))
     if not os.path.isfile(path):
         check(False, f'{name}: results file {path} not found')
-        return cfg, None
+        return cfg, None, {}
     with open(path, 'rb') as fh:
         data = pickle.load(fh)
-    return cfg, {k: v for k, v in data.items() if k != 'timings'}      # timings: not an input file
+    # timings and _run are the run's own records, not input files
+    return (cfg, {k: v for k, v in data.items() if k not in SKIP_KEYS},
+            data.get('_run') or {})
 
 
-def common(name, cfg, data):
-    counts = input_counts(name, cfg)
+def common(name, cfg, data, run=None):
+    counts = input_counts(name, cfg, run)
     for stem, n in counts.items():
         got = len(data.get(stem, {}))
         check(got == n, f'{name}: {stem}: {got}/{n} input molecules in the results (nothing dropped)')
@@ -174,10 +198,10 @@ def main():
     fn = {'instant': instant, 'opt': opt, 'pes': pes}[a.calc]
     for name in a.tests:
         print(name)
-        cfg, data = load(name)
+        cfg, data, run = load(name)
         if data is None:
             continue
-        common(name, cfg, data)
+        common(name, cfg, data, run)
         fn(name, cfg, data)
     print(f'SUMMARY: {len(a.tests)} test(s) checked, {N_FAIL} failed check(s)')
     sys.exit(1 if N_FAIL else 0)

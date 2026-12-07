@@ -5,7 +5,7 @@
 
 # ---- input ------------------------------------------------------------------------------------
 protein_pdb: tyk2_protein.pdb   # the protein, used as it is (NH3+/COO- or ACE/NME
-                             #   termini). Taken from the input folder (inp_path/inp_dir,
+                             #   termini). Taken from the input folder (in_path/in_dir,
                              #   you run from. default: none
 in_sdf: tyk2_ligands.sdf  # its ligands / poses, with hydrogens (3 here: one pocket sphere
                              #   over all three, the same residues for each). default: none

@@ -30,7 +30,7 @@ def main(names):
         model = cfg.get('model_name', 'aimnet2-2025') + (
             f':{cfg.get("model_no", 0)}' if cfg.get('ensemble') is False else '')
         # pickle_out is the results file; json_out is its old key name
-        outdir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+        outdir = pth.resolve_io(cfg.get('in_path', cfg.get('inp_path')), cfg.get('in_dir', cfg.get('inp_dir')), cfg.get('out_path'),
                                 cfg.get('out_dir'),
                                 config_file=os.path.abspath(f'{name}.yaml'))[1]
         path = os.path.join(outdir, cfg.get('pickle_out') or cfg.get('json_out', ''))

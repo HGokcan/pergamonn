@@ -70,6 +70,12 @@ KEYS_FULL = ('E_L_cpcm_hartrees', 'E_L_local_min_cpcm_hartrees', 'E_desolvation_
 N_FAIL = 0
 
 
+# the run's own records in a results pickle, not input files: 'timings' holds the
+# benchmark table, '_run' what was read from every input file (charges, multiplicities,
+# the molecules that were dropped) -- pergamonn_utilities.mol_input.RUN_KEY
+SKIP_KEYS = ('timings', '_run')
+
+
 def zero_if_nan(x):
     """NaN (no cofactor in the JSON) counts as zero in the sums below."""
     return 0 if x is None or (isinstance(x, float) and np.isnan(x)) else x
@@ -105,7 +111,7 @@ def load(name, quick):
                                f'binding_{name}.yaml first (bash test_binding.sh)')
     with open(s.picklefile, 'rb') as fh:
         js = pickle.load(fh)
-    js = {k: v for k, v in js.items() if k != 'timings'}       # timings: not a protein
+    js = {k: v for k, v in js.items() if k not in SKIP_KEYS}   # not proteins
     print(f'\n[{name}] checking {os.path.relpath(s.picklefile, HERE)}', flush=True)
     return js, s
 
@@ -125,7 +131,7 @@ def run(name, quick):
     print(f'\n[{name}] {time.time() - t0:.0f} s, output {os.path.relpath(s.savedir, HERE)}', flush=True)
     with open(s.picklefile, 'rb') as fh:
         js = pickle.load(fh)
-    drop = lambda d: {k: v for k, v in d.items() if k != 'timings'}   # timings: not a protein
+    drop = lambda d: {k: v for k, v in d.items() if k not in SKIP_KEYS}   # not proteins
     return drop(res), drop(js), s
 
 

@@ -1,0 +1,15 @@
+# PERGAMONN --calc instant test: EXPECTED ERROR: a multi-frame XYZ file
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# One XYZ file holds one molecule. RDKit refuses a multi-frame XYZ outright (it reads neither
+# the first frame nor all of them), and in_charges is keyed by file name, so a file with
+# several frames has no way to say which charge belongs to which: the run stops and asks for
+# one structure per file.
+in_dir: bad_inputs
+in_mol: two_frames.xyz
+model: aimnet
+model_name: aimnet2-2025
+device: 'cpu'
+logfile: expect_error_two_frames.log
+pickle_out: expect_error_two_frames.pkl
+overwrite_pickle: True

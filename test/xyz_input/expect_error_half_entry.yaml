@@ -1,0 +1,15 @@
+# PERGAMONN --calc instant test: EXPECTED ERROR: an in_charges entry with half the values
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# A charge and a multiplicity are given together or not at all, in every source. in_charges
+# exists for no other purpose, so an entry that gives one of them is a typo worth stopping
+# for rather than something to fill in from the defaults.
+in_dir: bad_inputs
+in_mol: water.xyz
+in_charges: half_entry.yaml
+model: aimnet
+model_name: aimnet2-2025
+device: 'cpu'
+logfile: expect_error_half_entry.log
+pickle_out: expect_error_half_entry.pkl
+overwrite_pickle: True

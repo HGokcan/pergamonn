@@ -1,0 +1,18 @@
+# PERGAMONN --calc lcse test: EXPECTED ERROR: XYZ input
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# --calc lcse needs the bonds the file states. It generates conformers from the molecular
+# graph, finds the rotatable torsions to hold the input pose, and keys unique ligands by
+# canonical isomeric SMILES -- all of which need bond orders and stereochemistry. The bonds
+# of an XYZ file would be perceived from the coordinates, and a perception mistake there
+# would change a strain energy quietly instead of loudly, so the run stops and asks for SDF.
+# (--calc binding refuses XYZ for the same reason; --calc instant, opt and pes accept it.)
+# a folder of its own: an XYZ next to the ligand SDFs would make every other test of
+# this suite warn that the folder holds both formats
+in_dir: input_xyz
+in_mol: water.xyz
+model_name: b973c
+device: 'cpu'
+logfile: expect_error_xyz_input.log
+pickle_out: expect_error_xyz_input.pkl
+overwrite_pickle: True

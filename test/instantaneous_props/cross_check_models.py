@@ -54,6 +54,12 @@ TOL_HARTREE = 2.0e-6                 # 0.0013 kcal/mol
 FAILS = []
 
 
+# the run's own records in a results pickle, not input files: 'timings' holds the
+# benchmark table, '_run' what was read from every input file (charges, multiplicities,
+# the molecules that were dropped) -- pergamonn_utilities.mol_input.RUN_KEY
+SKIP_KEYS = ('timings', '_run')
+
+
 def check(ok, text):
     print(f'  {"PASS" if ok else "FAIL"}  {text}', flush=True)
     if not ok:
@@ -63,7 +69,8 @@ def check(ok, text):
 def molecules(indir):
     """{file stem: [(atomic numbers, coordinates, charge)]} of every SDF of the input folder."""
     out = {}
-    for path in sorted(glob.glob(os.path.join(indir, '*.sdf'))):
+    for path in (sorted(glob.glob(os.path.join(indir, '*.sdf')))
+                 or sorted(glob.glob(os.path.join(indir, '*.xyz')))):
         mols = []
         for m in Chem.SDMolSupplier(path, removeHs=False, sanitize=True):
             if m is None:
@@ -78,7 +85,7 @@ def molecules(indir):
 def pergamonn_energies(name):
     """{file stem: [energy in hartree]} and the label, from the pickle of <name>.yaml."""
     cfg = yaml.safe_load(open(os.path.join(HERE, f'{name}.yaml'))) or {}
-    indir, outdir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'),
+    indir, outdir = pth.resolve_io(cfg.get('in_path', cfg.get('inp_path')), cfg.get('in_dir', cfg.get('inp_dir')),
                                    cfg.get('out_path'), cfg.get('out_dir'),
                                    config_file=os.path.join(HERE, f'{name}.yaml'))
     path = os.path.join(outdir, cfg.get('pickle_out') or 'pergamonn_instantaneous_results.pkl')
@@ -86,7 +93,7 @@ def pergamonn_energies(name):
         raise FileNotFoundError(f'{os.path.relpath(path, HERE)} not found: run '
                                 f'{name}.yaml first (bash test_instant.sh)')
     with open(path, 'rb') as fh:
-        data = {k: v for k, v in pickle.load(fh).items() if k != 'timings'}
+        data = {k: v for k, v in pickle.load(fh).items() if k not in SKIP_KEYS}
     out, label = {}, None
     for stem, mols in data.items():
         es = []

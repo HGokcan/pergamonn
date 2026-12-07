@@ -71,6 +71,12 @@ KEYS_BLOCK = ('ligand_charge', 'pocket_charge', 'n_atoms', 'models', 'long_range
 N_FAIL = 0
 
 
+# the run's own records in a results pickle, not input files: 'timings' holds the
+# benchmark table, '_run' what was read from every input file (charges, multiplicities,
+# the molecules that were dropped) -- pergamonn_utilities.mol_input.RUN_KEY
+SKIP_KEYS = ('timings', '_run')
+
+
 def check(ok, text):
     global N_FAIL
     print(f'  {"PASS" if ok else "FAIL"}  {text}', flush=True)
@@ -86,7 +92,7 @@ def config(quick):
 
 
 def drop(res):
-    return {k: v for k, v in res.items() if k != 'timings'}      # timings: not a protein
+    return {k: v for k, v in res.items() if k not in SKIP_KEYS}  # not proteins
 
 
 def load(quick):

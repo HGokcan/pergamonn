@@ -47,12 +47,14 @@ LINE="==========================================================================
 # terminal and in the log
 HASHES="#################################################################################"
 
-ALL_SUITES="units mlip_models qbc instantaneous_props solvation local_optimization restrained_optimization pes_scan_1d pes_scan_2d lcse mm_pocket binding score"
+ALL_SUITES="units batching xyz_input mlip_models qbc instantaneous_props solvation local_optimization restrained_optimization pes_scan_1d pes_scan_2d lcse mm_pocket binding score"
 # runner script and log of each suite (plain functions: macOS ships bash 3.2, which has
 # no associative arrays)
 runner_of() {
   case "$1" in
     units)                   echo test_units.sh ;;
+    batching)                echo test_batching.sh ;;
+    xyz_input)               echo test_xyz.sh ;;
     mlip_models)             echo test_mlip.sh ;;
     qbc)                     echo test_qbc.sh ;;
     instantaneous_props)     echo test_instant.sh ;;

@@ -33,6 +33,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FAILS = []
 
 
+# the run's own records in a results pickle, not input files: 'timings' holds the
+# benchmark table, '_run' what was read from every input file (charges, multiplicities,
+# the molecules that were dropped) -- pergamonn_utilities.mol_input.RUN_KEY
+SKIP_KEYS = ('timings', '_run')
+
+
 def check(ok, msg):
     print(('  PASS ' if ok else '  FAIL ') + msg)
     if not ok:
@@ -50,19 +56,21 @@ def n_entries(path):
 
 def out_folder(name, cfg):
     """The output folder of <name>.yaml, as every --calc resolves it."""
-    return pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+    return pth.resolve_io(cfg.get('in_path', cfg.get('inp_path')), cfg.get('in_dir', cfg.get('inp_dir')), cfg.get('out_path'),
                           cfg.get('out_dir'),
                           config_file=os.path.join(HERE, f'{name}.yaml'))[1]
 
 
 def check_test(name, cfg):
-    indir, savedir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+    indir, savedir = pth.resolve_io(cfg.get('in_path', cfg.get('inp_path')), cfg.get('in_dir', cfg.get('inp_dir')), cfg.get('out_path'),
                                     cfg.get('out_dir'),
                                     config_file=os.path.join(HERE, f'{name}.yaml'))
     with open(os.path.join(savedir, _results_name(cfg)), 'rb') as fh:
         data = pickle.load(fh)
-    data = {k: v for k, v in data.items() if k != 'timings'}        # timings: not an input file
-    files = [f.strip() for f in str(cfg['in_sdf']).split(',')]
+    data = {k: v for k, v in data.items() if k not in SKIP_KEYS}    # not input files
+    named = cfg.get('in_mol') or cfg.get('in_sdf')      # in_sdf: the old name of in_mol
+    files = [str(f).strip() for f in (named if isinstance(named, list)
+                                      else str(named).split(','))]
     lcse_type = str(cfg.get('lcse_type', 'global')).lower()
     print(f'{name} (lcse_type {lcse_type})')
     for f in files:

@@ -26,7 +26,7 @@
 #   restrain_tol_deg: 0.01          -> largest allowed deviation of the held torsions
 #   batchsize_atoms: automatic      -> atoms per model call (CPU: 1024 x RAM in GB)
 #
-# Paths: the inputs come from inp_path/inp_dir (default: input_files next to this YAML);
+# Paths: the inputs come from in_path/in_dir (default: input_files next to this YAML);
 # every output -- the results pickle, the log and the structures -- goes into
 # out_path/out_dir (default: the stem of this YAML next to it).
 # Run from this folder:

@@ -1,0 +1,6 @@
+# charge and multiplicity of every XYZ file that needs them: an XYZ carries neither, and
+# PergamoNN never guesses a charge. Every entry gives BOTH values; half an entry is an error.
+# Files this table does not name fall back to their comment line, then to charge 0 / mult 1
+# (water.xyz below is covered, acetate.xyz too; ethanol.xyz is left to its comment line).
+acetate.xyz: {charge: -1, mult: 1}
+water.xyz:   {charge: 0,  mult: 1}

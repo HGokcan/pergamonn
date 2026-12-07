@@ -1,0 +1,2 @@
+# an in_charges entry with a charge and no multiplicity: an error, on purpose
+water.xyz: {charge: 0}

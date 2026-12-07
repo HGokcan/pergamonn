@@ -46,6 +46,12 @@ from pergamonn_utilities.units import HARTREE2KCAL
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+# the run's own records in a results pickle, not input files: 'timings' holds the
+# benchmark table, '_run' what was read from every input file (charges, multiplicities,
+# the molecules that were dropped) -- pergamonn_utilities.mol_input.RUN_KEY
+SKIP_KEYS = ('timings', '_run')
+
+
 def read_sdf(path):
     """{title: ((n,3) coordinates, (n,) heavy-atom mask)} from a V2000 SDF (no RDKit needed)."""
     out, lines, i = {}, open(path).read().split('\n'), 0
@@ -114,8 +120,8 @@ def compare_pair(test_dir, name, tol_e, tol_r, kind='restrained'):
         return None, 'not compared: missing ' + ', '.join(os.path.relpath(p, test_dir) for p in missing)
     with open(bj, 'rb') as fb, open(aj, 'rb') as fa:
         b, a = pickle.load(fb), pickle.load(fa)
-    b = {k: v for k, v in b.items() if k != 'timings'}                 # timings: not an input file
-    a = {k: v for k, v in a.items() if k != 'timings'}
+    b = {k: v for k, v in b.items() if k not in SKIP_KEYS}             # not input files
+    a = {k: v for k, v in a.items() if k not in SKIP_KEYS}
     rows, cache = [], {}
     for stem in sorted(set(b) | set(a)):
         for title in list(dict.fromkeys(list(b.get(stem, {})) + list(a.get(stem, {})))):

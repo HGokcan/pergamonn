@@ -1,0 +1,49 @@
+# PERGAMONN --calc opt test: XYZ input, local (full) optimization
+# Model: aimnet2-2025 (the gas ensemble, the default), batched FIRE optimizer
+# results per molecule: E_aimnet2_2025_gas_hartrees, Converged_*, fmax_*_eV_per_A
+# Structures (in the output folder): <input stem>_local_min.xyz, extended XYZ (name, charge,
+#   mult, E_hartree, fmax and Converged on the comment line)
+# check_results.py: every molecule converged with fmax <= 0.003 eV/A
+#
+# --calc opt needs a molecular graph (the output structures, and the torsions when restrain is
+# on), and an XYZ states no bonds, so they are perceived from the coordinates:
+#   closed shell   DetermineBonds with the charge that was given, which validates it: a charge
+#                  the geometry cannot support stops the run instead of giving a wrong energy
+#   open shell     connectivity only; MMFF is skipped and automatic torsion detection is
+#                  refused (restrain_dih indices are unaffected)
+# Every molecule of every input file goes into the same optimizer calls, grouped by size.
+#
+# Run from this folder:
+#   python ../../pergamonn.py --calc opt --config opt_xyz.yaml
+
+# --- input ---
+# in_path / in_dir: the input folder; default: input_files next to this YAML (every *.sdf,
+# else every *.xyz). This test: three XYZ files, all closed shell.
+# in_charges: charge + mult per file (XYZ input only); default none
+in_charges: charges.yaml
+
+# --- model ---
+model: aimnet            # NNP family: aimnet or ani; default aimnet
+model_name: aimnet2-2025  # model of mlip_models/registry.yaml; default aimnet2-2025
+device: 'cpu'             # cpu, gpu, cuda or cuda:N; default cpu
+ensemble: True            # the gas ensemble; default True
+engine: batched           # batched (the FIRE optimizer) or ase; default batched
+                          # this test: batched -- engine: ase reads the input file itself and
+                          # reads SDF only, so it refuses XYZ when restrain is on
+
+# --- what to optimize ---
+# restrained (torsions held) or local (everything free); default True
+restrain: False  # this test: a full local optimization, so no graph is needed for torsions
+# convergence; defaults 0.003 eV/A and 0.002 eV/A
+fmax: 0.003   # this test: the defaults
+frms: 0.002
+# steps per report and reports; defaults 50 and 20 (1000 steps at most)
+opt_steps: 50
+max_iter: 20
+# bond / clash check of every optimized structure; default True
+check_structures: True  # this test: the default
+
+# --- output ---
+logfile: opt_xyz.log
+pickle_out: opt_xyz.pkl
+overwrite_pickle: True

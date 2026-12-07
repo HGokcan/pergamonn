@@ -57,6 +57,12 @@ TOL_RMSD = 0.1                # A, heavy atoms
 FAILS = []
 
 
+# the run's own records in a results pickle, not input files: 'timings' holds the
+# benchmark table, '_run' what was read from every input file (charges, multiplicities,
+# the molecules that were dropped) -- pergamonn_utilities.mol_input.RUN_KEY
+SKIP_KEYS = ('timings', '_run')
+
+
 def check(ok, text):
     print(f'  {"PASS" if ok else "FAIL"}  {text}', flush=True)
     if not ok:
@@ -85,7 +91,7 @@ def rmsd_heavy(numbers, a, b):
 
 def settings_of(name):
     cfg = yaml.safe_load(open(os.path.join(HERE, f'{name}.yaml'))) or {}
-    indir, outdir = pth.resolve_io(cfg.get('inp_path'), cfg.get('inp_dir'), cfg.get('out_path'),
+    indir, outdir = pth.resolve_io(cfg.get('in_path', cfg.get('inp_path')), cfg.get('in_dir', cfg.get('inp_dir')), cfg.get('out_path'),
                                    cfg.get('out_dir'),
                                    config_file=os.path.join(HERE, f'{name}.yaml'))
     return cfg, indir, outdir
@@ -99,7 +105,7 @@ def pergamonn_results(name):
         raise FileNotFoundError(f'{os.path.relpath(path, HERE)} not found: run {name}.yaml '
                                 f'first (bash test_local_opt.sh)')
     with open(path, 'rb') as fh:
-        data = {k: v for k, v in pickle.load(fh).items() if k != 'timings'}
+        data = {k: v for k, v in pickle.load(fh).items() if k not in SKIP_KEYS}
     label = None
     for mols in data.values():
         for d in mols.values():

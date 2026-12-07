@@ -1,0 +1,14 @@
+# PERGAMONN --calc instant test: EXPECTED ERROR: charge in the config file without mult
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# The same rule as in_charges, for the config keys: with XYZ input a charge and a
+# multiplicity are given together or not at all.
+in_dir: bad_inputs
+in_mol: water.xyz
+charge: -1          # and no mult: the run stops
+model: aimnet
+model_name: aimnet2-2025
+device: 'cpu'
+logfile: expect_error_charge_without_mult.log
+pickle_out: expect_error_charge_without_mult.pkl
+overwrite_pickle: True
