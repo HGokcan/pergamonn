@@ -85,6 +85,11 @@ class MolInputError(ValueError):
     """Anything wrong with the input files, their format, or their charge / multiplicity."""
 
 
+def names(items, limit=NAME_LIMIT):
+    """'a, b, c' or 'a, b, c and 4 more' - a public alias of _names, for the calculations."""
+    return _names(items, limit)
+
+
 def _names(items, limit=NAME_LIMIT):
     """'a, b, c' or 'a, b, c and 4 more' - warnings stay readable with 200 files."""
     items = list(items)

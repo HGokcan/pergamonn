@@ -53,11 +53,13 @@ PARTS = {
         ('write structures', 'pergamonn_opt_tools.calc_instantaneous:calc_instantaneous.write_structures'),
     ],
     'opt': [
-        ('per input file', 'pergamonn_opt_tools.calc_optimization:calc_optimization.process_file'),
+        ('optimizations (every molecule)',
+         'pergamonn_opt_tools.calc_optimization:calc_optimization.optimize'),
         ('restrained minimization (ASE)',
          'pergamonn_opt_tools.restrained_min_performer:perform_restrained_minimization.minimize'),
         ('local minimization (ASE)', 'pergamonn_opt_tools.calc_optimization:calc_optimization._run_ase_local'),
         ('write structures', 'pergamonn_opt_tools.calc_optimization:calc_optimization._finish_structures'),
+        ('one optimizer call', 'pergamonn_opt_tools.calc_optimization:calc_optimization._optimize_bucket'),
     ],
     'pes': [
         ('per input file', 'pergamonn_opt_tools.calc_pes:calc_pes.process_file'),

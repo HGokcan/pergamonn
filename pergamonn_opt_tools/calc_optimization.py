@@ -110,6 +110,11 @@ BOOL_KEYS = ('overwrite_pickle', 'egas', 'esol', 'ensemble', 'do_qbc', 'restrain
              'keep_aselogs', 'check_structures')
 
 
+# a bucket's largest molecule is at most this many times its smallest, so the padding of an
+# optimizer call is bounded by how much the sizes inside it differ (calc_optimization._buckets)
+BUCKET_RATIO = 2.0
+
+
 class OptSettingsError(ValueError):
     """Invalid or inconsistent settings for an optimization."""
 
@@ -576,20 +581,17 @@ class calc_optimization:
                 raise OptSettingsError(
                     'engine: ase reads the input file itself and reads SDF only, so a '
                     'restrained optimization of XYZ input needs engine: batched (the default)')
-            by_file = {}
-            for rec in molecules:
-                by_file.setdefault(rec.path, []).append(rec)
+            # one optimization for the whole run: the molecules of every input file go into
+            # the same calls, grouped by size (optimize / _buckets). The results are grouped
+            # back by input file, so the pickle keeps the shape it has always had.
+            per_model = self.optimize(molecules)
+            per_mol = self._assemble(molecules, per_model)
 
             results, n_not_conv = {}, 0
-            for path in s.inpfiles:
-                recs = by_file.get(path)
-                if not recs:
-                    continue
-                print(f'\nprocessing {path}', flush=True)
-                file_res = self.process_file(path, recs)
-                results[Path(path).stem] = file_res
-                n_not_conv += sum(1 for d in file_res.values()
-                                  for k, v in d.items() if k.startswith('Converged_') and not v)
+            for rec, d in zip(molecules, per_mol):
+                results.setdefault(rec.stem, {})[rec.key] = d
+                n_not_conv += sum(1 for k, v in d.items()
+                                  if k.startswith('Converged_') and not v)
             results[mi.RUN_KEY] = mi.run_metadata(s.inpfiles, s.input_fmt, molecules, dropped)
 
             timings = benchmark.finish()
@@ -664,18 +666,29 @@ class calc_optimization:
         return cfg
 
     # ------------------------------------------------------------------
-    def _restraint_lists(self, path, mols):
-        """Per-molecule index lists (None for unreadable molecules) and per-molecule errors."""
+    def _restraint_lists(self, molecules):
+        """Index lists and errors, one entry per molecule of the whole run.
+
+        The lists are numbered within their own molecule, so they do not care how the
+        molecules are grouped into optimizer calls. rotor_source: openeye is the one source
+        that reads a file instead of a molecule, so it is called once per input file and its
+        answers are put back in run order.
+        """
         s = self.settings
-        n = len(mols)
+        n = len(molecules)
+        mols = [r.mol for r in molecules]
         errors = [None] * n
         if s.restraint_indices is not None:
             lists = [list(s.restraint_indices) if m is not None else None for m in mols]
         elif s.rotor_source == 'openeye':
-            oe = rs.oe_torsions(path)
-            if len(oe) != n:
-                raise RuntimeError(f'OpenEye read {len(oe)} molecules from {path}, RDKit {n}')
-            lists = [oe[i] if m is not None else None for i, m in enumerate(mols)]
+            lists = [None] * n
+            for path, idx in self._by_file(molecules).items():
+                oe = rs.oe_torsions(path)
+                if len(oe) != len(idx):
+                    raise RuntimeError(f'OpenEye read {len(oe)} molecules from {path}, '
+                                       f'RDKit {len(idx)}')
+                for j, i in enumerate(idx):
+                    lists[i] = oe[j] if mols[i] is not None else None
         else:
             lists = [rs.rdkit_torsions(m) if m is not None else None for m in mols]
         for i, (m, l) in enumerate(zip(mols, lists)):
@@ -685,23 +698,39 @@ class calc_optimization:
                     errors[i], lists[i] = err, None
         return lists, errors
 
-    def process_file(self, path, molecules):
-        """Optimize the molecules of one input file.
+    @staticmethod
+    def _by_file(molecules):
+        """{input file: run-wide indices of its molecules}, in file order."""
+        out = {}
+        for i, rec in enumerate(molecules):
+            out.setdefault(rec.path, []).append(i)
+        return out
 
-        molecules: the pergamonn_utilities.mol_input.Molecule records of this file. They were
-        read and checked in run(), so their charge and multiplicity are settled here: for an
-        XYZ molecule the charge is the one that was given, not one read back from perceived
-        formal charges, which an open-shell molecule does not have.
+    def optimize(self, molecules):
+        """Optimize every molecule of the run, one optimizer call per size bucket per model.
+
+        molecules: the pergamonn_utilities.mol_input.Molecule records of the whole run, in
+        file order; they were read and checked in run(), so their charge and multiplicity are
+        settled here (an XYZ molecule keeps the charge that was given for it, which is not
+        the sum of its formal charges when the bonds are connectivity only).
+
+        This used to be process_file(path): one optimizer call per input file, so a run over
+        500 single-molecule XYZ files meant 500 optimizations of one molecule each and the
+        batched optimizer had nothing to batch. The molecules of every file now go into the
+        same calls, grouped by size (see _buckets).
+
+        Returns [(role, label, res)] with res a run-wide list, one entry per molecule.
         """
         s = self.settings
         mols = [r.mol for r in molecules]
-        keys = [r.key for r in molecules]
+        labels = [f'{r.stem}:{r.key}' for r in molecules]   # keys repeat between files
         errors = [None] * len(mols)
 
         lists = None
         if s.restrain:
-            lists, rerr = self._restraint_lists(path, mols)
+            lists, rerr = self._restraint_lists(molecules)
             errors = [e or r for e, r in zip(errors, rerr)]
+        self._lists = lists
         self._mults = mults = [r.mult for r in molecules]
         self._charges = charges = [r.charge for r in molecules]
 
@@ -720,68 +749,137 @@ class calc_optimization:
                               if mults[i] != 1 else None) for i, e in enumerate(elem)]
             for i, e in enumerate(elem):
                 if e and errors[i] is None:
-                    print(f'@ WARNING: {keys[i]}: {e}; not optimized', flush=True)
+                    print(f'@ WARNING: {labels[i]}: {e}; not optimized', flush=True)
             errs = [errors[i] or elem[i] for i in range(len(mols))]
-            if [i for i in range(len(mols)) if errors[i] is None] and all(elem[i] for i in range(len(mols)) if errors[i] is None):
-                _msg = (f'@ ERROR: no molecule of {os.path.basename(path)} can be computed with model '
-                        f'{model_file} (unsupported elements, charge or multiplicity; see the warnings above)')
+            left = [i for i in range(len(mols)) if errors[i] is None]
+            if left and all(elem[i] for i in left):
+                _msg = (f'@ ERROR: no molecule of this run can be computed with model '
+                        f'{model_file} (unsupported elements, charge or multiplicity; see the '
+                        f'warnings above)')
                 print(_msg, flush=True)
                 if sys.stdout is not sys.__stdout__:
                     print(_msg, file=sys.__stdout__, flush=True)
                 sys.exit(1)
-            if use_ase and s.restrain:
-                res = self._run_ase(path, mols, keys, errs, engrad_fn, suffix)
-            elif use_ase:
-                res = self._run_ase_local(path, mols, errs, engrad_fn, suffix)
+            if use_ase:
+                res = self._run_ase_by_file(molecules, errs, engrad_fn, suffix)
             else:
-                res = self._run_batched(path, mols, errs, lists, engrad_fn, suffix)
+                res = self._run_batched(molecules, errs, lists, engrad_fn, suffix)
+            self._report_failures(molecules, res)
             per_model.append((role, label, res))
+        return per_model
 
-        return self._assemble(mols, keys, lists, per_model)
+    def _buckets(self, mols, ok):
+        """Run-wide indices grouped so every optimizer call is padded to its own width.
+
+        padding_coords pads a call to its largest molecule, so one big molecule among many
+        small ones would pad every small one up to its size. Sorting by atom count and
+        starting a new bucket when the largest molecule would be more than BUCKET_RATIO times
+        the smallest keeps that waste bounded. Molecules of a similar size - a single SDF of
+        conformers, say - stay in one bucket, exactly as before, and the optimizer still
+        splits a bucket into model calls by batchsize_atoms.
+        """
+        out, cur = [], []
+        for i in sorted(ok, key=lambda k: mols[k].GetNumAtoms()):
+            n = mols[i].GetNumAtoms()
+            if cur and n > BUCKET_RATIO * mols[cur[0]].GetNumAtoms():
+                out.append(cur)
+                cur = []
+            cur.append(i)
+        return out + ([cur] if cur else [])
+
+    def _report_failures(self, molecules, res):
+        """Name the molecules that did not converge or failed.
+
+        The optimizer reports counts over its batch, which is the whole run now, so the names
+        would otherwise only be in the results pickle.
+        """
+        nc = [f'{m.stem}:{m.key}' for m, r in zip(molecules, res)
+              if r.get('error') is None and r.get('positions') is not None
+              and not r.get('converged')]
+        bad = [f'{m.stem}:{m.key} ({r["error"]})' for m, r in zip(molecules, res)
+               if r.get('error')]
+        if nc:
+            print(f'  not converged: {mi.names(nc)}', flush=True)
+        if bad:
+            print(f'  failed: {mi.names(bad)}', flush=True)
 
     # ------------------------------------------------------------------
-    def _run_batched(self, path, mols, errors, lists, engrad_fn, suffix):
-        """Batched optimization of the readable molecules with one model."""
-        s = self.settings
-        engine = 'ANI' if s.model == 'ani' else 'AIMNET'
-        n = len(mols)
-        res = [dict(error=errors[i]) for i in range(n)]
-        ok = [i for i in range(n) if errors[i] is None]
-        if ok:
-            coord = padding_coords([[tuple(p) for p in mols[i].GetConformer().GetPositions()]
-                                    for i in ok], 0.0)
-            numbers = padding_species([[a.GetAtomicNum() for a in mols[i].GetAtoms()] for i in ok],
-                                      -1 if engine == 'ANI' else 0)
-            charge = [self._charges[i] for i in ok]
-            natoms = [mols[i].GetNumAtoms() for i in ok]
-            restr = None
-            if s.restrain:
-                pos = torch.as_tensor(np.asarray(coord), dtype=torch.float64,
-                                      device=next(engrad_fn.parameters()).device)
-                restr = rs.RestraintSet(s.restraint_kind, [lists[i] or [] for i in ok], pos,
-                                        s.restraint_k)
-            from pergamonn_opt_tools.batched_optimizer import BatchOptimizer
-            opt = BatchOptimizer(engrad_fn, coord, numbers, charge, natoms,
-                                 mult=[self._mults[i] for i in ok],
-                                 fmax=s.fmax, frms=s.frms,
-                                 max_steps=s.max_iter * s.opt_steps, report_every=s.opt_steps,
-                                 batchsize_atoms=s.batchsize_atoms, restraints=restr,
-                                 restraint_tol=s.restraint_tol if s.restrain else 0.0,
-                                 max_rounds=s.restrain_max_rounds)
-            out = opt.run()
-            for j, i in enumerate(ok):
-                r = res[i]
-                r['positions'] = out['positions'][j, :natoms[j]]
-                r['energy'] = out['energy_hartree'][j]
-                r['fmax'] = out['fmax_eV_per_A'][j]
-                r['converged'] = bool(out['converged'][j])
-                r['error'] = out['errors'][j]
-                if s.restrain:
-                    r['targets'] = restr.targets_for_report(j)
-        self._finish_structures(path, mols, res, suffix)
+    def _run_batched(self, molecules, errors, lists, engrad_fn, suffix):
+        """Batched optimization of every readable molecule of the run with one model.
+
+        One optimizer call per size bucket (_buckets), over the molecules of every input
+        file; the structures are then written per input file, so what lands on disk does not
+        depend on how the molecules were grouped.
+        """
+        mols = [r.mol for r in molecules]
+        res = [dict(error=errors[i]) for i in range(len(mols))]
+        ok = [i for i in range(len(mols)) if errors[i] is None]
+        for bucket in self._buckets(mols, ok):
+            self._optimize_bucket(mols, bucket, res, lists, engrad_fn)
+        self._write_by_file(molecules, res, suffix)
         return res
 
-    def _run_ase_local(self, path, mols, errors, engrad_fn, suffix):
+    def _optimize_bucket(self, mols, bucket, res, lists, engrad_fn):
+        """One BatchOptimizer call over the molecules of one bucket; fills res in place."""
+        s = self.settings
+        engine = 'ANI' if s.model == 'ani' else 'AIMNET'
+        coord = padding_coords([[tuple(p) for p in mols[i].GetConformer().GetPositions()]
+                                for i in bucket], 0.0)
+        numbers = padding_species([[a.GetAtomicNum() for a in mols[i].GetAtoms()] for i in bucket],
+                                  -1 if engine == 'ANI' else 0)
+        charge = [self._charges[i] for i in bucket]
+        natoms = [mols[i].GetNumAtoms() for i in bucket]
+        restr = None
+        if s.restrain:
+            pos = torch.as_tensor(np.asarray(coord), dtype=torch.float64,
+                                  device=next(engrad_fn.parameters()).device)
+            restr = rs.RestraintSet(s.restraint_kind, [lists[i] or [] for i in bucket], pos,
+                                    s.restraint_k)
+        from pergamonn_opt_tools.batched_optimizer import BatchOptimizer
+        opt = BatchOptimizer(engrad_fn, coord, numbers, charge, natoms,
+                             mult=[self._mults[i] for i in bucket],
+                             fmax=s.fmax, frms=s.frms,
+                             max_steps=s.max_iter * s.opt_steps, report_every=s.opt_steps,
+                             batchsize_atoms=s.batchsize_atoms, restraints=restr,
+                             restraint_tol=s.restraint_tol if s.restrain else 0.0,
+                             max_rounds=s.restrain_max_rounds)
+        out = opt.run()
+        for j, i in enumerate(bucket):
+            r = res[i]
+            r['positions'] = out['positions'][j, :natoms[j]]
+            r['energy'] = out['energy_hartree'][j]
+            r['fmax'] = out['fmax_eV_per_A'][j]
+            r['converged'] = bool(out['converged'][j])
+            r['error'] = out['errors'][j]
+            if s.restrain:
+                r['targets'] = restr.targets_for_report(j)
+
+    def _write_by_file(self, molecules, res, suffix):
+        """The output structures, one file per input file, whatever the buckets were."""
+        for path, idx in self._by_file(molecules).items():
+            self._finish_structures(path, [molecules[i].mol for i in idx],
+                                    [res[i] for i in idx], suffix, idx)
+
+    def _run_ase_by_file(self, molecules, errors, engrad_fn, suffix):
+        """The ASE routes, per input file, with the results put back in run order.
+
+        ASE optimizes one Atoms object at a time, and the restrained route hands the input
+        file to restrained_min_performer, which reads it itself: neither can be batched, so
+        the ASE engine keeps the per-file shape it has always had.
+        """
+        s = self.settings
+        res = [None] * len(molecules)
+        for path, idx in self._by_file(molecules).items():
+            mols = [molecules[i].mol for i in idx]
+            keys = [molecules[i].key for i in idx]
+            errs = [errors[i] for i in idx]
+            out = (self._run_ase(path, mols, keys, errs, engrad_fn, suffix, idx) if s.restrain
+                   else self._run_ase_local(path, mols, errs, engrad_fn, suffix, idx))
+            for j, i in enumerate(idx):
+                res[i] = out[j]
+        return res
+
+    def _run_ase_local(self, path, mols, errors, engrad_fn, suffix, idx=None):
         """Local (unrestrained) optimization with ASE (LBFGS or BFGS, ase_optimizer), one
         molecule at a time, with an
         ASE calculator around the same model wrapper as the batched engine. Convergence is on
@@ -792,6 +890,7 @@ class calc_optimization:
         from pergamonn_mlip.spin import rdkit_multiplicity
         s = self.settings
         Optimizer, opt_name = ase_optimizer(s.ase_optimizer)
+        idx = list(range(len(mols))) if idx is None else idx
         res = [dict(error=errors[i]) for i in range(len(mols))]
         max_steps = s.max_iter * s.opt_steps
         for i, m in enumerate(mols):
@@ -799,8 +898,8 @@ class calc_optimization:
                 continue
             atoms = Atoms(numbers=[a.GetAtomicNum() for a in m.GetAtoms()],
                           positions=m.GetConformer().GetPositions())
-            calc = EnGradASE(engrad_fn, self._charges[i])
-            calc.set_mult(self._mults[i])
+            calc = EnGradASE(engrad_fn, self._charges[idx[i]])
+            calc.set_mult(self._mults[idx[i]])
             atoms.calc = calc
             logfile = None
             if s.keep_aselogs:
@@ -820,11 +919,11 @@ class calc_optimization:
             except Exception as err:                       # noqa: BLE001 (kept per molecule)
                 res[i]['error'] = f'ASE local optimization failed: {type(err).__name__}: {err}'
                 print(f'@ WARNING: {_label(m, i)}: {res[i]["error"]}', flush=True)
-        self._finish_structures(path, mols, res, suffix)
+        self._finish_structures(path, mols, res, suffix, idx)
         return res
 
     # ------------------------------------------------------------------
-    def _run_ase(self, path, mols, keys, errors, engrad_fn, suffix):
+    def _run_ase(self, path, mols, keys, errors, engrad_fn, suffix, idx=None):
         """Restrained optimization with ASE (exact FixInternals constraints), one molecule at a
         time, with an ASE calculator around the same model wrapper as the batched engine."""
         s = self.settings
@@ -867,7 +966,7 @@ class calc_optimization:
         return res
 
     # ------------------------------------------------------------------
-    def _finish_structures(self, path, mols, res, suffix):
+    def _finish_structures(self, path, mols, res, suffix, idx=None):
         """Restraint deviations, structure checks, and the output structures (batched engine).
 
         The output keeps the format of the input: an SDF in, an SDF out; an XYZ in, extended
@@ -875,9 +974,10 @@ class calc_optimization:
         file had stated them would claim more than is known).
         """
         s = self.settings
+        idx = list(range(len(mols))) if idx is None else idx
         tail = '_restrained_min' if s.restrain else '_local_min'
         if s.input_fmt == 'xyz':
-            return self._finish_xyz(path, mols, res, suffix, tail)
+            return self._finish_xyz(path, mols, res, suffix, tail, idx)
         from rdkit import Chem
         from rdkit.Geometry import Point3D
         out_sdf = os.path.join(s.min_dir, f'{Path(path).stem}{tail}{suffix}.sdf')
@@ -896,18 +996,22 @@ class calc_optimization:
                         mol.SetProp(k, str(v))
                 w.write(mol)
 
-    def _finish_xyz(self, path, mols, res, suffix, tail):
-        """<stem><tail>.xyz: the optimized structures as extended XYZ, one frame each."""
+    def _finish_xyz(self, path, mols, res, suffix, tail, idx):
+        """<stem><tail>.xyz: the optimized structures as extended XYZ, one frame each.
+
+        idx: the run-wide index of every molecule given, so the charge and the multiplicity
+        come from the run's own lists and not from where a molecule sits inside this file.
+        """
         s = self.settings
         out = os.path.join(s.min_dir, f'{Path(path).stem}{tail}{suffix}.xyz')
         frames = []
-        for i, (m, r) in enumerate(zip(mols, res)):
+        for (m, r, k) in zip(mols, res, idx):
             if m is None:
                 continue
             xyz = (r['positions'] if r.get('positions') is not None
                    else m.GetConformer().GetPositions())
-            scalars = {'name': m.GetProp('_Name') if m.HasProp('_Name') else f'mol_{i}',
-                       'charge': self._charges[i], 'mult': self._mults[i]}
+            scalars = {'name': m.GetProp('_Name') if m.HasProp('_Name') else f'mol_{k}',
+                       'charge': self._charges[k], 'mult': self._mults[k]}
             for key, value in (('E_hartree', r.get('energy')),
                                ('fmax_eV_per_A', r.get('fmax')),
                                ('Converged', r.get('converged', False)),
@@ -917,11 +1021,13 @@ class calc_optimization:
             frames.append(([a.GetAtomicNum() for a in m.GetAtoms()], xyz, scalars, ()))
         mi.write_xyz_frames(out, frames)
 
-    def _assemble(self, mols, keys, lists, per_model):
-        """Per-molecule dictionaries in a fixed key order."""
+    def _assemble(self, molecules, per_model):
+        """One dictionary per molecule of the run, in a fixed key order, in run order."""
         s = self.settings
-        out = {}
-        for i, key in enumerate(keys):
+        mols = [r.mol for r in molecules]
+        lists = self._lists
+        out = []
+        for i in range(len(molecules)):
             d = {}
             for _, label, res in per_model:
                 d[f'E_{label}_hartrees'] = _clean(res[i].get('energy', np.nan))
@@ -959,7 +1065,7 @@ class calc_optimization:
             for _, label, res in per_model:
                 if res[i].get('error'):
                     d[f'error_{label}'] = res[i]['error']
-            out[key] = d
+            out.append(d)
         return out
 
     def _valid(self, mol, positions):
