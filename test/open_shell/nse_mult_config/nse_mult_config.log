@@ -1,0 +1,124 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+┴┘└┘└─┘ ┴ ┴ ┴┘└┘┴ ┴ ┴┘└┘└─┘└─┘└─┘└─┘  ┴  ┴└─└─┘┴  └─┘┴└─ ┴ ┴└─┘└─┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/bad_inputs
+input files                    : ['no_marker.sdf']                                 
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-nse (AIMNet2-NSE, wB97M-D3, gas phase, open-shell (radicals; uses the spin multiplicity); mean of 4 members: aimnet2nse_wb97m_0.pt, aimnet2nse_wb97m_1.pt, aimnet2nse_wb97m_2.pt, aimnet2nse_wb97m_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else mult: 2, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_mult_config
+output pickle                  : nse_mult_config.pkl                               
+log file                       : nse_mult_config.log                               
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:52:17 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else mult: 2, else 1
+bonds                          : from the files                                    
+
+@ WARNING: mult: 2 of the config file is used for 1 molecule(s) whose file states no multiplicity: no_marker.sdf:radical_no_marker
+
+  molecule                 file                      charge  source         mult  source       
+  radical_no_marker        no_marker.sdf                  0  file              2  config       
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_mult_config/nse_mult_config.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.061       0.061       0.061        2.8
+properties (every molecule)       1       2.123       0.000       2.123        0.0
+  model load                      1       2.098       2.098       2.098       96.0
+  single points (batched)         1       0.025       0.025       0.025        1.1
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.184                  100.0
+whole run                                 2.184                              100.0
+
+total run time: 2.18 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

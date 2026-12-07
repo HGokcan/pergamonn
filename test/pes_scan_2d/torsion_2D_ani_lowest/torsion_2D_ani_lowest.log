@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['ani2x_gas: ani2x (ANI-2x ensemble (torchani built-in), wB97X/6-31G(d), gas phase; torchani built-in)']
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 do qbc                         : False                                             
 scan                           : 2D, 144 grid points                               
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 150 (12 values, periodic)', 'dihedral [6, 7, 9, 4]: -180 .. 150 (12 values, periodic)']
@@ -54,7 +54,7 @@ log file                       : torsion_2D_ani_lowest.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:28:17 CET                           
+date                           : 2026-12-08 00:10:08 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -73,9 +73,27 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  12695                    hexafluoroacetone.sdf          0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
 
 ---------------------------------------------------------------------------------
 
@@ -86,14 +104,14 @@ processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_2d/input_fil
 === ani2x_gas (ani2x): 1 molecule(s) x 144 point(s), start: lowest ===
 
 independent starts: 144 optimization(s)
-Batch FIRE optimization of 144 molecule(s), padded to 10 atoms, at 20:28:19
+Batch FIRE optimization of 144 molecule(s), padded to 10 atoms, at 00:10:09
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 144 molecule(s), at most 5000 steps
   constrained step    50  converged    1/144  max fmax(active) 0.17627      7.5 s
-  constrained step   100  converged  140/144  max fmax(active) 0.00727     11.5 s
+  constrained step   100  converged  140/144  max fmax(active) 0.00727     11.4 s
   constrained step   109  converged  144/144  max fmax(active) 0.00000     11.5 s
-Finished at 20:28:30: 144/144 converged, 0 failed, 11.7 s
+Finished at 00:10:21: 144/144 converged, 0 failed, 11.6 s
 
 sweep 1/3: outward from the lowest point, 12 wave(s)
   4 optimization(s): 4 converged, 0 failed
@@ -121,19 +139,20 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                                 calls     total s      self s      mean s   % of run
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                           1      24.439       0.176      24.439        0.7
-  model load                             2       0.297       0.297       0.148        1.2
-  MMFF pre-optimization                145       0.850       0.850       0.006        3.4
-  scan: independent points               1      12.424       0.008      12.424        0.0
-    optimization (batched)              13      23.100       0.910       1.777        3.6
-      model calls in the optimizer     888      22.190      22.190       0.025       88.1
-  scan: relaxed sweeps                   1      11.436       0.009      11.436        0.0
-plots                                    1       0.739       0.739       0.739        2.9
+read inputs                              1       0.058       0.058       0.058        0.2
+per input file                           1      24.036       0.047      24.036        0.2
+  model load                             2       0.215       0.215       0.108        0.9
+  MMFF pre-optimization                145       0.812       0.812       0.006        3.3
+  scan: independent points               1      12.373       0.008      12.373        0.0
+    optimization (batched)              13      22.945       0.888       1.765        3.6
+      model calls in the optimizer     888      22.056      22.056       0.025       89.2
+  scan: relaxed sweeps                   1      11.331       0.009      11.331        0.0
+plots                                    1       0.631       0.631       0.631        2.5
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                          25.178                  100.0
-whole run                                       25.178                              100.0
+timed parts (self)                                          24.725                  100.0
+whole run                                       24.725                              100.0
 
-total run time: 25.18 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 24.73 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

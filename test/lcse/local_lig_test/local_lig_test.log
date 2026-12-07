@@ -25,7 +25,7 @@ input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test
 input files                    : ['lig_test.sdf']                                  
 model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
 LCSE type                      : local: bound - local minimum of the bound pose    
 bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
@@ -44,7 +44,7 @@ log file                       : local_lig_test.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:32:36 CET                           
+date                           : 2026-12-08 00:14:23 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -63,7 +63,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -74,30 +74,30 @@ pyyaml                         : 6.0.3
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/lig_test.sdf
 
 === bound structures: 4 ligand(s), rotatable heavy-atom torsions held ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:32:36
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 00:14:23
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 4 molecule(s), at most 10000 steps
-  constrained step    50  converged    0/4  max fmax(active) 0.04476      2.9 s
+  constrained step    50  converged    0/4  max fmax(active) 0.04476      2.8 s
   constrained step   100  converged    0/4  max fmax(active) 0.02961      5.7 s
-  constrained step   150  converged    2/4  max fmax(active) 0.09303      8.0 s
-  constrained step   200  converged    3/4  max fmax(active) 0.00199      9.3 s
-  constrained step   238  converged    4/4  max fmax(active) 0.00000     10.2 s
-Finished at 20:32:47: 4/4 converged, 0 failed, 10.3 s
+  constrained step   150  converged    2/4  max fmax(active) 0.09303      7.9 s
+  constrained step   200  converged    3/4  max fmax(active) 0.00199      9.2 s
+  constrained step   238  converged    4/4  max fmax(active) 0.00000     10.1 s
+Finished at 00:14:33: 4/4 converged, 0 failed, 10.2 s
 
 === local minima: unrestrained minimization of the bound structures ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:32:47
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 00:14:33
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
-  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.7 s
+  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.6 s
   step    100  converged    0  active    4  failed   0  max fmax(active) 0.00544      5.3 s
-  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.1 s
-  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.5 s
-  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.6 s
-  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.6 s
-  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.7 s
-  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.7 s
-  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     13.0 s
-Finished at 20:33:00: 4/4 converged, 0 failed, 13.0 s
+  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.0 s
+  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.4 s
+  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.5 s
+  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.5 s
+  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.5 s
+  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.6 s
+  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     12.8 s
+Finished at 00:14:46: 4/4 converged, 0 failed, 12.9 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/local_lig_test/local_lig_test.pkl
 
@@ -109,16 +109,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-model load                             1       0.067       0.067       0.067        0.3
-per input file                         1      23.342       0.023      23.342        0.1
-  optimization (batched)               2      23.318       0.950      11.659        4.1
-    model calls in the optimizer     652      22.368      22.368       0.034       95.5
+model load                             1       0.066       0.066       0.066        0.3
+per input file                         1      23.044       0.015      23.044        0.1
+  optimization (batched)               2      23.028       0.942      11.514        4.1
+    model calls in the optimizer     652      22.086      22.086       0.034       95.6
   write structures                     1       0.001       0.001       0.001        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                        23.409                  100.0
-whole run                                     23.409                              100.0
+timed parts (self)                                        23.110                  100.0
+whole run                                     23.110                              100.0
 
-total run time: 23.41 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 23.11 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

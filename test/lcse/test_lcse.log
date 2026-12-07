@@ -1,6 +1,6 @@
 =================================================================================
 PERGAMONN LCSE (ligand conformational strain energy) tests
-date          : 2026-11-30 20:28:56 CET
+date          : 2026-12-08 00:10:46 CET
 host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
 test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse
 pergamonn     : pergamonn
@@ -26,8 +26,14 @@ step          : self_test_lcse.py
   PASS lcse_type: fast: lcse_type must be 'global' or 'local', got 'fast'
   PASS conformer_engine: obabel: conformer_engine must be 'rdkit' or 'omega', got 'obabel'
   PASS nconf_max: 0: nconf_max must be >= 1
-  PASS model_name: xyz: model_name must be one of ['b973c']
-  PASS missing input: input file(s) not found: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/no_such_file.sdf
+  PASS model_name: xyz: model_name 'xyz' is not a model of mlip_models/registry.yaml (unknown model 'xyz'; available: aimnet2-2025, b973c, wb97m, aimnet2-nse, mace-off24, mace-omol-0, b973c_cpcm, b973c_cpcm_nb, aimnet2-pd, ani2x)
+  PASS model_name: aimnet2-2025 (a gas model): --calc lcse needs a CPCM model: a ligand strain energy is the energy of the input pose above the global minimum, both in implicit solvent, so a gas-phase model computes a different quantity under the same name. 'aimnet2-2025' is a gas model. The CPCM models of the registry are: b973c_cpcm, b973c_cpcm_nb, aimnet2-pd. If 'aimnet2-2025' really is a CPCM model that this version does not know as one, set cpcm_model: True
+  PASS model_name: mace-off24 (a gas model): --calc lcse needs a CPCM model: a ligand strain energy is the energy of the input pose above the global minimum, both in implicit solvent, so a gas-phase model computes a different quantity under the same name. 'mace-off24' is a gas model. The CPCM models of the registry are: b973c_cpcm, b973c_cpcm_nb, aimnet2-pd. If 'mace-off24' really is a CPCM model that this version does not know as one, set cpcm_model: True
+  PASS missing input: input file(s) not found in /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files: no_such_file.sdf
+  PASS the gas-model error names the CPCM models of the registry and cpcm_model: True
+  PASS cpcm_model: True: the gas model is accepted and used (aimnet2-2025)
+  PASS cpcm_model: True: the log records that the claim came from the config file
+  PASS a registry CPCM model is accepted without cpcm_model and without a warning
 2. structure and stereo checks
   PASS NTM_2B7N_B_1002: input passes the bond / clash check
   PASS NTM_3C2O_A_300: input passes the bond / clash check
@@ -48,6 +54,17 @@ step          : self_test_lcse.py
   PASS without purge settings nothing is removed and all converge
 5. properties
   PASS smiles in properties (O=C([O-])c1cccnc1C(=O)[O-]), no NPR1/NPR2
+6. open-shell input is dropped
+  PASS both molecules are written with M  RAD
+  PASS both molecules keep an entry in the results: ['methyl_radical', 'methylene_triplet']
+  PASS methyl_radical: the entry carries the reason (--calc lcse does not support open-shell molecules (multipl...)
+  PASS methyl_radical: no LCSE is reported
+  PASS methyl_radical: the drop is a warning in the log
+  PASS methylene_triplet: the entry carries the reason (--calc lcse does not support open-shell molecules (multipl...)
+  PASS methylene_triplet: no LCSE is reported
+  PASS methylene_triplet: the drop is a warning in the log
+  PASS nothing is optimized when every molecule is dropped
+  PASS the triplet also reports that its multiplicity was assumed from the radicals
 
 ALL PASSED
 result        : PASS (exit code 0, 1 s)
@@ -66,11 +83,11 @@ nconf_max: 50  # this test: 50, a small number since this is a test (the default
 pickle_out: bad_inputs_local.pkl  # this test: named after the test
 logfile: bad_inputs_local.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:28:58
-result        : PASS (exit code 0, 9 s, ligands computed 1/3, with errors 2)
+started       : 00:10:48
+result        : PASS (exit code 0, 8 s, ligands computed 1/3, with errors 2)
 --- terminal output / errors ---
-[20:28:59] ERROR: Cannot convert '  x' to unsigned int on line 4
-[20:28:59] ERROR: moving to the beginning of the next molecule
+[00:10:48] ERROR: Cannot convert '  x' to unsigned int on line 4
+[00:10:48] ERROR: moving to the beginning of the next molecule
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/bad_inputs_local/bad_inputs_local.log ---
     (previous line repeated 1 more times)
 =================================================================================
@@ -98,7 +115,7 @@ input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test
 input files                    : ['bad_inputs.sdf']                                
 model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
 LCSE type                      : local: bound - local minimum of the bound pose    
 bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
@@ -116,7 +133,7 @@ log file                       : bad_inputs_local.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:28:59 CET                           
+date                           : 2026-12-08 00:10:48 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -135,7 +152,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -146,26 +163,26 @@ processing /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/bad_
 @ WARNING: molecule 2 (title '') is stored as 'mol_2'
 
 === bound structures: 1 ligand(s), rotatable heavy-atom torsions held ===
-Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 20:28:59
+Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 00:10:48
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 1 molecule(s), at most 10000 steps
   constrained step    50  converged    0/1  max fmax(active) 0.01615      0.9 s
   constrained step   100  converged    0/1  max fmax(active) 0.00108      1.7 s
   constrained step   150  converged    0/1  max fmax(active) 0.00084      2.6 s
-  constrained step   200  converged    0/1  max fmax(active) 0.00041      3.5 s
+  constrained step   200  converged    0/1  max fmax(active) 0.00041      3.4 s
   constrained step   250  converged    0/1  max fmax(active) 0.00051      4.3 s
   constrained step   273  converged    1/1  max fmax(active) 0.00000      4.7 s
-Finished at 20:29:04: 1/1 converged, 0 failed, 4.7 s
+Finished at 00:10:53: 1/1 converged, 0 failed, 4.7 s
 
 === local minima: unrestrained minimization of the bound structures ===
-Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 20:29:04
+Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 00:10:53
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   step     50  converged    0  active    1  failed   0  max fmax(active) 0.03854      0.8 s
   step    100  converged    0  active    1  failed   0  max fmax(active) 0.00187      1.6 s
-  step    150  converged    0  active    1  failed   0  max fmax(active) 0.00078      2.5 s
+  step    150  converged    0  active    1  failed   0  max fmax(active) 0.00078      2.4 s
   step    177  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.9 s
-Finished at 20:29:07: 1/1 converged, 0 failed, 2.9 s
+Finished at 00:10:56: 1/1 converged, 0 failed, 2.9 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/bad_inputs_local/bad_inputs_local.pkl
 @ WARNING: 2 ligand(s) have errors (see "errors" in the results)
@@ -178,16 +195,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-model load                             1       0.067       0.067       0.067        0.9
-per input file                         1       7.670       0.016       7.670        0.2
-  optimization (batched)               2       7.653       0.299       3.827        3.9
-    model calls in the optimizer     452       7.354       7.354       0.016       95.1
+model load                             1       0.070       0.070       0.070        0.9
+per input file                         1       7.612       0.011       7.612        0.1
+  optimization (batched)               2       7.600       0.296       3.800        3.9
+    model calls in the optimizer     452       7.304       7.304       0.016       95.1
   write structures                     1       0.001       0.001       0.001        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                         7.736                  100.0
-whole run                                      7.736                              100.0
+timed parts (self)                                         7.682                  100.0
+whole run                                      7.682                              100.0
 
-total run time: 7.74 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 7.68 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 --- output files ---
@@ -195,6 +212,25 @@ total run time: 7.74 s   (stage times are a timeline and add up to the run; part
   bad_inputs_lcse_local_min.sdf
   bad_inputs_local.log
   bad_inputs_local.pkl
+
+=================================================================================
+TEST: expect_error_gas_model_name.yaml
+step          : expect_error_gas_model_name.yaml
+command       : pergamonn --calc lcse --config expect_error_gas_model_name.yaml
+--- settings (expect_error_gas_model_name.yaml, comment lines removed) ---
+in_mol: lig_test.sdf  # this test: the four bound ligands of the suite; never read, the run stops first
+model_name: aimnet2-2025  # this test: a gas-phase model of the registry: not allowed for LCSE
+device: 'cpu'  # this test: CPU (runs on a laptop)
+logfile: expect_error_gas_model_name.log  # this test: named after the test
+pickle_out: expect_error_gas_model_name.pkl  # this test: named after the test (never written)
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
+started       : 00:10:56
+result        : PASS (expected error; exit code 1: @ ERROR: --calc lcse needs a CPCM model: a ligand strain energy is the energy of the input pose above the global minimum, both in implicit solvent, so a gas-phase model computes a different quantity under the same name. 'aimnet2-2025' is a gas model. The CPCM models of the registry are: b973c_cpcm, b973c_cpcm_nb, aimnet2-pd. If 'aimnet2-2025' really is a CPCM model that this version does not know as one, set cpcm_model: True)
+--- terminal output / errors ---
+@ ERROR: --calc lcse needs a CPCM model: a ligand strain energy is the energy of the input pose above the global minimum, both in implicit solvent, so a gas-phase model computes a different quantity under the same name. 'aimnet2-2025' is a gas model. The CPCM models of the registry are: b973c_cpcm, b973c_cpcm_nb, aimnet2-pd. If 'aimnet2-2025' really is a CPCM model that this version does not know as one, set cpcm_model: True
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/expect_error_gas_model_name/expect_error_gas_model_name.log ---
+(not found)
+--- output files ---
 
 =================================================================================
 TEST: expect_error_lcse_type.yaml
@@ -210,7 +246,7 @@ nconf_max: 50  # this test: 50, a small number since this is a test (the default
 pickle_out: expect_error_lcse_type.pkl  # this test: named after the test
 logfile: expect_error_lcse_type.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:29:07
+started       : 00:10:57
 result        : PASS (expected error; exit code 1: @ ERROR: lcse_type must be 'global' or 'local', got 'fast')
 --- terminal output / errors ---
 @ ERROR: lcse_type must be 'global' or 'local', got 'fast'
@@ -232,11 +268,31 @@ nconf_max: 50  # this test: 50, a small number since this is a test (the default
 pickle_out: expect_error_missing_input.pkl  # this test: named after the test
 logfile: expect_error_missing_input.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:29:08
-result        : PASS (expected error; exit code 1: @ ERROR: input file(s) not found: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/no_such_file.sdf)
+started       : 00:10:58
+result        : PASS (expected error; exit code 1: @ ERROR: input file(s) not found in /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files: no_such_file.sdf)
 --- terminal output / errors ---
-@ ERROR: input file(s) not found: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/no_such_file.sdf
+@ ERROR: input file(s) not found in /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files: no_such_file.sdf
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/expect_error_missing_input/expect_error_missing_input.log ---
+(not found)
+--- output files ---
+
+=================================================================================
+TEST: expect_error_xyz_input.yaml
+step          : expect_error_xyz_input.yaml
+command       : pergamonn --calc lcse --config expect_error_xyz_input.yaml
+--- settings (expect_error_xyz_input.yaml, comment lines removed) ---
+in_dir: input_xyz
+in_mol: water.xyz
+model_name: b973c
+device: 'cpu'
+logfile: expect_error_xyz_input.log
+pickle_out: expect_error_xyz_input.pkl
+overwrite_pickle: True
+started       : 00:10:58
+result        : PASS (expected error; exit code 1: @ ERROR: --calc lcse cannot read XYZ input: it needs the bonds of the file (conformer generation, rotatable-bond detection and the stereochemistry key), and the bonds of an XYZ file would be perceived from the coordinates. --calc lcse reads SDF)
+--- terminal output / errors ---
+@ ERROR: --calc lcse cannot read XYZ input: it needs the bonds of the file (conformer generation, rotatable-bond detection and the stereochemistry key), and the bonds of an XYZ file would be perceived from the coordinates. --calc lcse reads SDF
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/expect_error_xyz_input/expect_error_xyz_input.log ---
 (not found)
 --- output files ---
 
@@ -258,8 +314,8 @@ nconf_max: 50  # this test: 50, a small number since this is a test (the default
 pickle_out: expect_warning_gas_model.pkl  # this test: named after the test
 logfile: expect_warning_gas_model.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:29:09
-result        : PASS (exit code 0, 25 s, ligands computed 4/4, with errors 0; solvent-model warning printed)
+started       : 00:10:59
+result        : PASS (exit code 0, 24 s, ligands computed 4/4, with errors 0; solvent-model warning printed)
 --- terminal output / errors ---
 (none)
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/expect_warning_gas_model/expect_warning_gas_model.log ---
@@ -289,7 +345,7 @@ input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test
 input files                    : ['lig_test.sdf']                                  
 model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
 LCSE type                      : local: bound - local minimum of the bound pose    
 bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
@@ -307,7 +363,7 @@ log file                       : expect_warning_gas_model.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:29:10 CET                           
+date                           : 2026-12-08 00:10:59 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -326,7 +382,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -339,7 +395,7 @@ pyyaml                         : 6.0.3
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/lig_test.sdf
 
 === bound structures: 4 ligand(s), rotatable heavy-atom torsions held ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:29:10
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 00:10:59
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 4 molecule(s), at most 10000 steps
@@ -348,21 +404,21 @@ Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:29:10
   constrained step   150  converged    2/4  max fmax(active) 0.09303      7.9 s
   constrained step   200  converged    3/4  max fmax(active) 0.00199      9.2 s
   constrained step   238  converged    4/4  max fmax(active) 0.00000     10.1 s
-Finished at 20:29:21: 4/4 converged, 0 failed, 10.2 s
+Finished at 00:11:10: 4/4 converged, 0 failed, 10.2 s
 
 === local minima: unrestrained minimization of the bound structures ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:29:21
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 00:11:10
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
-  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.6 s
-  step    100  converged    0  active    4  failed   0  max fmax(active) 0.00544      5.3 s
-  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.0 s
-  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.4 s
-  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.5 s
-  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.5 s
-  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.5 s
-  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.6 s
-  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     12.8 s
-Finished at 20:29:33: 4/4 converged, 0 failed, 12.9 s
+  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.7 s
+  step    100  converged    0  active    4  failed   0  max fmax(active) 0.00544      5.4 s
+  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.1 s
+  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.5 s
+  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.6 s
+  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.6 s
+  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.7 s
+  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.7 s
+  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     13.0 s
+Finished at 00:11:23: 4/4 converged, 0 failed, 13.0 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/expect_warning_gas_model/expect_warning_gas_model.pkl
 
@@ -375,15 +431,15 @@ time is part of that row: only the self column may be added up, never total s.
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
 model load                             1       0.066       0.066       0.066        0.3
-per input file                         1      23.049       0.017      23.049        0.1
-  optimization (batched)               2      23.031       0.939      11.515        4.1
-    model calls in the optimizer     652      22.092      22.092       0.034       95.6
+per input file                         1      23.222       0.015      23.222        0.1
+  optimization (batched)               2      23.206       0.952      11.603        4.1
+    model calls in the optimizer     652      22.255      22.255       0.034       95.6
   write structures                     1       0.001       0.001       0.001        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                        23.115                  100.0
-whole run                                     23.115                              100.0
+timed parts (self)                                        23.288                  100.0
+whole run                                     23.288                              100.0
 
-total run time: 23.12 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 23.29 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 --- output files ---
@@ -410,8 +466,8 @@ keep_conformers: True  # this test: also write the stage-2 conformers, to check 
 pickle_out: global_rdkit_lig_test.pkl  # this test: named after the test
 logfile: global_rdkit_lig_test.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:29:34
-result        : PASS (exit code 0, 181 s, ligands computed 4/4, with errors 0)
+started       : 00:11:23
+result        : PASS (exit code 0, 179 s, ligands computed 4/4, with errors 0)
 --- terminal output / errors ---
 (none)
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/global_rdkit_lig_test/global_rdkit_lig_test.log ---
@@ -441,7 +497,7 @@ input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test
 input files                    : ['lig_test.sdf']                                  
 model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
 LCSE type                      : global: bound - global minimum (conformer search); local LCSE also reported
 bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
@@ -462,7 +518,7 @@ log file                       : global_rdkit_lig_test.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:29:34 CET                           
+date                           : 2026-12-08 00:11:23 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -481,7 +537,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -491,30 +547,30 @@ pyyaml                         : 6.0.3
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/lig_test.sdf
 
 === bound structures: 4 ligand(s), rotatable heavy-atom torsions held ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:29:35
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 00:11:24
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 4 molecule(s), at most 10000 steps
   constrained step    50  converged    0/4  max fmax(active) 0.04476      2.9 s
-  constrained step   100  converged    0/4  max fmax(active) 0.02961      5.7 s
-  constrained step   150  converged    2/4  max fmax(active) 0.09303      7.9 s
-  constrained step   200  converged    3/4  max fmax(active) 0.00199      9.3 s
-  constrained step   238  converged    4/4  max fmax(active) 0.00000     10.1 s
-Finished at 20:29:45: 4/4 converged, 0 failed, 10.2 s
+  constrained step   100  converged    0/4  max fmax(active) 0.02961      6.0 s
+  constrained step   150  converged    2/4  max fmax(active) 0.09303      8.2 s
+  constrained step   200  converged    3/4  max fmax(active) 0.00199      9.6 s
+  constrained step   238  converged    4/4  max fmax(active) 0.00000     10.5 s
+Finished at 00:11:34: 4/4 converged, 0 failed, 10.5 s
 
 === local minima: unrestrained minimization of the bound structures ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:29:45
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 00:11:34
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
-  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.6 s
-  step    100  converged    0  active    4  failed   0  max fmax(active) 0.00544      5.3 s
-  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.0 s
-  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.4 s
-  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.5 s
-  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.5 s
-  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.6 s
-  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.6 s
-  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     12.8 s
-Finished at 20:29:58: 4/4 converged, 0 failed, 12.9 s
+  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.7 s
+  step    100  converged    0  active    4  failed   0  max fmax(active) 0.00544      5.4 s
+  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.1 s
+  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.5 s
+  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.6 s
+  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.7 s
+  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.7 s
+  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.8 s
+  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     13.0 s
+Finished at 00:11:47: 4/4 converged, 0 failed, 13.1 s
 
 === global minima: 3 unique ligand(s) for 4 input structure(s) ===
   NTM_2B7N_B_1002: RDKit ETKDGv3: 2 conformer(s) after RMS 0.3 A pruning; 2 valid (bonds and stereochemistry)
@@ -522,33 +578,33 @@ Finished at 20:29:58: 4/4 converged, 0 failed, 12.9 s
   0HN_4DDK_A_401: RDKit ETKDGv3: 1 conformer(s) after RMS 0.3 A pruning; 1 valid (bonds and stereochemistry)
 
 --- stage 1: 45 structure(s) ---
-Batch FIRE optimization of 45 molecule(s), padded to 23 atoms, at 20:29:58
+Batch FIRE optimization of 45 molecule(s), padded to 23 atoms, at 00:11:47
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   early removal: forces below fmax 0.01 / frms 0.005 eV/A and more than 10.0 kcal/mol above the lowest conformer of the same molecule
-  step     50  converged    4  active   41  failed   0  purged    0  max fmax(active) 0.23861     24.9 s
-  step    100  converged    6  active   39  failed   0  purged    0  max fmax(active) 0.16866     49.3 s
-  step    150  converged    7  active   38  failed   0  purged    0  max fmax(active) 0.05525     72.5 s
-  step    200  converged   12  active   33  failed   0  purged    0  max fmax(active) 0.04181     95.1 s
-  step    250  converged   22  active   23  failed   0  purged    0  max fmax(active) 0.24347    112.0 s
-  step    300  converged   29  active   16  failed   0  purged    0  max fmax(active) 0.08507    124.0 s
-  step    350  converged   36  active    9  failed   0  purged    0  max fmax(active) 0.07536    131.4 s
-  step    400  converged   40  active    4  failed   0  purged    1  max fmax(active) 0.06523    136.5 s
-  step    450  converged   40  active    4  failed   0  purged    1  max fmax(active) 0.12658    139.5 s
-  step    500  converged   42  active    2  failed   0  purged    1  max fmax(active) 0.13105    141.9 s
-  step    550  converged   43  active    1  failed   0  purged    1  max fmax(active) 0.00814    143.3 s
-  step    572  converged   44  active    0  failed   0  purged    1  max fmax(active) 0.00000    143.8 s
-Finished at 20:32:22: 44/45 converged, 0 failed, 1 removed early (high energy), 144.3 s
+  step     50  converged    4  active   41  failed   0  purged    0  max fmax(active) 0.23861     24.8 s
+  step    100  converged    6  active   39  failed   0  purged    0  max fmax(active) 0.16866     49.2 s
+  step    150  converged    7  active   38  failed   0  purged    0  max fmax(active) 0.05525     72.2 s
+  step    200  converged   12  active   33  failed   0  purged    0  max fmax(active) 0.04181     94.3 s
+  step    250  converged   22  active   23  failed   0  purged    0  max fmax(active) 0.24347    111.0 s
+  step    300  converged   29  active   16  failed   0  purged    0  max fmax(active) 0.08507    122.7 s
+  step    350  converged   36  active    9  failed   0  purged    0  max fmax(active) 0.07536    130.0 s
+  step    400  converged   40  active    4  failed   0  purged    1  max fmax(active) 0.06523    135.0 s
+  step    450  converged   40  active    4  failed   0  purged    1  max fmax(active) 0.12658    137.9 s
+  step    500  converged   42  active    2  failed   0  purged    1  max fmax(active) 0.13105    140.3 s
+  step    550  converged   43  active    1  failed   0  purged    1  max fmax(active) 0.00814    141.6 s
+  step    572  converged   44  active    0  failed   0  purged    1  max fmax(active) 0.00000    142.1 s
+Finished at 00:14:10: 44/45 converged, 0 failed, 1 removed early (high energy), 142.7 s
 
 --- stage 2: 9 structure(s) within 5.0 kcal/mol ---
-Batch FIRE optimization of 9 molecule(s), padded to 23 atoms, at 20:32:22
+Batch FIRE optimization of 9 molecule(s), padded to 23 atoms, at 00:14:10
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   early removal: forces below fmax 0.001 / frms 0.005 eV/A and more than 3.0 kcal/mol above the lowest conformer of the same molecule
-  step     50  converged    4  active    5  failed   0  purged    0  max fmax(active) 0.00355      4.2 s
-  step    100  converged    6  active    3  failed   0  purged    0  max fmax(active) 0.00302      7.1 s
-  step    150  converged    6  active    3  failed   0  purged    0  max fmax(active) 0.00171      9.5 s
-  step    200  converged    8  active    1  failed   0  purged    0  max fmax(active) 0.00067     11.7 s
-  step    227  converged    9  active    0  failed   0  purged    0  max fmax(active) 0.00000     12.3 s
-Finished at 20:32:35: 9/9 converged, 0 failed, 0 removed early (high energy), 12.4 s
+  step     50  converged    4  active    5  failed   0  purged    0  max fmax(active) 0.00355      4.1 s
+  step    100  converged    6  active    3  failed   0  purged    0  max fmax(active) 0.00302      7.0 s
+  step    150  converged    6  active    3  failed   0  purged    0  max fmax(active) 0.00171      9.3 s
+  step    200  converged    8  active    1  failed   0  purged    0  max fmax(active) 0.00067     11.5 s
+  step    227  converged    9  active    0  failed   0  purged    0  max fmax(active) 0.00000     12.1 s
+Finished at 00:14:22: 9/9 converged, 0 failed, 0 removed early (high energy), 12.2 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/global_rdkit_lig_test/global_rdkit_lig_test.pkl
 
@@ -560,17 +616,17 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-model load                             1       0.066       0.066       0.066        0.0
-per input file                         1     179.914       0.030     179.914        0.0
-  optimization (batched)               4     179.840       1.145      44.960        0.6
-    model calls in the optimizer    1453     178.696     178.696       0.123       99.3
-  conformer generation                 3       0.042       0.042       0.014        0.0
+model load                             1       0.067       0.067       0.067        0.0
+per input file                         1     178.518       0.029     178.518        0.0
+  optimization (batched)               4     178.447       1.158      44.612        0.7
+    model calls in the optimizer    1453     177.288     177.288       0.122       99.3
+  conformer generation                 3       0.041       0.041       0.014        0.0
   write structures                     1       0.001       0.001       0.001        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                       179.980                  100.0
-whole run                                    179.980                              100.0
+timed parts (self)                                       178.584                  100.0
+whole run                                    178.584                              100.0
 
-total run time: 3m 00s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2m 59s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 --- output files ---
@@ -598,8 +654,8 @@ nconf_max: 50  # this test: 50, a small number since this is a test (the default
 pickle_out: local_lig_test.pkl  # this test: named after the test
 logfile: local_lig_test.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:32:35
-result        : PASS (exit code 0, 25 s, ligands computed 4/4, with errors 0)
+started       : 00:14:22
+result        : PASS (exit code 0, 24 s, ligands computed 4/4, with errors 0)
 --- terminal output / errors ---
 (none)
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/local_lig_test/local_lig_test.log ---
@@ -629,7 +685,7 @@ input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test
 input files                    : ['lig_test.sdf']                                  
 model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
 LCSE type                      : local: bound - local minimum of the bound pose    
 bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
@@ -647,7 +703,7 @@ log file                       : local_lig_test.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:32:36 CET                           
+date                           : 2026-12-08 00:14:23 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -666,7 +722,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -676,30 +732,30 @@ pyyaml                         : 6.0.3
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/lig_test.sdf
 
 === bound structures: 4 ligand(s), rotatable heavy-atom torsions held ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:32:36
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 00:14:23
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 4 molecule(s), at most 10000 steps
-  constrained step    50  converged    0/4  max fmax(active) 0.04476      2.9 s
+  constrained step    50  converged    0/4  max fmax(active) 0.04476      2.8 s
   constrained step   100  converged    0/4  max fmax(active) 0.02961      5.7 s
-  constrained step   150  converged    2/4  max fmax(active) 0.09303      8.0 s
-  constrained step   200  converged    3/4  max fmax(active) 0.00199      9.3 s
-  constrained step   238  converged    4/4  max fmax(active) 0.00000     10.2 s
-Finished at 20:32:47: 4/4 converged, 0 failed, 10.3 s
+  constrained step   150  converged    2/4  max fmax(active) 0.09303      7.9 s
+  constrained step   200  converged    3/4  max fmax(active) 0.00199      9.2 s
+  constrained step   238  converged    4/4  max fmax(active) 0.00000     10.1 s
+Finished at 00:14:33: 4/4 converged, 0 failed, 10.2 s
 
 === local minima: unrestrained minimization of the bound structures ===
-Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 20:32:47
+Batch FIRE optimization of 4 molecule(s), padded to 23 atoms, at 00:14:33
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
-  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.7 s
+  step     50  converged    0  active    4  failed   0  max fmax(active) 0.03874      2.6 s
   step    100  converged    0  active    4  failed   0  max fmax(active) 0.00544      5.3 s
-  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.1 s
-  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.5 s
-  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.6 s
-  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.6 s
-  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.7 s
-  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.7 s
-  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     13.0 s
-Finished at 20:33:00: 4/4 converged, 0 failed, 13.0 s
+  step    150  converged    2  active    2  failed   0  max fmax(active) 0.00403      7.0 s
+  step    200  converged    3  active    1  failed   0  max fmax(active) 0.00131      8.4 s
+  step    250  converged    3  active    1  failed   0  max fmax(active) 0.00078      9.5 s
+  step    300  converged    3  active    1  failed   0  max fmax(active) 0.00109     10.5 s
+  step    350  converged    3  active    1  failed   0  max fmax(active) 0.00152     11.5 s
+  step    400  converged    3  active    1  failed   0  max fmax(active) 0.00107     12.6 s
+  step    412  converged    4  active    0  failed   0  max fmax(active) 0.00000     12.8 s
+Finished at 00:14:46: 4/4 converged, 0 failed, 12.9 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/local_lig_test/local_lig_test.pkl
 
@@ -711,16 +767,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-model load                             1       0.067       0.067       0.067        0.3
-per input file                         1      23.342       0.023      23.342        0.1
-  optimization (batched)               2      23.318       0.950      11.659        4.1
-    model calls in the optimizer     652      22.368      22.368       0.034       95.5
+model load                             1       0.066       0.066       0.066        0.3
+per input file                         1      23.044       0.015      23.044        0.1
+  optimization (batched)               2      23.028       0.942      11.514        4.1
+    model calls in the optimizer     652      22.086      22.086       0.034       95.6
   write structures                     1       0.001       0.001       0.001        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                        23.409                  100.0
-whole run                                     23.409                              100.0
+timed parts (self)                                        23.110                  100.0
+whole run                                     23.110                              100.0
 
-total run time: 23.41 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 23.11 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 --- output files ---
@@ -809,16 +865,18 @@ local_lig_test (lcse_type local)
 SUMMARY: 4 test(s) checked, 0 failed check(s)
 result        : PASS (exit code 0) 4 test(s) checked, 0 failed check(s)
 =================================================================================
-SUMMARY (8/8 passed, 0 skipped, total 243 s)
+SUMMARY (10/10 passed, 0 skipped, total 239 s)
         time  computed  errors  test
 PASS      1s  -         -       self_test_lcse.py
-PASS      9s  1/3       2       bad_inputs_local.yaml
-PASS      1s  -         -       expect_error_lcse_type.yaml
-PASS      1s  -         -       expect_error_missing_input.yaml
-PASS     25s  4/4       0       expect_warning_gas_model.yaml
-PASS    181s  4/4       0       global_rdkit_lig_test.yaml
-PASS     25s  4/4       0       local_lig_test.yaml
+PASS      8s  1/3       2       bad_inputs_local.yaml
+PASS      1s  -         -       expect_error_gas_model_name.yaml
+PASS      0s  -         -       expect_error_lcse_type.yaml
+PASS      0s  -         -       expect_error_missing_input.yaml
+PASS      1s  -         -       expect_error_xyz_input.yaml
+PASS     24s  4/4       0       expect_warning_gas_model.yaml
+PASS    179s  4/4       0       global_rdkit_lig_test.yaml
+PASS     24s  4/4       0       local_lig_test.yaml
 PASS      0s  -         -       check_lcse_results.py
 
 full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/test_lcse.log
-dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (LCSE (ligand strain): 8/8 passed, 1 run(s) kept)
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (LCSE (ligand strain): 10/10 passed, 1 run(s) kept)

@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 ensemble                       : False                                             
 do qbc                         : False                                             
 optimization                   : restrained: selected bonds [[7, 8]]               
@@ -51,7 +51,7 @@ log file                       : nitrotyr_bond_m0.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:20:20 CET                           
+date                           : 2026-12-08 00:02:28 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -70,24 +70,40 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
 
+INPUTS
+---------------------------------------------------------------------------------
 
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/input_files/3nitrotyrosine.sdf
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  235719                   3nitrotyrosine.sdf             0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
 
 --- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
-Warp 1.19.0 initialized:
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
-Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 20:20:23
+     /Users/gokcan/Library/Caches/warp/1.20.0
+Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 00:02:31
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: bond, k = 50.0, tolerance 0.0001 A, up to 20 rounds
   step     50  converged    0  active    1  failed   0  max fmax(active) 0.04158      0.4 s
@@ -106,7 +122,7 @@ Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 20:20:23
   restraint round 3: max deviation 1.02e-04, 1 molecule(s) above tolerance
   step    308  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.7 s
   restraint round 4: max deviation 2.61e-05, 0 molecule(s) above tolerance
-Finished at 20:20:26: 1/1 converged, 0 failed, 2.7 s
+Finished at 00:02:33: 1/1 converged, 0 failed, 2.7 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/nitrotyr_bond_m0/nitrotyr_bond_m0.pkl
 
@@ -116,18 +132,20 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                               calls     total s      self s      mean s   % of run
---------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         1       4.618       0.008       4.618        0.2
-  model load                           1       1.944       1.944       1.944       42.1
-  optimization (batched)               1       2.664       0.075       2.664        1.6
-    model calls in the optimizer     309       2.589       2.589       0.008       56.1
-  write structures                     1       0.000       0.000       0.000        0.0
---------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                         4.618                  100.0
-whole run                                      4.618                              100.0
+part                                 calls     total s      self s      mean s   % of run
+----------------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                              1       0.007       0.007       0.007        0.1
+optimizations (every molecule)           1       4.635       0.000       4.635        0.0
+  model load                             1       1.973       1.973       1.973       42.5
+  one optimizer call                     1       2.661       0.000       2.661        0.0
+    optimization (batched)               1       2.661       0.074       2.661        1.6
+      model calls in the optimizer     309       2.587       2.587       0.008       55.7
+  write structures                       1       0.000       0.000       0.000        0.0
+----------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                           4.642                  100.0
+whole run                                        4.642                              100.0
 
-total run time: 4.62 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 4.64 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

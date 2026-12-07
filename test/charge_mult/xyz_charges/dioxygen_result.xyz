@@ -1,0 +1,4 @@
+2
+name=dioxygen charge=0 mult=3 E_aimnet2_nse_gas_hartrees=-150.40087325351976 Properties=species:S:1:pos:R:3:atomic_charges_aimnet2_nse_gas:R:1
+O       0.65681337     0.00000000     0.00000000     0.00000064
+O      -0.65681337     0.00000000     0.00000000     0.00000064

@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 ensemble                       : False                                             
 do qbc                         : False                                             
 optimization                   : local (full)                                      
@@ -49,7 +49,7 @@ log file                       : local_aimnet2_2025_m0_dir.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 21:52:48 CET                           
+date                           : 2026-12-07 23:53:33 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -68,48 +68,50 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
 
+INPUTS
+---------------------------------------------------------------------------------
 
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/3nitrotyrosine.sdf
+input format                   : SDF (3 file(s), 3 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  235719                   3nitrotyrosine.sdf             0  file              1  default      
+  ethanol                  ethanol.sdf                    0  file              1  default      
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 3                                                 
+molecules computed             : 3                                                 
+
+---------------------------------------------------------------------------------
+
+
 
 --- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
-Warp 1.19.0 initialized:
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
-Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 21:52:52
+     /Users/gokcan/Library/Caches/warp/1.20.0
+Batch FIRE optimization of 3 molecule(s), padded to 26 atoms, at 23:53:35
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     50  converged    0  active    1  failed   0  max fmax(active) 0.04123      0.5 s
-  step    100  converged    0  active    1  failed   0  max fmax(active) 0.06712      0.9 s
-  step    150  converged    0  active    1  failed   0  max fmax(active) 0.02957      1.3 s
-  step    200  converged    0  active    1  failed   0  max fmax(active) 0.00564      1.7 s
-  step    250  converged    0  active    1  failed   0  max fmax(active) 0.00990      2.1 s
-  step    286  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.4 s
-Finished at 21:52:54: 1/1 converged, 0 failed, 2.5 s
-
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/ethanol.sdf
-
---- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
-Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 21:52:54
-  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     50  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.2 s
-Finished at 21:52:54: 1/1 converged, 0 failed, 0.2 s
-
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/water.sdf
-
---- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
-Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 21:52:54
-  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     23  converged    1  active    0  failed   0  max fmax(active) 0.00000      0.1 s
-Finished at 21:52:54: 1/1 converged, 0 failed, 0.1 s
+  step     50  converged    2  active    1  failed   0  max fmax(active) 0.04123      0.5 s
+  step    100  converged    2  active    1  failed   0  max fmax(active) 0.06712      1.0 s
+  step    150  converged    2  active    1  failed   0  max fmax(active) 0.02957      1.4 s
+  step    200  converged    2  active    1  failed   0  max fmax(active) 0.00564      1.8 s
+  step    250  converged    2  active    1  failed   0  max fmax(active) 0.00990      2.2 s
+  step    286  converged    3  active    0  failed   0  max fmax(active) 0.00000      2.5 s
+Finished at 23:53:38: 3/3 converged, 0 failed, 2.6 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/local_aimnet2_2025_m0_dir/local_aimnet2_2025_m0_dir.pkl
 
@@ -119,18 +121,20 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                               calls     total s      self s      mean s   % of run
---------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         3       4.960       0.014       1.653        0.3
-  model load                           3       2.219       2.219       0.740       44.7
-  optimization (batched)               3       2.723       0.051       0.908        1.0
-    model calls in the optimizer     362       2.672       2.672       0.007       53.9
-  write structures                     3       0.004       0.004       0.001        0.1
---------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                         4.960                  100.0
-whole run                                      4.960                              100.0
+part                                 calls     total s      self s      mean s   % of run
+----------------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                              1       0.007       0.007       0.007        0.2
+optimizations (every molecule)           1       4.526       0.000       4.526        0.0
+  model load                             1       1.964       1.964       1.964       43.3
+  one optimizer call                     1       2.561       0.000       2.561        0.0
+    optimization (batched)               1       2.561       0.040       2.561        0.9
+      model calls in the optimizer     287       2.521       2.521       0.009       55.6
+  write structures                       3       0.001       0.001       0.000        0.0
+----------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                           4.533                  100.0
+whole run                                        4.533                              100.0
 
-total run time: 4.96 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 4.53 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

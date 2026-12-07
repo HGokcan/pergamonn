@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 ensemble                       : False                                             
 do qbc                         : False                                             
 optimization                   : restrained: selected angles [[7, 8, 15]]          
@@ -50,7 +50,7 @@ log file                       : nitrotyr_angle_m0_ase.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:20:13 CET                           
+date                           : 2026-12-08 00:02:22 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -69,23 +69,39 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
 
+INPUTS
+---------------------------------------------------------------------------------
 
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/input_files/3nitrotyrosine.sdf
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  235719                   3nitrotyrosine.sdf             0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
 
 --- aimnet2_2025_gas_0 (aimnet2-2025:0) ---
-Warp 1.19.0 initialized:
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
+     /Users/gokcan/Library/Caches/warp/1.20.0
 Restrained minimization for 235719 - final epsion=0.0000001
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/restrained_optimization/nitrotyr_angle_m0_ase/nitrotyr_angle_m0_ase.pkl
@@ -98,14 +114,15 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                              calls     total s      self s      mean s   % of run
 -------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                        1       4.030       0.013       4.030        0.3
-  model load                          1       1.939       1.939       1.939       48.1
-  restrained minimization (ASE)       1       2.078       2.078       2.078       51.6
+read inputs                           1       0.007       0.007       0.007        0.2
+optimizations (every molecule)        1       4.068       0.004       4.068        0.1
+  model load                          1       1.979       1.979       1.979       48.5
+  restrained minimization (ASE)       1       2.085       2.085       2.085       51.1
 -------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                        4.030                  100.0
-whole run                                     4.030                              100.0
+timed parts (self)                                        4.075                  100.0
+whole run                                     4.075                              100.0
 
-total run time: 4.03 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 4.08 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

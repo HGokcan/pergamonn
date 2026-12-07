@@ -129,8 +129,8 @@ is_quick_skip() {     # runners define quick_skip YAML (return 0 = skip with QUI
   [ "${QUICK:-0}" = "1" ] && type quick_skip >/dev/null 2>&1 && quick_skip "$1"
 }
 
-run_yaml() {
-  local yaml="$1" savedir testlog start out status dt result extra
+run_yaml() {                 # YAML [CALC]   (CALC defaults to the suite's $CALC)
+  local yaml="$1" calc="${2:-$CALC}" savedir testlog start out status dt result extra
   if [ -n "$ONLY" ]; then
     # shellcheck disable=SC2254
     case "$yaml" in $ONLY) ;; *) return 0 ;; esac
@@ -140,7 +140,7 @@ run_yaml() {
   testlog="$(yaml_get "$yaml" logfile)"
   title "TEST: $yaml"
   logq "step          : $yaml"
-  logq "command       : ${PGN[*]} --calc $CALC --config $yaml"
+  logq "command       : ${PGN[*]} --calc $calc --config $yaml"
   if [ "${CLEAN:-0}" = "1" ] && [ -n "$savedir" ] && [ -d "$savedir" ]; then
     rm -rf -- "$savedir" && logq "cleaned       : removed old $savedir/"
   fi
@@ -148,7 +148,7 @@ run_yaml() {
   grep -v '^[[:space:]]*#' "$yaml" | grep -v '^[[:space:]]*$' >> "$LOG"
   logq "started       : $(date '+%H:%M:%S')"
   start=$(date +%s)
-  out="$("${PGN[@]}" --calc "$CALC" --config "$yaml" 2>&1)"; status=$?
+  out="$("${PGN[@]}" --calc "$calc" --config "$yaml" 2>&1)"; status=$?
   dt=$(( $(date +%s) - start ))
   case "$yaml" in
     expect_error_*)
@@ -185,10 +185,14 @@ run_yaml() {
   record "$result" "$dt" "$yaml" "$extra"
 }
 
-run_checks() {        # result checks (test/check_results.py) of the YAMLs that ran
-  if [ ${#RAN[@]} -gt 0 ]; then
+run_checks() {        # result checks (check_results.py) of the YAMLs that ran: [CALC [YAML ...]]
+  local calc="${1:-$CALC}"
+  shift 2>/dev/null || true
+  local tests=("$@")
+  [ ${#tests[@]} -gt 0 ] || tests=("${RAN[@]}")
+  if [ ${#tests[@]} -gt 0 ]; then
     run_step "check_results.py" "results of the tests that ran" \
-      "$PYTHON" "$ROOT/../check_results.py" --calc "$CALC" --tests "${RAN[@]}"
+      "$PYTHON" "$ROOT/../check_results.py" --calc "$calc" --tests "${tests[@]}"
   fi
 }
 

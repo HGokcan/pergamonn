@@ -38,7 +38,7 @@ run_yaml expect_error_two_frames.yaml
 run_yaml expect_error_half_entry.yaml
 run_yaml expect_error_charge_without_mult.yaml
 if [ "${QUICK:-0}" != "1" ]; then
-  run_yaml opt_xyz.yaml
+  run_yaml opt_xyz.yaml opt          # this one is an optimization, the rest are single points
 fi
 
 # check_results.py takes one --calc at a time, and this suite runs two

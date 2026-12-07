@@ -7,7 +7,8 @@ Checks
   1. settings: defaults (CPCM ensemble, lcse_type global, conformer_engine rdkit,
      nconf_max 1000, the two-stage protocol numbers), old strain keys read as stage-1
      settings, gas-phase keys / model: ani -> the solvent-model warning (not an error),
-     invalid settings -> LcseSettingsError
+     invalid settings -> LcseSettingsError, a gas-phase model_name -> LcseSettingsError
+     unless cpcm_model: True claims it is a CPCM model
   2. structure checks: the input ligands pass; a stretched bond and a clash are caught;
      the mirror image of a chiral ligand (5RP) gets another stereo key; protonation
      states get different keys
@@ -17,6 +18,8 @@ Checks
      potential, conformers stuck in the high well are removed only when another
      conformer of the SAME molecule is much lower
   5. properties: smiles inside "properties", no NPR1 / NPR2
+  6. open-shell input: every radical is dropped with a warning and keeps an entry in the
+     results with the reason and no LCSE; nothing is optimized (no model needed)
 Exit code 0 if everything passes.
 """
 import os
@@ -72,6 +75,10 @@ def settings_check():
            'conformer_engine: obabel': {'conformer_engine': 'obabel'},
            'nconf_max: 0': {'nconf_max': 0},
            'model_name: xyz': {'model_name': 'xyz'},
+           # the CPCM rule: a model that exists but was trained in the gas phase computes a
+           # different quantity under the same name, so the run stops instead of computing it
+           'model_name: aimnet2-2025 (a gas model)': {'model_name': 'aimnet2-2025'},
+           'model_name: mace-off24 (a gas model)': {'model_name': 'mace-off24'},
            'missing input': {'in_sdf': 'no_such_file.sdf'}}
     for what, change in bad.items():
         try:
@@ -79,6 +86,27 @@ def settings_check():
             check(False, f'{what}: accepted')
         except cl.LcseSettingsError as err:
             check(True, f'{what}: {err}')
+    # the message of the gas-model error has to say what to do about it
+    try:
+        cl.LcseSettings.from_dict({'in_sdf': LIG, 'model_name': 'aimnet2-2025'})
+        msg = ''
+    except cl.LcseSettingsError as err:
+        msg = str(err)
+    check('cpcm_model: True' in msg and 'b973c_cpcm' in msg,
+          'the gas-model error names the CPCM models of the registry and cpcm_model: True')
+    # cpcm_model: True is the only way past it; the warning records that the claim came
+    # from the config file and not from the registry
+    s = cl.LcseSettings.from_dict({'in_sdf': LIG, 'model_name': 'aimnet2-2025',
+                                   'cpcm_model': True})
+    check(s.model_file == 'aimnet2-2025',
+          f'cpcm_model: True: the gas model is accepted and used ({s.model_file})')
+    check(any('cpcm_model: True' in w and 'because the config file says so' in w
+              for w in s.warnings),
+          'cpcm_model: True: the log records that the claim came from the config file')
+    # a CPCM model of the registry needs no claim, and b973c keeps its shortcut
+    s = cl.LcseSettings.from_dict({'in_sdf': LIG, 'model_name': 'b973c_cpcm'})
+    check(s.model_file == 'b973c_cpcm' and not any('cpcm_model' in w for w in s.warnings),
+          'a registry CPCM model is accepted without cpcm_model and without a warning')
 
 
 def structure_check():
@@ -169,6 +197,57 @@ def properties_check():
           and 'error' not in p, f"smiles in properties ({p.get('smiles')}), no NPR1/NPR2")
 
 
+def radical_check():
+    """--calc lcse drops open-shell molecules: there is no open-shell CPCM model, and the
+    conformer search behind a strain energy is closed-shell too. No model is needed for this
+    check: every molecule of the file is dropped before the first model call, and _optimize
+    returns at once for an empty job list."""
+    print('6. open-shell input is dropped')
+    import contextlib
+    import io
+    import tempfile
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
+    folder = tempfile.mkdtemp(prefix='pergamonn_lcse_rad_')
+    path = os.path.join(folder, 'radicals.sdf')
+    # a doublet and a triplet, both with explicit hydrogens (lcse refuses a molecule without
+    # them, and that error would hide the one this check is about)
+    writer = Chem.SDWriter(path)
+    for name, smiles in (('methyl_radical', '[CH3]'), ('methylene_triplet', '[CH2]')):
+        m = Chem.AddHs(Chem.MolFromSmiles(smiles))
+        AllChem.EmbedMolecule(m, randomSeed=0xf00d)
+        m.SetProp('_Name', name)
+        writer.write(m)
+    writer.close()
+    check(open(path).read().count('M  RAD') == 2, 'both molecules are written with M  RAD')
+
+    s = cl.LcseSettings.from_dict({'in_mol': path, 'lcse_type': 'local',
+                                   'out_path': os.path.join(folder, 'out')})
+    run = cl.calc_lcse(config_dict={})
+    run.settings = s                      # no engrad_fn: nothing should reach the model
+    os.makedirs(s.savedir, exist_ok=True)
+    os.makedirs(s.structures_dir, exist_ok=True)
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log):
+        res = run.process_file(path)
+    out = log.getvalue()
+
+    check(sorted(res) == ['methyl_radical', 'methylene_triplet'],
+          f'both molecules keep an entry in the results: {sorted(res)}')
+    for name, mult in (('methyl_radical', 2), ('methylene_triplet', 3)):
+        why = ' '.join(res[name].get('errors', []))
+        check(f'multiplicity {mult}' in why and 'does not support open-shell' in why,
+              f'{name}: the entry carries the reason ({why[:58]}...)')
+        check(res[name].get('lcse_local_hartrees') is None
+              and res[name].get('lcse_local_kcal') is None,
+              f'{name}: no LCSE is reported')
+        check(f'@ WARNING: {name}:' in out, f'{name}: the drop is a warning in the log')
+    check('bound structures: 0 ligand(s)' in out,
+          'nothing is optimized when every molecule is dropped')
+    check('multiplicity 3 is assumed' in out,
+          'the triplet also reports that its multiplicity was assumed from the radicals')
+
+
 def main():
     try:
         settings_check()
@@ -176,6 +255,7 @@ def main():
         conformer_check()
         purge_check()
         properties_check()
+        radical_check()
     except Exception:
         import traceback
         traceback.print_exc()

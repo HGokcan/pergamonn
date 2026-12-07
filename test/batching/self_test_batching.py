@@ -186,11 +186,14 @@ def instant_check(folder):
     # the unsorted reference: the same call without _batched's sort
     plain = ci.calc_instantaneous._batched
 
-    def unsorted(self, mols, engrad_fn, engine, mults):
+    def unsorted(self, mols, engrad_fn, engine, mults, charges):
+        # the same signature as _batched, charges included: the reference has to hand the
+        # model the same charges, or it would not be the same calculation
         if not mols:
             return None
         return ci.compute_properties(mols, engrad_fn, engine=engine,
-                                     batchsize_atoms=self.settings.batchsize_atoms, mults=mults)
+                                     batchsize_atoms=self.settings.batchsize_atoms,
+                                     mults=mults, charges=charges)
     ci.calc_instantaneous._batched = unsorted
     try:
         b = run(ci, folder, 'inst_unsorted')

@@ -1,0 +1,33 @@
+# PERGAMONN --calc lcse test: EXPECTED ERROR: a gas-phase model_name
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# A ligand conformational strain energy is the energy of the input pose above the global
+# minimum, both in implicit solvent: that is what the quantity means, and what the published
+# numbers it is compared against were computed with. A gas-phase model gives a different
+# quantity under the same name, so --calc lcse stops instead of quietly computing it. The
+# registry (mlip_models/registry.yaml) says which models are CPCM (phase: cpcm); for a model
+# this version does not know as one -- a CPCM MACE model, say -- cpcm_model: True in this file
+# is the only way to say so, and the log then records that the claim came from the config.
+# Nothing is downloaded: the run stops while it reads the settings, before any model file is
+# opened, so this test costs a second even on a machine with no models installed.
+
+# --- input ---
+# ligands in their bound poses, hydrogens explicit (comma-separate several files); no default
+in_mol: lig_test.sdf  # this test: the four bound ligands of the suite; never read, the run stops first
+
+# --- model ---
+# CPCM model: b973c = the AIMNet2-CPCM ensemble b973c_cpcm (mlip_models/registry.yaml), the
+# only CPCM model; default b973c
+model_name: aimnet2-2025  # this test: a gas-phase model of the registry: not allowed for LCSE
+# a model this version does not list as CPCM is used anyway when this is True; default False
+# cpcm_model: True      # left out on purpose: this test is the error, not the override
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU (runs on a laptop)
+
+# --- output ---
+# log of the run, written in the output folder; default: none (printed to the terminal)
+logfile: expect_error_gas_model_name.log  # this test: named after the test
+# results file, written in the output folder; default pergamonn_lcse_results.pkl
+pickle_out: expect_error_gas_model_name.pkl  # this test: named after the test (never written)
+# replace an existing results pickle instead of merging into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

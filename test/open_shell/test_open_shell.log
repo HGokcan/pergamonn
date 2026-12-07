@@ -1,0 +1,699 @@
+=================================================================================
+PERGAMONN open-shell tests (aimnet2-nse; doublets and triplets)
+date          : 2026-12-07 23:52:10 CET
+host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
+test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell
+pergamonn     : pergamonn
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
+python ver    : 3.12.16 (arm64)
+torch         : 2.12.1
+aimnet        : 0.2.6
+mace-torch    : 0.3.17
+torchani      : 2.8.4
+numpy         : 2.5.5
+rdkit         : 2026.09.3
+ase           : 3.30.0
+pyyaml        : 6.0.3
+CLEAN         : 1
+ONLY          : (all)
+QUICK         : 0
+
+=================================================================================
+self_test_open_shell.py: the open-shell model of the registry, and the three sources of a multiplicity
+step          : self_test_open_shell.py
+1. which models use the spin multiplicity
+  PASS open_shell: true in the registry: ['aimnet2-nse', 'mace-omol-0'] (every other model is closed-shell and refuses multiplicity > 1)
+  PASS 10 models in the registry, so the check above means something
+  PASS both are gas-phase models ({'aimnet2-nse': 'gas', 'mace-omol-0': 'gas'}), so an open-shell run is a gas-phase run: there is no open-shell CPCM model, which is also why --calc lcse drops radicals
+2. SDF: the file states it
+  PASS ethanol: nothing to read, so a singlet
+  PASS the methyl radical: a doublet from its M  RAD line
+  PASS O-O with a radical on each oxygen: a triplet from its M  RAD lines
+  PASS and the triplet is reported as an assumption: two radical electrons could also be an open-shell singlet, which is written identically
+  PASS nothing is dropped: every multiplicity here is parity-consistent
+  PASS the INPUTS section names the sources: "SD property 'multiplicity', else an 'M  RAD' line, else 1"
+3. the config: for a file that states nothing
+  PASS a radical with no marker reads as a closed-shell molecule, and the parity check drops it (9 electrons cannot be a singlet)
+  PASS mult: 2 in the config is the only way to say what the file does not
+  PASS and the log names the molecules the config value was applied to
+4. XYZ: the run states it
+  PASS the methyl radical: a doublet from in_charges ((0, 2, 'in_charges'))
+  PASS dioxygen: a triplet from in_charges
+  PASS and the closed-shell molecule of the same folder is stated too
+  PASS nothing is dropped
+5. the parity check still guards the pairs
+  PASS a methyl radical as a doublet: 9 electrons, allowed
+  PASS the same molecule as a triplet: impossible, so it would be dropped
+  PASS O2 as a triplet and as an open-shell singlet are both arithmetically possible, which is exactly why the file has to say which one it means
+
+SUMMARY: 0 failed check(s)
+ALL PASSED
+result        : PASS (exit code 0, 1 s) 0 failed check(s)
+=================================================================================
+TEST: expect_warning_closed_shell_model.yaml
+step          : expect_warning_closed_shell_model.yaml
+command       : pergamonn --calc instant --config expect_warning_closed_shell_model.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/expect_warning_closed_shell_model/
+--- settings (expect_warning_closed_shell_model.yaml, comment lines removed) ---
+model: aimnet
+model_name: aimnet2-2025  # the default model, closed-shell, on purpose
+device: 'cpu'
+ensemble: True
+logfile: expect_warning_closed_shell_model.log
+pickle_out: expect_warning_closed_shell_model.pkl
+overwrite_pickle: True
+started       : 23:52:12
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/expect_warning_closed_shell_model/expect_warning_closed_shell_model.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/input_files
+input files                    : ['radicals.sdf']                                  
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/expect_warning_closed_shell_model
+output pickle                  : expect_warning_closed_shell_model.pkl             
+log file                       : expect_warning_closed_shell_model.log             
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:52:12 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 3 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+@ WARNING: dioxygen_triplet of radicals.sdf: 2 radical electrons and no multiplicity stated: multiplicity 3 is assumed, the highest the radicals allow. Give a 'multiplicity' SD property or mult to ask for another spin state
+
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  radicals.sdf                   0  file              1  default      
+  methyl_radical           radicals.sdf                   0  file              2  M  RAD       
+  dioxygen_triplet         radicals.sdf                   0  file              3  M  RAD       
+
+molecules read                 : 3                                                 
+molecules computed             : 3                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+@ WARNING: radicals:methyl_radical: multiplicity 2 (open shell) but model aimnet2-2025 is closed-shell only; use an open-shell model (aimnet2-nse, mace-omol-0)
+@ WARNING: radicals:dioxygen_triplet: multiplicity 3 (open shell) but model aimnet2-2025 is closed-shell only; use an open-shell model (aimnet2-nse, mace-omol-0)
+@ WARNING: 2 molecule(s) could not be computed with every model: unsupported elements or multiplicity (see error_* in the results)
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/expect_warning_closed_shell_model/expect_warning_closed_shell_model.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.061       0.061       0.061        2.8
+properties (every molecule)       1       2.125       0.000       2.125        0.0
+  model load                      1       2.095       2.095       2.095       95.8
+  single points (batched)         1       0.030       0.030       0.030        1.4
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.186                  100.0
+whole run                                 2.186                              100.0
+
+total run time: 2.19 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  expect_warning_closed_shell_model.log
+  expect_warning_closed_shell_model.pkl
+  radicals_result.sdf
+
+=================================================================================
+TEST: nse_mult_config.yaml
+step          : nse_mult_config.yaml
+command       : pergamonn --calc instant --config nse_mult_config.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_mult_config/
+--- settings (nse_mult_config.yaml, comment lines removed) ---
+in_dir: bad_inputs
+in_mol: no_marker.sdf
+mult: 2                   # for the molecules whose file states neither an SD property nor an
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+ensemble: True
+logfile: nse_mult_config.log
+pickle_out: nse_mult_config.pkl
+overwrite_pickle: True
+started       : 23:52:16
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_mult_config/nse_mult_config.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/bad_inputs
+input files                    : ['no_marker.sdf']                                 
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-nse (AIMNet2-NSE, wB97M-D3, gas phase, open-shell (radicals; uses the spin multiplicity); mean of 4 members: aimnet2nse_wb97m_0.pt, aimnet2nse_wb97m_1.pt, aimnet2nse_wb97m_2.pt, aimnet2nse_wb97m_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else mult: 2, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_mult_config
+output pickle                  : nse_mult_config.pkl                               
+log file                       : nse_mult_config.log                               
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:52:17 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else mult: 2, else 1
+bonds                          : from the files                                    
+
+@ WARNING: mult: 2 of the config file is used for 1 molecule(s) whose file states no multiplicity: no_marker.sdf:radical_no_marker
+
+  molecule                 file                      charge  source         mult  source       
+  radical_no_marker        no_marker.sdf                  0  file              2  config       
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_mult_config/nse_mult_config.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.061       0.061       0.061        2.8
+properties (every molecule)       1       2.123       0.000       2.123        0.0
+  model load                      1       2.098       2.098       2.098       96.0
+  single points (batched)         1       0.025       0.025       0.025        1.1
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.184                  100.0
+whole run                                 2.184                              100.0
+
+total run time: 2.18 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  no_marker_result.sdf
+  nse_mult_config.log
+  nse_mult_config.pkl
+
+=================================================================================
+TEST: nse_sdf.yaml
+step          : nse_sdf.yaml
+command       : pergamonn --calc instant --config nse_sdf.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_sdf/
+--- settings (nse_sdf.yaml, comment lines removed) ---
+model: aimnet             # NNP family: aimnet or ani; default aimnet
+model_name: aimnet2-nse   # default aimnet2-2025; this test: the open-shell model
+device: 'cpu'             # cpu, gpu, cuda or cuda:N; default cpu
+ensemble: True            # gas model: the ensemble mean; default True
+egas: True                # gas-phase energies; default True
+esol: False               # CPCM energies; default False -- and there is no open-shell CPCM
+compute_solvation: False  # needs egas and esol; default False
+do_qbc: False             # also every ensemble member; default False
+logfile: nse_sdf.log
+pickle_out: nse_sdf.pkl
+overwrite_pickle: True
+started       : 23:52:21
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_sdf/nse_sdf.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/input_files
+input files                    : ['radicals.sdf']                                  
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-nse (AIMNet2-NSE, wB97M-D3, gas phase, open-shell (radicals; uses the spin multiplicity); mean of 4 members: aimnet2nse_wb97m_0.pt, aimnet2nse_wb97m_1.pt, aimnet2nse_wb97m_2.pt, aimnet2nse_wb97m_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_sdf
+output pickle                  : nse_sdf.pkl                                       
+log file                       : nse_sdf.log                                       
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:52:21 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 3 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+@ WARNING: dioxygen_triplet of radicals.sdf: 2 radical electrons and no multiplicity stated: multiplicity 3 is assumed, the highest the radicals allow. Give a 'multiplicity' SD property or mult to ask for another spin state
+
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  radicals.sdf                   0  file              1  default      
+  methyl_radical           radicals.sdf                   0  file              2  M  RAD       
+  dioxygen_triplet         radicals.sdf                   0  file              3  M  RAD       
+
+molecules read                 : 3                                                 
+molecules computed             : 3                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_sdf/nse_sdf.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.060       0.060       0.060        2.8
+properties (every molecule)       1       2.132       0.000       2.132        0.0
+  model load                      1       2.097       2.097       2.097       95.7
+  single points (batched)         1       0.034       0.034       0.034        1.6
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.192                  100.0
+whole run                                 2.192                              100.0
+
+total run time: 2.19 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  nse_sdf.log
+  nse_sdf.pkl
+  radicals_result.sdf
+
+=================================================================================
+TEST: nse_xyz.yaml
+step          : nse_xyz.yaml
+command       : pergamonn --calc instant --config nse_xyz.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_xyz/
+--- settings (nse_xyz.yaml, comment lines removed) ---
+in_dir: input_xyz
+in_charges: charges.yaml
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+ensemble: True
+logfile: nse_xyz.log
+pickle_out: nse_xyz.pkl
+overwrite_pickle: True
+started       : 23:52:25
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_xyz/nse_xyz.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/input_xyz
+input files                    : ['dioxygen.xyz', 'ethanol.xyz', 'methyl.xyz']     
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-nse (AIMNet2-NSE, wB97M-D3, gas phase, open-shell (radicals; uses the spin multiplicity); mean of 4 members: aimnet2nse_wb97m_0.pt, aimnet2nse_wb97m_1.pt, aimnet2nse_wb97m_2.pt, aimnet2nse_wb97m_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_xyz
+output pickle                  : nse_xyz.pkl                                       
+log file                       : nse_xyz.log                                       
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:52:25 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : XYZ (3 file(s), 3 molecule(s))                    
+charge / multiplicity          : in_charges                                        
+in_charges                     : charges.yaml                                      
+bonds                          : not perceived (the models take elements, coordinates, charge, multiplicity)
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  dioxygen_triplet         dioxygen.xyz                   0  in_charges        3  in_charges   
+  ethanol                  ethanol.xyz                    0  in_charges        1  in_charges   
+  methyl_radical           methyl.xyz                     0  in_charges        2  in_charges   
+
+molecules read                 : 3                                                 
+molecules computed             : 3                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/nse_xyz/nse_xyz.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.047       0.047       0.047        2.1
+properties (every molecule)       1       2.127       0.000       2.127        0.0
+  model load                      1       2.091       2.091       2.091       96.2
+  single points (batched)         1       0.035       0.035       0.035        1.6
+write structures                  1       0.001       0.001       0.001        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.174                  100.0
+whole run                                 2.174                              100.0
+
+total run time: 2.17 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  dioxygen_result.xyz
+  ethanol_result.xyz
+  methyl_result.xyz
+  nse_xyz.log
+  nse_xyz.pkl
+
+=================================================================================
+check_results.py: results of the tests that ran
+step          : check_results.py
+expect_warning_closed_shell_model
+  PASS expect_warning_closed_shell_model: radicals: 3/3 input molecules in the results (nothing dropped)
+  PASS expect_warning_closed_shell_model: 2 expected error entr(y/ies): [('radicals/methyl_radical', 'error_aimnet2_2025_gas'), ('radicals/dioxygen_triplet', 'error_aimnet2_2025_gas')]
+  PASS expect_warning_closed_shell_model: ethanol: 1 energies, all finite
+  PASS expect_warning_closed_shell_model: ethanol: atomic_charges_aimnet2_2025_gas sum -0.0000 e (charge +0)
+  PASS expect_warning_closed_shell_model: methyl_radical: refused, with the reason in the results
+  PASS expect_warning_closed_shell_model: dioxygen_triplet: refused, with the reason in the results
+nse_mult_config
+  PASS nse_mult_config: no_marker: 1/1 input molecules in the results (nothing dropped)
+  PASS nse_mult_config: no errors
+  PASS nse_mult_config: radical_no_marker: 1 energies, all finite
+  PASS nse_mult_config: radical_no_marker: atomic_charges_aimnet2_nse_gas sum +0.0000 e (charge +0)
+nse_sdf
+  PASS nse_sdf: radicals: 3/3 input molecules in the results (nothing dropped)
+  PASS nse_sdf: no errors
+  PASS nse_sdf: ethanol: 1 energies, all finite
+  PASS nse_sdf: ethanol: atomic_charges_aimnet2_nse_gas sum -0.0000 e (charge +0)
+  PASS nse_sdf: methyl_radical: 1 energies, all finite
+  PASS nse_sdf: methyl_radical: atomic_charges_aimnet2_nse_gas sum +0.0000 e (charge +0)
+  PASS nse_sdf: dioxygen_triplet: 1 energies, all finite
+  PASS nse_sdf: dioxygen_triplet: atomic_charges_aimnet2_nse_gas sum +0.0000 e (charge +0)
+nse_xyz
+  PASS nse_xyz: dioxygen: 1/1 input molecules in the results (nothing dropped)
+  PASS nse_xyz: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS nse_xyz: methyl: 1/1 input molecules in the results (nothing dropped)
+  PASS nse_xyz: no errors
+  PASS nse_xyz: dioxygen_triplet: 1 energies, all finite
+  PASS nse_xyz: dioxygen_triplet: atomic_charges_aimnet2_nse_gas sum +0.0000 e (charge +0)
+  PASS nse_xyz: ethanol: 1 energies, all finite
+  PASS nse_xyz: ethanol: atomic_charges_aimnet2_nse_gas sum -0.0000 e (charge +0)
+  PASS nse_xyz: methyl_radical: 1 energies, all finite
+  PASS nse_xyz: methyl_radical: atomic_charges_aimnet2_nse_gas sum +0.0000 e (charge +0)
+SUMMARY: 4 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 4 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (6/6 passed, 0 skipped, total 18 s)
+         time  step
+PASS       1s  self_test_open_shell.py
+PASS       4s  expect_warning_closed_shell_model.yaml
+PASS       4s  nse_mult_config.yaml
+PASS       4s  nse_sdf.yaml
+PASS       4s  nse_xyz.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/open_shell/test_open_shell.log
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (Open shell (radicals and triplets): 6/6 passed, 1 run(s) kept)

@@ -1,0 +1,63 @@
+=================================================================================
+PERGAMONN batching tests (one call per model, grouped by size)
+date          : 2026-12-07 23:51:11 CET
+host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
+test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/batching
+pergamonn     : pergamonn
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
+python ver    : 3.12.16 (arm64)
+torch         : 2.12.1
+aimnet        : 0.2.6
+mace-torch    : 0.3.17
+torchani      : 2.8.4
+numpy         : 2.5.5
+rdkit         : 2026.09.3
+ase           : 3.30.0
+pyyaml        : 6.0.3
+CLEAN         : 1
+ONLY          : (all)
+QUICK         : 0
+
+=================================================================================
+self_test_batching.py: single points, optimizations, buckets, output grouping
+step          : self_test_batching.py
+1. single points: sorting by atom count moves nothing
+  PASS 4 molecule(s) in both runs, same keys
+  PASS sorted and unsorted energies are bit-identical (max |dE| 0.0e+00)
+2. unrestrained optimization: one bucket or one per molecule moves nothing
+  PASS one bucket and one bucket per size are bit-identical (max |dE| 0.0e+00)
+  PASS the same molecules converged in both groupings
+3. restrained optimization: one bucket or one per molecule moves almost nothing
+  PASS one bucket and one bucket per size agree to 4.2e-07 hartree (< 1e-05; the penalty rounds are shared inside a batch)
+  PASS the restraint deviations agree between the two groupings to 2.1e-03 deg (< 0.01); the deviations themselves are 2.98e-01 deg at most, which these few steps have not driven down
+  PASS 34 torsion(s) were restrained across the run
+  PASS the same molecules converged in both groupings
+4. the buckets themselves: the partition is the cheapest one
+  PASS [3, 5, 7, 9] -> [4]: cost 292, cheapest 292
+  PASS [3, 10, 30, 100] -> [4]: cost 656, cheapest 656
+  PASS [20, 22, 25, 28, 45] -> [5]: cost 481, cheapest 481
+  PASS 3 x 8 + 150 -> [8, 1]: cost 686, cheapest 686
+  PASS 5 x 20 + 30 -> [20, 1]: cost 642, cheapest 642
+  PASS [7] -> [1]: cost 263, cheapest 263
+  PASS [40, 41] -> [2]: cost 338, cheapest 338
+  PASS one small molecule and one medium one: grouped (the padding costs less than a second call)
+  PASS twenty small molecules and one medium one: split (the padding no longer does)
+  PASS no molecule to optimize: no bucket
+  PASS a call that costs nothing: no padding at all, one bucket per molecule
+  PASS a call that costs everything: one bucket
+5. the output does not depend on the grouping
+  PASS one structure file per input file (4): ['acetate_local_min.xyz', 'ethanol_local_min.xyz', 'methane_local_min.xyz', 'water_local_min.xyz']
+  PASS the results are grouped by input file: ['acetate', 'ethanol', 'methane', 'water']
+  PASS the _run metadata names every input file (4)
+  PASS one SDF of the same molecules: ['acetate', 'ethanol', 'methane', 'water']
+
+SUMMARY: 0 failed check(s)
+ALL PASSED
+result        : PASS (exit code 0, 3 s) 0 failed check(s)
+=================================================================================
+SUMMARY (1/1 passed, 0 skipped, total 3 s)
+         time  step
+PASS       3s  self_test_batching.py
+
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/batching/test_batching.log
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (Batching (one call per model): 1/1 passed, 1 run(s) kept)

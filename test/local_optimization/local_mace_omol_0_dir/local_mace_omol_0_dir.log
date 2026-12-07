@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['mace_omol_0_gas: mace-omol-0 (MACE-OMOL-0 extra-large, wB97M-V/def2-TZVPD (OMol25), gas phase, charge and spin; MACE-omol-0-extra-large-1024.model)']
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 ensemble                       : True                                              
 do qbc                         : False                                             
 optimization                   : local (full)                                      
@@ -49,7 +49,7 @@ log file                       : local_mace_omol_0_dir.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 21:54:41 CET                           
+date                           : 2026-12-07 23:55:20 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -68,7 +68,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -82,40 +82,41 @@ WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
   By using this model you accept the terms of the license. It may be used for academic,
   non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
 =================================================================================
+INPUTS
+---------------------------------------------------------------------------------
 
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/3nitrotyrosine.sdf
+input format                   : SDF (3 file(s), 3 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  235719                   3nitrotyrosine.sdf             0  file              1  default      
+  ethanol                  ethanol.sdf                    0  file              1  default      
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 3                                                 
+molecules computed             : 3                                                 
+
+---------------------------------------------------------------------------------
+
+
 
 --- mace_omol_0_gas (mace-omol-0) ---
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
-Batch FIRE optimization of 1 molecule(s), padded to 26 atoms, at 21:54:44
+Batch FIRE optimization of 3 molecule(s), padded to 26 atoms, at 23:55:22
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     50  converged    0  active    1  failed   0  max fmax(active) 0.02354     37.9 s
-  step    100  converged    0  active    1  failed   0  max fmax(active) 0.02517     76.4 s
-  step    150  converged    0  active    1  failed   0  max fmax(active) 0.03960    114.2 s
-  step    200  converged    0  active    1  failed   0  max fmax(active) 0.04473    152.2 s
-  step    250  converged    0  active    1  failed   0  max fmax(active) 0.01715    190.5 s
-  step    300  converged    0  active    1  failed   0  max fmax(active) 0.03068    228.6 s
-  step    350  converged    0  active    1  failed   0  max fmax(active) 0.01429    266.5 s
-  step    400  converged    0  active    1  failed   0  max fmax(active) 0.00415    304.6 s
-  step    421  converged    1  active    0  failed   0  max fmax(active) 0.00000    320.5 s
-Finished at 22:00:05: 1/1 converged, 0 failed, 321.3 s
-
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/ethanol.sdf
-
---- mace_omol_0_gas (mace-omol-0) ---
-Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 22:00:05
-  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     50  converged    0  active    1  failed   0  max fmax(active) 0.00343     11.6 s
-  step     55  converged    1  active    0  failed   0  max fmax(active) 0.00000     12.7 s
-Finished at 22:00:18: 1/1 converged, 0 failed, 12.9 s
-
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/input_files/water.sdf
-
---- mace_omol_0_gas (mace-omol-0) ---
-Batch FIRE optimization of 1 molecule(s), padded to 3 atoms, at 22:00:18
-  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
-  step     24  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.7 s
-Finished at 22:00:21: 1/1 converged, 0 failed, 2.8 s
+  step     50  converged    1  active    2  failed   0  max fmax(active) 0.02354     46.1 s
+  step    100  converged    2  active    1  failed   0  max fmax(active) 0.02517     83.6 s
+  step    150  converged    2  active    1  failed   0  max fmax(active) 0.03960    120.3 s
+  step    200  converged    2  active    1  failed   0  max fmax(active) 0.04473    156.9 s
+  step    250  converged    2  active    1  failed   0  max fmax(active) 0.01715    193.6 s
+  step    300  converged    2  active    1  failed   0  max fmax(active) 0.03068    230.1 s
+  step    350  converged    2  active    1  failed   0  max fmax(active) 0.01429    266.8 s
+  step    400  converged    2  active    1  failed   0  max fmax(active) 0.00415    303.7 s
+  step    421  converged    3  active    0  failed   0  max fmax(active) 0.00000    319.2 s
+Finished at 00:00:42: 3/3 converged, 0 failed, 320.2 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/local_optimization/local_mace_omol_0_dir/local_mace_omol_0_dir.pkl
 
@@ -125,18 +126,20 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                               calls     total s      self s      mean s   % of run
---------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         3     338.831       0.013     112.944        0.0
-  model load                           3       1.781       1.781       0.594        0.5
-  optimization (batched)               3     337.036       0.130     112.345        0.0
-    model calls in the optimizer     503     336.906     336.906       0.670       99.4
-  write structures                     3       0.001       0.001       0.001        0.0
---------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                       338.831                  100.0
-whole run                                    338.832                              100.0
+part                                 calls     total s      self s      mean s   % of run
+----------------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                              1       0.007       0.007       0.007        0.0
+optimizations (every molecule)           1     321.633       0.000     321.633        0.0
+  model load                             1       1.456       1.456       1.456        0.5
+  one optimizer call                     1     320.176       0.000     320.176        0.0
+    optimization (batched)               1     320.176       0.109     320.176        0.0
+      model calls in the optimizer     422     320.068     320.068       0.758       99.5
+  write structures                       3       0.001       0.001       0.000        0.0
+----------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                         321.640                  100.0
+whole run                                      321.641                              100.0
 
-total run time: 5m 39s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 5m 22s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

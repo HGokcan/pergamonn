@@ -1,0 +1,8 @@
+PASS	0	self_test_charge_mult.py	0 failed check(s)
+PASS	1	expect_error_mult_without_charge.yaml	expected error: the config file gives mult but not charge: with XYZ input a charge and a multiplicity are given together or not at all
+PASS	1	expect_error_no_marker.yaml	expected error: no molecule of the input files can be computed; see the warnings above
+PASS	4	expect_warning_closed_shell_model.yaml	4 s
+PASS	5	sdf_markers.yaml	5 s
+PASS	4	sdf_mult_config.yaml	4 s
+PASS	4	xyz_charges.yaml	4 s
+PASS	0	check_results.py	4 test(s) checked, 0 failed check(s)

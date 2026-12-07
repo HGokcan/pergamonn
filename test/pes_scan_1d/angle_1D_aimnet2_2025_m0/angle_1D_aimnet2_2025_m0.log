@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 do qbc                         : False                                             
 scan                           : 1D, 9 grid points                                 
 coordinates                    : ['angle [6, 7, 8]: 100 .. 140 (9 values)']        
@@ -54,7 +54,7 @@ log file                       : angle_1D_aimnet2_2025_m0.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:21:36 CET                           
+date                           : 2026-12-08 00:03:38 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -73,32 +73,50 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
 
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  12695                    hexafluoroacetone.sdf          0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
 
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/input_files/hexafluoroacetone.sdf
-Warp 1.19.0 initialized:
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
+     /Users/gokcan/Library/Caches/warp/1.20.0
 
 === aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 9 point(s), start: relaxed ===
 
 relaxed scan, wave 1/6: 1 optimization(s)
-Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 20:21:39
+Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 00:03:40
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: angle, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 1 molecule(s), at most 5000 steps
   constrained step    50  converged    0/1  max fmax(active) 0.03338      0.3 s
   constrained step    93  converged    1/1  max fmax(active) 0.00000      0.5 s
-Finished at 20:21:39: 1/1 converged, 0 failed, 0.5 s
+Finished at 00:03:41: 1/1 converged, 0 failed, 0.5 s
 
 relaxed scan, wave 2/6: 2 optimization(s)
   2 optimization(s): 2 converged, 0 failed
@@ -126,17 +144,18 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         1       5.190       0.111       5.190        2.1
-  model load                           2       2.035       2.035       1.018       37.8
-  MMFF pre-optimization                2       0.113       0.113       0.056        2.1
-  optimization (batched)               6       2.932       0.283       0.489        5.2
-    model calls in the optimizer     516       2.649       2.649       0.005       49.2
-plots                                  1       0.197       0.197       0.197        3.6
+read inputs                            1       0.059       0.059       0.059        1.1
+per input file                         1       5.042       0.004       5.042        0.1
+  model load                           2       2.039       2.039       1.019       38.5
+  MMFF pre-optimization                2       0.073       0.073       0.036        1.4
+  optimization (batched)               6       2.926       0.280       0.488        5.3
+    model calls in the optimizer     516       2.647       2.647       0.005       50.0
+plots                                  1       0.197       0.197       0.197        3.7
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                         5.387                  100.0
-whole run                                      5.387                              100.0
+timed parts (self)                                         5.298                  100.0
+whole run                                      5.298                              100.0
 
-total run time: 5.39 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 5.30 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

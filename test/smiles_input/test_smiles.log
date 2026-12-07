@@ -1,0 +1,566 @@
+=================================================================================
+PERGAMONN SMILES input tests (.smi, --calc opt)
+date          : 2026-12-07 23:51:54 CET
+host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
+test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input
+pergamonn     : pergamonn
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
+python ver    : 3.12.16 (arm64)
+torch         : 2.12.1
+aimnet        : 0.2.6
+mace-torch    : 0.3.17
+torchani      : 2.8.4
+numpy         : 2.5.5
+rdkit         : 2026.09.3
+ase           : 3.30.0
+pyyaml        : 6.0.3
+CLEAN         : 1
+ONLY          : (all)
+QUICK         : 0
+
+=================================================================================
+self_test_smiles.py: the .smi reader, the charge and spin rules, the generated geometry, the refusals
+step          : self_test_smiles.py
+1. the rows, and which column is which
+  PASS 7 rows read from ligands.smi (comments and blanks skipped)
+  PASS name,smiles: no charge and no multiplicity stated
+  PASS name,smiles,charge,mult: both stated
+  PASS a row of one column: the name becomes smi<row>
+  PASS smiles,charge,mult: smi0, CCO, 0, 1
+  PASS name,smiles: name, CCO, None, None
+2. the rows that stop the run
+  PASS a charge without a multiplicity: half_pair.smi line 2: one number at the end of the row ('0'). A charge a...
+  PASS a name with a space: with_space.smi line 2: no column may hold a space ('my ethanol,CCO'). Th...
+  PASS a charge column that disagrees with the SMILES: charge_mismatch.smi line 2: the charge column says +0 and the SMILES 'CC...
+  PASS a multiplicity below 1
+  PASS too many columns
+3. the molecules that are dropped, not stopped for
+  PASS the readable rows of the file are kept
+  PASS and the unreadable one is reported
+  PASS and it is recorded as a dropped molecule with its reason, so a count of the file adds up later: [('broken', 'cannot be read by RDKit (valence, charge, or a broken entry)')]
+4. the charge from the SMILES, the multiplicity from its radicals
+  PASS the seven molecules of ligands.smi: {'ethanol': (0, 1), 'acetate': (-1, 1), 'methylammonium': (1, 1), 'methyl_radical': (0, 2), 'dioxygen_triplet': (0, 3), 'dioxygen_singlet': (0, 1)}
+  PASS the charge always comes from the SMILES, and the INPUTS section says so: 'from the SMILES (the sum of its formal charges)'
+  PASS two radical electrons and no column: the multiplicity is reported as assumed
+  PASS one radical electron: a doublet is certain, so nothing is announced
+  PASS a column that asks for a lower spin than the radicals allow is honoured, and said
+  PASS an undefined stereocentre is reported: the generated geometry picks one
+5. hydrogens and the generated geometry
+  PASS C is methane (5 atoms) and [CH3] keeps its radical (4 atoms): a bracket atom states its hydrogen count, a bare atom has it filled in
+  PASS hydrogens written in the SMILES change nothing: RDKit normalises them away and AddHs puts them back (methanol, 6 atoms)
+  PASS every molecule comes out with a 3D geometry
+  PASS and the INPUTS section says where it came from: 'generated: RDKit ETKDG (seed 0xf00d) with an MMFF cleanup, so a run reproduces'
+  PASS the seed is fixed, so the same row gives the same geometry
+6. which calculation reads SMILES
+  PASS '.smi' is recognised
+  PASS --calc opt reads it
+  PASS --calc instant refuses it: --calc instant cannot read SMI input: a single point needs the geometry you me...
+  PASS --calc pes refuses it: --calc pes cannot read SMI input: a scan starts from the geometry you mean, an...
+  PASS --calc lcse refuses it: --calc lcse cannot read SMI input: it measures the strain of a given pose, and...
+  PASS --calc binding refuses it: --calc binding cannot read SMI input: it needs the ligand placed in the pocket...
+  PASS a folder of .smi files alone is read as SMILES
+  PASS with an XYZ beside it the XYZ wins, and the warning names what was left out
+7. an optimization from a .smi file, with a stand-in potential
+  PASS the optimized structures come back as an SDF, not a .smi: ['ligands_local_min.sdf']
+  PASS 7 molecules in it, all readable
+  PASS and they carry their charges: {'ethanol': 0, 'acetate': -1, 'methylammonium': 1, 'methyl_radical': 0, 'dioxygen_triplet': 0, 'dioxygen_singlet': 0, 'smi6': 0}
+  PASS the results hold the same molecules, keyed by the names of the file
+
+SUMMARY: 0 failed check(s)
+ALL PASSED
+result        : PASS (exit code 0, 1 s) 0 failed check(s)
+=================================================================================
+TEST: expect_error_charge_mismatch.yaml
+step          : expect_error_charge_mismatch.yaml
+command       : pergamonn --calc opt --config expect_error_charge_mismatch.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/expect_error_charge_mismatch/
+--- settings (expect_error_charge_mismatch.yaml, comment lines removed) ---
+in_dir: bad_inputs
+in_mol: charge_mismatch.smi
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+restrain: False
+logfile: expect_error_charge_mismatch.log
+pickle_out: expect_error_charge_mismatch.pkl
+overwrite_pickle: True
+started       : 23:51:56
+result        : PASS (expected error; exit code 1: @ ERROR: charge_mismatch.smi line 2: the charge column says +0 and the SMILES 'CC(=O)[O-]' says -1. A SMILES states its charge exactly, so one of the two is a typo)
+--- terminal output / errors ---
+@ ERROR: charge_mismatch.smi line 2: the charge column says +0 and the SMILES 'CC(=O)[O-]' says -1. A SMILES states its charge exactly, so one of the two is a typo
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/expect_error_charge_mismatch/expect_error_charge_mismatch.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/bad_inputs
+input files                    : ['charge_mismatch.smi']                           
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['aimnet2_nse_gas: aimnet2-nse (AIMNet2-NSE, wB97M-D3, gas phase, open-shell (radicals; uses the spin multiplicity); mean of 4 members: aimnet2nse_wb97m_0.pt, aimnet2nse_wb97m_1.pt, aimnet2nse_wb97m_2.pt, aimnet2nse_wb97m_3.pt)']
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+ensemble                       : True                                              
+do qbc                         : False                                             
+optimization                   : local (full)                                      
+engine                         : batched FIRE (all molecules at once)              
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 5000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/expect_error_charge_mismatch
+output pickle                  : expect_error_charge_mismatch.pkl                  
+log file                       : expect_error_charge_mismatch.log                  
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:57 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+@ ERROR: charge_mismatch.smi line 2: the charge column says +0 and the SMILES 'CC(=O)[O-]' says -1. A SMILES states its charge exactly, so one of the two is a typo
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                         calls     total s      self s      mean s   % of run
+--------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                      1       0.007       0.007       0.007       99.3
+--------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                   0.007                   98.6
+whole run                                0.007                              100.0
+
+total run time: 0.01 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  expect_error_charge_mismatch.log
+
+=================================================================================
+TEST: expect_warning_unreadable.yaml
+step          : expect_warning_unreadable.yaml
+command       : pergamonn --calc opt --config expect_warning_unreadable.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/expect_warning_unreadable/
+--- settings (expect_warning_unreadable.yaml, comment lines removed) ---
+in_dir: bad_inputs
+in_mol: unreadable.smi
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+restrain: False
+opt_steps: 50
+max_iter: 20
+logfile: expect_warning_unreadable.log
+pickle_out: expect_warning_unreadable.pkl
+overwrite_pickle: True
+started       : 23:51:57
+result        : PASS (exit code 0, 6 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/expect_warning_unreadable/expect_warning_unreadable.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/bad_inputs
+input files                    : ['unreadable.smi']                                
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['aimnet2_nse_gas: aimnet2-nse (AIMNet2-NSE, wB97M-D3, gas phase, open-shell (radicals; uses the spin multiplicity); mean of 4 members: aimnet2nse_wb97m_0.pt, aimnet2nse_wb97m_1.pt, aimnet2nse_wb97m_2.pt, aimnet2nse_wb97m_3.pt)']
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+ensemble                       : True                                              
+do qbc                         : False                                             
+optimization                   : local (full)                                      
+engine                         : batched FIRE (all molecules at once)              
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 1000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/expect_warning_unreadable
+output pickle                  : expect_warning_unreadable.pkl                     
+log file                       : expect_warning_unreadable.log                     
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:58 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SMI (1 file(s), 2 molecule(s))                    
+charge                         : from the SMILES (the sum of its formal charges)   
+multiplicity                   : the radical electrons of the SMILES plus one, or the multiplicity column of the .smi file
+bonds                          : from the SMILES                                   
+geometry                       : generated: RDKit ETKDG (seed 0xf00d) with an MMFF cleanup, so a run reproduces
+
+@ WARNING: unreadable.smi line 3: RDKit cannot read the SMILES 'C1CC'; the molecule is dropped
+@ WARNING: molecule 1 of unreadable.smi cannot be read by RDKit (valence, charge, or a broken entry); it is dropped
+
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  unreadable.smi                 0  smiles            1  smiles       
+  broken                   unreadable.smi                 0  none              1  none            dropped
+
+molecules read                 : 2                                                 
+molecules dropped              : 1 (broken of unreadable.smi)                      
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+--- aimnet2_nse_gas (aimnet2-nse) ---
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+Batch FIRE optimization of 1 molecule(s), padded to 9 atoms, at 23:52:00
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 1000 steps per molecule
+  step     50  converged    0  active    1  failed   0  max fmax(active) 0.01099      0.9 s
+  step     67  converged    1  active    0  failed   0  max fmax(active) 0.00000      1.1 s
+Finished at 23:52:01: 1/1 converged, 0 failed, 1.2 s
+
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/expect_warning_unreadable/expect_warning_unreadable.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                                 calls     total s      self s      mean s   % of run
+----------------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                              1       0.015       0.015       0.015        0.5
+optimizations (every molecule)           1       3.202       0.000       3.202        0.0
+  model load                             1       2.034       2.034       2.034       63.2
+  one optimizer call                     1       1.167       0.000       1.167        0.0
+    optimization (batched)               1       1.167       0.011       1.167        0.3
+      model calls in the optimizer      68       1.156       1.156       0.017       35.9
+  write structures                       1       0.000       0.000       0.000        0.0
+----------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                           3.216                  100.0
+whole run                                        3.217                              100.0
+
+total run time: 3.22 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  expect_warning_unreadable.log
+  expect_warning_unreadable.pkl
+  unreadable_local_min.sdf
+
+=================================================================================
+TEST: opt_smiles.yaml
+step          : opt_smiles.yaml
+command       : pergamonn --calc opt --config opt_smiles.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/opt_smiles/
+--- settings (opt_smiles.yaml, comment lines removed) ---
+model: aimnet             # NNP family: aimnet or ani; default aimnet
+model_name: aimnet2-nse   # default aimnet2-2025; this test: an open-shell model, because
+device: 'cpu'             # cpu, gpu, cuda or cuda:N; default cpu
+ensemble: True            # the gas ensemble; default True
+engine: batched           # batched (FIRE) or ase; default batched
+restrain: False           # restrained (torsions held) or local (everything free); default True
+fmax: 0.003               # convergence; defaults 0.003 eV/A
+frms: 0.002               #              and 0.002 eV/A
+opt_steps: 50             # steps per report; default 50
+max_iter: 20              # reports; default 20 (1000 steps at most)
+check_structures: True    # bond / clash check of every optimized structure; default True
+logfile: opt_smiles.log
+pickle_out: opt_smiles.pkl
+overwrite_pickle: True
+started       : 23:52:03
+result        : PASS (exit code 0, 7 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/opt_smiles/opt_smiles.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/input_files
+input files                    : ['ligands.smi']                                   
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['aimnet2_nse_gas: aimnet2-nse (AIMNet2-NSE, wB97M-D3, gas phase, open-shell (radicals; uses the spin multiplicity); mean of 4 members: aimnet2nse_wb97m_0.pt, aimnet2nse_wb97m_1.pt, aimnet2nse_wb97m_2.pt, aimnet2nse_wb97m_3.pt)']
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+ensemble                       : True                                              
+do qbc                         : False                                             
+optimization                   : local (full)                                      
+engine                         : batched FIRE (all molecules at once)              
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 1000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/opt_smiles
+output pickle                  : opt_smiles.pkl                                    
+log file                       : opt_smiles.log                                    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:52:04 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SMI (1 file(s), 7 molecule(s))                    
+charge                         : from the SMILES (the sum of its formal charges)   
+multiplicity                   : the radical electrons of the SMILES plus one, or the multiplicity column of the .smi file
+bonds                          : from the SMILES                                   
+geometry                       : generated: RDKit ETKDG (seed 0xf00d) with an MMFF cleanup, so a run reproduces
+
+@ WARNING: dioxygen_singlet: multiplicity 1 from the file, while its 2 radical electron(s) would give 3
+
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ligands.smi                    0  smiles            1  smiles       
+  acetate                  ligands.smi                   -1  smiles            1  smiles       
+  methylammonium           ligands.smi                    1  smiles            1  smiles       
+  methyl_radical           ligands.smi                    0  smiles            2  smiles       
+  dioxygen_triplet         ligands.smi                    0  smiles            3  smiles       
+  dioxygen_singlet         ligands.smi                    0  smiles            1  smiles       
+  smi6                     ligands.smi                    0  smiles            1  smiles       
+
+molecules read                 : 7                                                 
+molecules computed             : 7                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+--- aimnet2_nse_gas (aimnet2-nse) ---
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+Batch FIRE optimization of 7 molecule(s), padded to 12 atoms, at 23:52:06
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 1000 steps per molecule
+  step     50  converged    5  active    2  failed   0  max fmax(active) 0.01620      1.9 s
+  step     67  converged    7  active    0  failed   0  max fmax(active) 0.00000      2.3 s
+Finished at 23:52:09: 7/7 converged, 0 failed, 2.3 s
+
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/opt_smiles/opt_smiles.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                                 calls     total s      self s      mean s   % of run
+----------------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                              1       0.018       0.018       0.018        0.4
+optimizations (every molecule)           1       4.377       0.000       4.377        0.0
+  model load                             1       2.033       2.033       2.033       46.3
+  one optimizer call                     1       2.343       0.000       2.343        0.0
+    optimization (batched)               1       2.343       0.012       2.343        0.3
+      model calls in the optimizer      68       2.331       2.331       0.034       53.0
+  write structures                       1       0.000       0.000       0.000        0.0
+----------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                           4.395                  100.0
+whole run                                        4.395                              100.0
+
+total run time: 4.40 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  ligands_local_min.sdf
+  opt_smiles.log
+  opt_smiles.pkl
+
+=================================================================================
+check_results.py: results of the tests that ran
+step          : check_results.py
+expect_warning_unreadable
+  PASS expect_warning_unreadable: unreadable: 1/1 input molecules in the results (nothing dropped)
+  PASS expect_warning_unreadable: 0 expected error entr(y/ies) (the warning was a drop while reading)
+  PASS expect_warning_unreadable: ethanol: converged (Converged_aimnet2_nse_gas)
+  PASS expect_warning_unreadable: ethanol: E_aimnet2_nse_gas_hartrees finite
+  PASS expect_warning_unreadable: ethanol: fmax_aimnet2_nse_gas_eV_per_A 0.00278 <= 0.003
+opt_smiles
+  PASS opt_smiles: ligands: 7/7 input molecules in the results (nothing dropped)
+  PASS opt_smiles: no errors
+  PASS opt_smiles: ethanol: converged (Converged_aimnet2_nse_gas)
+  PASS opt_smiles: ethanol: E_aimnet2_nse_gas_hartrees finite
+  PASS opt_smiles: ethanol: fmax_aimnet2_nse_gas_eV_per_A 0.00278 <= 0.003
+  PASS opt_smiles: acetate: converged (Converged_aimnet2_nse_gas)
+  PASS opt_smiles: acetate: E_aimnet2_nse_gas_hartrees finite
+  PASS opt_smiles: acetate: fmax_aimnet2_nse_gas_eV_per_A 0.00238 <= 0.003
+  PASS opt_smiles: methylammonium: converged (Converged_aimnet2_nse_gas)
+  PASS opt_smiles: methylammonium: E_aimnet2_nse_gas_hartrees finite
+  PASS opt_smiles: methylammonium: fmax_aimnet2_nse_gas_eV_per_A 0.00106 <= 0.003
+  PASS opt_smiles: methyl_radical: converged (Converged_aimnet2_nse_gas)
+  PASS opt_smiles: methyl_radical: E_aimnet2_nse_gas_hartrees finite
+  PASS opt_smiles: methyl_radical: fmax_aimnet2_nse_gas_eV_per_A 0.00046 <= 0.003
+  PASS opt_smiles: dioxygen_triplet: converged (Converged_aimnet2_nse_gas)
+  PASS opt_smiles: dioxygen_triplet: E_aimnet2_nse_gas_hartrees finite
+  PASS opt_smiles: dioxygen_triplet: fmax_aimnet2_nse_gas_eV_per_A 0.00078 <= 0.003
+  PASS opt_smiles: dioxygen_singlet: converged (Converged_aimnet2_nse_gas)
+  PASS opt_smiles: dioxygen_singlet: E_aimnet2_nse_gas_hartrees finite
+  PASS opt_smiles: dioxygen_singlet: fmax_aimnet2_nse_gas_eV_per_A 0.00069 <= 0.003
+  PASS opt_smiles: smi6: converged (Converged_aimnet2_nse_gas)
+  PASS opt_smiles: smi6: E_aimnet2_nse_gas_hartrees finite
+  PASS opt_smiles: smi6: fmax_aimnet2_nse_gas_eV_per_A 0.00192 <= 0.003
+SUMMARY: 2 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 2 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (5/5 passed, 0 skipped, total 15 s)
+         time  step
+PASS       1s  self_test_smiles.py
+PASS       1s  expect_error_charge_mismatch.yaml
+PASS       6s  expect_warning_unreadable.yaml
+PASS       7s  opt_smiles.yaml
+PASS       0s  check_results.py
+
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/smiles_input/test_smiles.log
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (SMILES input (.smi, opt only): 5/5 passed, 1 run(s) kept)

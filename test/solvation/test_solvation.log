@@ -1,6 +1,6 @@
 =================================================================================
 PERGAMONN electronic solvation energy tests (b973c gas + b973c_cpcm)
-date          : 2026-11-30 20:12:05 CET
+date          : 2026-12-07 23:53:25 CET
 host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
 test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/solvation
 pergamonn     : pergamonn
@@ -35,10 +35,10 @@ compute_solvation: True  # this test: E_solvation = E(CPCM) - E(gas)
 pickle_out: solvation_b973c_cpcm_dir.pkl  # this test: named after the test
 logfile: solvation_b973c_cpcm_dir.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:12:05
+started       : 23:53:26
 result        : PASS (exit code 0, 5 s)
 --- terminal output / errors ---
-(none)
+[23:53:27] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/solvation/solvation_b973c_cpcm_dir/solvation_b973c_cpcm_dir.log ---
     (previous line repeated 1 more times)
 =================================================================================
@@ -74,8 +74,8 @@ solvent model                  : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4
 solvent                        : water (CPCM)                                      
 gas model                      : b973c (AIMNet2 (2024), B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_b973c_d3_0.pt, aimnet2_b973c_d3_1.pt, aimnet2_b973c_d3_2.pt, aimnet2_b973c_d3_3.pt)
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
-multiplicity                   : SD property 'multiplicity', else radicals + 1     
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/solvation/solvation_b973c_cpcm_dir
@@ -89,7 +89,7 @@ log file                       : solvation_b973c_cpcm_dir.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:12:06 CET                           
+date                           : 2026-12-07 23:53:27 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -108,21 +108,38 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/solvation/input_files/ethanol.sdf
-Warp 1.19.0 initialized:
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (2 file(s), 2 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ethanol.sdf                    0  file              1  default      
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 2                                                 
+molecules computed             : 2                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/solvation/input_files/water.sdf
+     /Users/gokcan/Library/Caches/warp/1.20.0
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/solvation/solvation_b973c_cpcm_dir/solvation_b973c_cpcm_dir.pkl
 
 TIMINGS
@@ -131,18 +148,18 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                         calls     total s      self s      mean s   % of run
---------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   2       2.361       0.104       1.181        4.4
-  read molecules (SDF)           2       0.000       0.000       0.000        0.0
-  model load                     4       2.179       2.179       0.545       92.3
-  single points (batched)        4       0.076       0.076       0.019        3.2
-  write structures               2       0.001       0.001       0.000        0.0
---------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.361                  100.0
-whole run                                2.361                              100.0
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.061       0.061       0.061        2.7
+properties (every molecule)       1       2.220       0.000       2.220        0.0
+  model load                      2       2.161       2.161       1.081       94.7
+  single points (batched)         2       0.059       0.059       0.029        2.6
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.281                  100.0
+whole run                                 2.282                              100.0
 
-total run time: 2.36 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.28 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -160,12 +177,12 @@ solvation_b973c_cpcm_dir
   PASS solvation_b973c_cpcm_dir: water: 1/1 input molecules in the results (nothing dropped)
   PASS solvation_b973c_cpcm_dir: no errors
   PASS solvation_b973c_cpcm_dir: ethanol: 3 energies, all finite
-  PASS solvation_b973c_cpcm_dir: ethanol: atomic_charges_b973c_cpcm sum -0.0000 e (neutral molecule)
-  PASS solvation_b973c_cpcm_dir: ethanol: atomic_charges_b973c_gas sum -0.0000 e (neutral molecule)
+  PASS solvation_b973c_cpcm_dir: ethanol: atomic_charges_b973c_cpcm sum -0.0000 e (charge +0)
+  PASS solvation_b973c_cpcm_dir: ethanol: atomic_charges_b973c_gas sum -0.0000 e (charge +0)
   PASS solvation_b973c_cpcm_dir: ethanol: E_solvation = E(CPCM) - E(gas) = -4.53 kcal/mol (< 0)
   PASS solvation_b973c_cpcm_dir: water: 3 energies, all finite
-  PASS solvation_b973c_cpcm_dir: water: atomic_charges_b973c_cpcm sum -0.0000 e (neutral molecule)
-  PASS solvation_b973c_cpcm_dir: water: atomic_charges_b973c_gas sum +0.0000 e (neutral molecule)
+  PASS solvation_b973c_cpcm_dir: water: atomic_charges_b973c_cpcm sum -0.0000 e (charge +0)
+  PASS solvation_b973c_cpcm_dir: water: atomic_charges_b973c_gas sum +0.0000 e (charge +0)
   PASS solvation_b973c_cpcm_dir: water: E_solvation = E(CPCM) - E(gas) = -6.20 kcal/mol (< 0)
 SUMMARY: 1 test(s) checked, 0 failed check(s)
 result        : PASS (exit code 0, 0 s) 1 test(s) checked, 0 failed check(s)

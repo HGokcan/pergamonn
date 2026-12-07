@@ -59,7 +59,8 @@ def folders(name, cfg):
 def input_counts(name, cfg, run=None):
     """{file stem: how many molecules the results should hold} for the inputs of a YAML.
 
-    An SDF holds one molecule per '$$$$'; an XYZ file holds exactly one. Molecules the run
+    An SDF holds one molecule per '$$$$'; an XYZ file holds exactly one; a .smi holds one
+    per row, not counting blank lines and '#' comments. Molecules the run
     dropped (the electron-parity check, an entry RDKit cannot read) are subtracted, from the
     '_run' metadata of the pickle: a drop is reported and recorded, not silent, so the count
     still has to add up.
@@ -72,7 +73,8 @@ def input_counts(name, cfg, run=None):
                  if str(f).strip()]
     else:
         files = (sorted(glob.glob(os.path.join(indir, '*.sdf')))
-                 or sorted(glob.glob(os.path.join(indir, '*.xyz'))))
+                 or sorted(glob.glob(os.path.join(indir, '*.xyz')))
+                 or sorted(glob.glob(os.path.join(indir, '*.smi'))))
     dropped = {f: len(v.get('dropped') or [])
                for f, v in ((run or {}).get('inputs') or {}).items()}
     out = {}
@@ -80,6 +82,10 @@ def input_counts(name, cfg, run=None):
         base = os.path.basename(f)
         if base.lower().endswith('.xyz'):
             n = 1
+        elif base.lower().endswith('.smi'):
+            # one molecule per row; blank lines and '#' comments are not rows
+            with open(f) as fh:
+                n = sum(1 for l in fh if l.strip() and not l.lstrip().startswith('#'))
         else:
             with open(f) as fh:
                 n = sum(1 for l in fh if l.strip() == '$$$$')
@@ -102,6 +108,16 @@ def load(name):
             data.get('_run') or {})
 
 
+def expects_errors(name):
+    """An expect_warning_* test runs something the code is meant to warn about, so an error_*
+    entry is a result rather than a failure and the entries that carry one are exempt from the
+    checks below. Allowed, not required: a warning can also be a molecule dropped while the
+    input was read (the parity check), which leaves no entry at all -- the count check above
+    is what covers that one. The run still has to finish, and the runner checks the warning
+    itself is in the log."""
+    return os.path.basename(name).startswith('expect_warning_')
+
+
 def common(name, cfg, data, run=None):
     counts = input_counts(name, cfg, run)
     for stem, n in counts.items():
@@ -109,13 +125,22 @@ def common(name, cfg, data, run=None):
         check(got == n, f'{name}: {stem}: {got}/{n} input molecules in the results (nothing dropped)')
     bad = [(f'{stem}/{key}', k) for stem, mols in data.items() for key, d in mols.items()
            for k in d if k.startswith('error')]
-    check(not bad, f'{name}: no errors' + (f': {bad}' if bad else ''))
+    if expects_errors(name):
+        check(True, f'{name}: {len(bad)} expected error entr(y/ies)'
+                    + (f': {bad}' if bad else ' (the warning was a drop while reading)'))
+    else:
+        check(not bad, f'{name}: no errors' + (f': {bad}' if bad else ''))
 
 
 # ---------------------------------------------------------------------------
 def instant(name, cfg, data):
     for stem, mols in data.items():
         for key, d in mols.items():
+            # a molecule the models refused has a reason instead of energies, and in an
+            # expect_warning_* test that is the point of the test
+            if expects_errors(name) and any(k.startswith('error') for k in d):
+                check(True, f'{name}: {key}: refused, with the reason in the results')
+                continue
             e = {k: v for k, v in d.items() if k.startswith('E_') and k.endswith('_hartrees')}
             check(e and all(finite(v) for v in e.values()),
                   f'{name}: {key}: {len(e)} energies, all finite')

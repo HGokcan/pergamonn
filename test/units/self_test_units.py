@@ -28,7 +28,11 @@ N_FAIL = 0
 N_CHECK = 0
 # the numbers that must not appear anywhere but in units.py (a few digits of each factor)
 LITERALS = (r'27\.21138', r'627\.5094', r'23\.0605', r'0\.5291772', r'51\.42206', r'4\.184')
-# files allowed to contain them: units.py itself, and this test
+# files allowed to contain them: units.py itself, and this test. By name, not by path: the
+# walk below goes through the INSTALLED package, while the copy of this file that is running
+# may be anywhere (`pergamonn --test` runs the suites in the user's working folder), so a
+# path would exempt the wrong one and this test would fail on itself.
+ALLOWED_NAMES = ('self_test_units.py',)
 ALLOWED = {os.path.join(PKG, 'pergamonn_utilities', 'units.py'), os.path.abspath(__file__)}
 
 
@@ -98,12 +102,14 @@ def no_hard_coded():
     print('3. no conversion number outside units.py')
     bad = []
     for root, dirs, files in os.walk(PKG):
-        dirs[:] = [d for d in dirs if d not in ('__pycache__', 'docs_html', '.git', 'mlip_models')]
+        dirs[:] = [d for d in dirs if d not in ('__pycache__', 'docs_html', '.git',
+                                               'mlip_models', 'build', 'dist',
+                                               '_to_delete', 'pergamonn.egg-info')]
         for f in files:
             if not f.endswith('.py'):
                 continue
             path = os.path.join(root, f)
-            if path in ALLOWED:
+            if path in ALLOWED or f in ALLOWED_NAMES:
                 continue
             text = open(path, encoding='utf8', errors='replace').read()
             for pat in LITERALS:

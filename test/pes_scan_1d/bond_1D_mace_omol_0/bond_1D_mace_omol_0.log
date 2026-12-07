@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['mace_omol_0_gas: mace-omol-0 (MACE-OMOL-0 extra-large, wB97M-V/def2-TZVPD (OMol25), gas phase, charge and spin; MACE-omol-0-extra-large-1024.model)']
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 do qbc                         : False                                             
 scan                           : 1D, 7 grid points                                 
 coordinates                    : ['bond [7, 8]: 1.4 .. 1.7 (7 values)']            
@@ -54,7 +54,7 @@ log file                       : bond_1D_mace_omol_0.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:22:37 CET                           
+date                           : 2026-12-08 00:04:38 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -73,7 +73,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -87,6 +87,24 @@ WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
   By using this model you accept the terms of the license. It may be used for academic,
   non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
 =================================================================================
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  12695                    hexafluoroacetone.sdf          0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
 
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/input_files/hexafluoroacetone.sdf
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
@@ -94,14 +112,14 @@ cuequivariance or cuequivariance_torch is not available. Cuequivariance accelera
 === mace_omol_0_gas (mace-omol-0): 1 molecule(s) x 7 point(s), start: relaxed ===
 
 relaxed scan, wave 1/5: 1 optimization(s)
-Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 20:22:40
+Batch FIRE optimization of 1 molecule(s), padded to 10 atoms, at 00:04:40
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: bond, held exactly from the start (constraint projection), tolerance 0.0001 A
   exact constraint projection for 1 molecule(s), at most 5000 steps
-  constrained step    50  converged    0/1  max fmax(active) 0.03736     11.6 s
-  constrained step   100  converged    0/1  max fmax(active) 0.02285     22.9 s
-  constrained step   106  converged    1/1  max fmax(active) 0.00000     24.3 s
-Finished at 20:23:04: 1/1 converged, 0 failed, 24.5 s
+  constrained step    50  converged    0/1  max fmax(active) 0.03736     11.4 s
+  constrained step   100  converged    0/1  max fmax(active) 0.02285     22.6 s
+  constrained step   106  converged    1/1  max fmax(active) 0.00000     23.9 s
+Finished at 00:05:04: 1/1 converged, 0 failed, 24.2 s
 
 relaxed scan, wave 2/5: 2 optimization(s)
   2 optimization(s): 2 converged, 0 failed
@@ -126,17 +144,18 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                         1     106.437       0.114     106.437        0.1
-  model load                           2       2.042       2.042       1.021        1.9
-  MMFF pre-optimization                2       0.141       0.141       0.070        0.1
-  optimization (batched)               5     104.140       0.226      20.828        0.2
-    model calls in the optimizer     362     103.914     103.914       0.287       97.6
-plots                                  1       0.075       0.075       0.075        0.1
+read inputs                            1       0.058       0.058       0.058        0.1
+per input file                         1     103.730       0.004     103.730        0.0
+  model load                           2       1.738       1.738       0.869        1.7
+  MMFF pre-optimization                2       0.104       0.104       0.052        0.1
+  optimization (batched)               5     101.884       0.224      20.377        0.2
+    model calls in the optimizer     362     101.661     101.661       0.281       97.9
+plots                                  1       0.063       0.063       0.063        0.1
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                       106.512                  100.0
-whole run                                    106.512                              100.0
+timed parts (self)                                       103.851                  100.0
+whole run                                    103.851                              100.0
 
-total run time: 1m 47s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 1m 44s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

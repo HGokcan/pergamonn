@@ -1,0 +1,95 @@
+
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+┴┘└┘└─┘ ┴ ┴ ┴┘└┘┴ ┴ ┴┘└┘└─┘└─┘└─┘└─┘  ┴  ┴└─└─┘┴  └─┘┴└─ ┴ ┴└─┘└─┘
+    
+---------------------------------------------------------------------------------
+
+
+
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/bad_inputs
+input files                    : ['water.xyz']                                     
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_charge_without_mult
+output pickle                  : expect_error_charge_without_mult.pkl              
+log file                       : expect_error_charge_without_mult.log              
+
+
+---------------------------------------------------------------------------------
+
+
+
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:48 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+
+@ ERROR: the config file gives charge but not mult: with XYZ input a charge and a multiplicity are given together or not at all
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                         calls     total s      self s      mean s   % of run
+--------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                      1       0.000       0.000       0.000       63.2
+--------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                   0.000                  100.0
+whole run                                0.000                              100.0
+
+total run time: 0.00 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+

@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 do qbc                         : False                                             
 scan                           : 1D, 36 grid points                                
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 170 (36 values, periodic)']
@@ -54,7 +54,7 @@ log file                       : torsion_1D_lowest_no_preopt.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:24:54 CET                           
+date                           : 2026-12-08 00:06:49 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -73,35 +73,53 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
 
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  12695                    hexafluoroacetone.sdf          0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
 
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/input_files/hexafluoroacetone.sdf
-Warp 1.19.0 initialized:
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
+     /Users/gokcan/Library/Caches/warp/1.20.0
 
 === aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 36 point(s), start: lowest ===
 
 independent starts: 36 optimization(s)
-Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 20:24:56
+Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 00:06:51
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 36 molecule(s), at most 5000 steps
   constrained step    50  converged    0/36  max fmax(active) 0.16583      3.7 s
   constrained step   100  converged    3/36  max fmax(active) 0.09958      7.3 s
   constrained step   150  converged   17/36  max fmax(active) 0.07411     10.4 s
-  constrained step   200  converged   34/36  max fmax(active) 0.07009     11.4 s
+  constrained step   200  converged   34/36  max fmax(active) 0.07009     11.5 s
   constrained step   236  converged   36/36  max fmax(active) 0.00000     11.7 s
-Finished at 20:25:08: 36/36 converged, 0 failed, 11.7 s
+Finished at 00:07:03: 36/36 converged, 0 failed, 11.7 s
 
 sweep 1/3: outward from the lowest point, 18 wave(s)
   2 optimization(s): 2 converged, 0 failed
@@ -156,18 +174,19 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                                 calls     total s      self s      mean s   % of run
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                           1      33.281       0.212      33.281        0.6
-  model load                             2       2.036       2.036       1.018        6.1
-  scan: independent points               1      11.738       0.007      11.738        0.0
-    optimization (batched)              37      31.014       2.178       0.838        6.5
-      model calls in the optimizer    3329      28.836      28.836       0.009       86.2
-  scan: relaxed sweeps                   1      19.295       0.011      19.295        0.0
-plots                                    1       0.193       0.193       0.193        0.6
+read inputs                              1       0.060       0.060       0.060        0.2
+per input file                           1      33.008       0.067      33.008        0.2
+  model load                             2       2.038       2.038       1.019        6.1
+  scan: independent points               1      11.753       0.005      11.753        0.0
+    optimization (batched)              37      30.886       2.188       0.835        6.6
+      model calls in the optimizer    3329      28.698      28.698       0.009       86.3
+  scan: relaxed sweeps                   1      19.149       0.011      19.149        0.0
+plots                                    1       0.195       0.195       0.195        0.6
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                          33.474                  100.0
-whole run                                       33.474                              100.0
+timed parts (self)                                          33.263                  100.0
+whole run                                       33.263                              100.0
 
-total run time: 33.47 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 33.26 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

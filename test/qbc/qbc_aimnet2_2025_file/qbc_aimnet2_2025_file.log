@@ -33,8 +33,8 @@ solvent                        : none (gas phase)
 gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
 qbc models                     : ['aimnet2-2025:0', 'aimnet2-2025:1', 'aimnet2-2025:2', 'aimnet2-2025:3']
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
-multiplicity                   : SD property 'multiplicity', else radicals + 1     
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/qbc_aimnet2_2025_file
@@ -49,7 +49,7 @@ log file                       : qbc_aimnet2_2025_file.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:11:41 CET                           
+date                           : 2026-12-07 23:52:50 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -68,20 +68,37 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
 
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/input_files/ethanol.sdf
-Warp 1.19.0 initialized:
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ethanol.sdf                    0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
+     /Users/gokcan/Library/Caches/warp/1.20.0
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/qbc/qbc_aimnet2_2025_file/qbc_aimnet2_2025_file.pkl
 
 TIMINGS
@@ -90,18 +107,18 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                         calls     total s      self s      mean s   % of run
---------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       2.252       0.104       2.252        4.6
-  read molecules (SDF)           1       0.000       0.000       0.000        0.0
-  model load                     5       2.116       2.116       0.423       94.0
-  single points (batched)        4       0.032       0.032       0.008        1.4
-  write structures               1       0.000       0.000       0.000        0.0
---------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.252                  100.0
-whole run                                2.252                              100.0
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.060       0.060       0.060        2.7
+properties (every molecule)       1       2.137       0.000       2.137        0.0
+  model load                      5       2.106       2.106       0.421       95.9
+  single points (batched)         4       0.031       0.031       0.008        1.4
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.197                  100.0
+whole run                                 2.197                              100.0
 
-total run time: 2.25 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.20 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

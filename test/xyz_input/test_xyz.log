@@ -1,0 +1,960 @@
+=================================================================================
+PERGAMONN XYZ input tests (charge and multiplicity from the run, perceived bonds)
+date          : 2026-12-07 23:51:36 CET
+host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
+test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input
+pergamonn     : pergamonn
+python        : /Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python
+python ver    : 3.12.16 (arm64)
+torch         : 2.12.1
+aimnet        : 0.2.6
+mace-torch    : 0.3.17
+torchani      : 2.8.4
+numpy         : 2.5.5
+rdkit         : 2026.09.3
+ase           : 3.30.0
+pyyaml        : 6.0.3
+CLEAN         : 1
+ONLY          : (all)
+QUICK         : 0
+
+=================================================================================
+self_test_xyz.py: readers, charge and multiplicity, parity, perception, refusals
+step          : self_test_xyz.py
+1. which files are read
+  PASS a folder of XYZ files: xyz, 3 file(s), no warning
+  PASS a folder with both formats is read as SDF, and the warning names the XYZ files
+  PASS an in_mol list that mixes the two: in_mol names both SDF and XYZ files; one run reads one forma...
+2. reading one file
+  PASS acetate.xyz: 7 atoms, 0 bonds, title from the comment line ('acetate anion')
+  PASS a comment line of plain words gives no charge and no multiplicity
+  PASS key=value tokens of the comment line are read: {'charge': 0, 'mult': 1}
+  PASS a multi-frame file stops the run: two_frames.xyz: 2 frames. One XYZ file holds one molecule (RDKit does ...
+  PASS an atomic number instead of an element symbol gets a message of its own (RDKit prints a C++ stack trace and returns nothing)
+  PASS a count line that disagrees: the count line says 5 atoms but only 3 atom line(s) follow i...
+  PASS a comment line with a charge and no multiplicity is an error
+3. the comment line
+  PASS the extended XYZ this package writes reads back: 'acetate anion', {'charge': -1, 'mult': 1}
+  PASS a plain comment line is the title
+  PASS an empty comment line gives an empty title
+4. in_charges
+  PASS charges.yaml: {'acetate.xyz': {'charge': -1, 'mult': 1}, 'water.xyz': {'charge': 0, 'mult': 1}}
+  PASS an entry with a charge and no multiplicity: in_charges: water.xyz gives no mult. Every entry of half_ent...
+  PASS a missing in_charges file stops the run
+5. where the charge and the multiplicity come from
+  PASS acetate: charge -1 from in_charges
+  PASS ethanol: in_charges does not name it, so its comment line decides
+  PASS 3 molecules, none dropped
+  PASS the partial coverage of in_charges is warned about before anything runs
+  PASS in_charges wins over the config keys, and the log says so
+  PASS no in_charges: the comment line first, then the config keys ({'acetate': (-1, 'config'), 'ethanol': (0, 'comment line'), 'water': (0, 'config')})
+  PASS a config charge without mult stops the run
+  PASS no source at all: charge 0 and multiplicity 1, and the files are named ({'ethanol': 'comment line', 'water': 'default'})
+  PASS and the parity check catches the anion that was left to the default charge, rather than computing it as neutral
+6. the electron-parity check
+  PASS water, charge 0, singlet: fine
+  PASS water, charge 0, doublet: charge 0 with multiplicity 2 is impossible: 10 electrons, so the multiplicity has to be odd (1, 3, 5, ...)
+  PASS methyl radical, charge 0, doublet: fine
+  PASS hydroxide + H, charge -1, doublet: fine
+  PASS the molecule that fails it is dropped and the other is kept
+  PASS the drop is reported
+  PASS the metadata records it with its reason, so it is not just missing
+7. bonds perceived from the coordinates
+  PASS every molecule here is closed shell, so DetermineBonds gives bond orders
+  PASS the perception puts the -1 of acetate on an atom, so the molecule carries it
+  PASS ethanol: 8 bonds
+  PASS without perceive (--calc instant) nothing is perceived at all
+  PASS an open-shell molecule gets connectivity only (3 bonds, no orders)
+  PASS ring info is initialised, so the dihedral machinery works on it
+  PASS acetate declared neutral: the perception refuses it (acetate anion: the coordinates and charge 0 do not g...)
+8. the calculations that refuse XYZ
+  PASS --calc lcse: --calc lcse cannot read XYZ input: it needs the bonds of the file ...
+  PASS --calc binding: --calc binding cannot read XYZ input: it needs the bonds of the fi...
+  PASS --calc instant: XYZ is accepted
+  PASS --calc opt: XYZ is accepted
+  PASS --calc pes: XYZ is accepted
+  PASS --calc lcse settings: --calc lcse cannot read XYZ input: it needs the bonds of the...
+9. the limits of an open-shell XYZ in --calc opt
+  PASS the settings read the folder as XYZ
+  PASS all rotatable torsions of an open-shell XYZ molecule: restrained optimization of all rotatable torsions needs the ...
+10. the extended XYZ this package writes
+  PASS scalars on the comment line read back as an input ('water pose 1', {'charge': 0, 'mult': 1}, 3 atoms)
+  PASS the extra column is declared in Properties=: name=water charge=0 mult=1 Properties=species:S:1:pos:R:3:charges:R:1
+  PASS and a file with extra columns is not an input file again (RDKit reads no column but the three it knows), which is why the pickle is the record
+
+SUMMARY: 0 failed check(s)
+ALL PASSED
+result        : PASS (exit code 0, 1 s) 0 failed check(s)
+=================================================================================
+TEST: instant_xyz.yaml
+step          : instant_xyz.yaml
+command       : pergamonn --calc instant --config instant_xyz.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/instant_xyz/
+--- settings (instant_xyz.yaml, comment lines removed) ---
+in_charges: charges.yaml
+model: aimnet  # this test: AIMNet2
+model_name: aimnet2-2025  # this test: the default model
+device: 'cpu'  # this test: CPU (runs on a laptop)
+ensemble: True  # this test: the default, the production setting
+egas: True  # this test: the default
+esol: False  # this test: gas phase only, so the XYZ path is what is being exercised
+compute_solvation: False  # this test: not computed (esol is False)
+do_qbc: False  # this test: not needed, the input path is what matters here
+logfile: instant_xyz.log      # default: none (then everything goes to the terminal)
+pickle_out: instant_xyz.pkl   # default: pergamonn_instantaneous_results.pkl
+overwrite_pickle: True        # default False (a second run merges into the existing file)
+started       : 23:51:37
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/instant_xyz/instant_xyz.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/input_files
+input files                    : ['acetate.xyz', 'ethanol.xyz', 'water.xyz']       
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/instant_xyz
+output pickle                  : instant_xyz.pkl                                   
+log file                       : instant_xyz.log                                   
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:37 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : XYZ (3 file(s), 3 molecule(s))                    
+charge / multiplicity          : in_charges, then comment line                     
+in_charges                     : charges.yaml                                      
+bonds                          : not perceived (the models take elements, coordinates, charge, multiplicity)
+
+@ WARNING: charges.yaml covers 2 of the 3 input files; the others take the charge and multiplicity of their comment line, then charge 0 and multiplicity 1
+
+  molecule                 file                      charge  source         mult  source       
+  acetate anion            acetate.xyz                   -1  in_charges        1  in_charges   
+  ethanol                  ethanol.xyz                    0  comment line      1  comment line 
+  water                    water.xyz                      0  in_charges        1  in_charges   
+
+molecules read                 : 3                                                 
+molecules computed             : 3                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/instant_xyz/instant_xyz.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.048       0.048       0.048        2.2
+properties (every molecule)       1       2.124       0.000       2.124        0.0
+  model load                      1       2.087       2.087       2.087       96.1
+  single points (batched)         1       0.037       0.037       0.037        1.7
+write structures                  1       0.001       0.001       0.001        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.172                  100.0
+whole run                                 2.172                              100.0
+
+total run time: 2.17 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  acetate_result.xyz
+  ethanol_result.xyz
+  instant_xyz.log
+  instant_xyz.pkl
+  water_result.xyz
+
+=================================================================================
+TEST: expect_warning_parity.yaml
+step          : expect_warning_parity.yaml
+command       : pergamonn --calc instant --config expect_warning_parity.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_warning_parity/
+--- settings (expect_warning_parity.yaml, comment lines removed) ---
+in_dir: bad_inputs
+in_mol: bad_parity.xyz, water.xyz
+model: aimnet
+model_name: aimnet2-2025
+device: 'cpu'
+ensemble: True
+logfile: expect_warning_parity.log
+pickle_out: expect_warning_parity.pkl
+overwrite_pickle: True
+started       : 23:51:41
+result        : PASS (exit code 0, 5 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_warning_parity/expect_warning_parity.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/bad_inputs
+input files                    : ['bad_parity.xyz', 'water.xyz']                   
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_warning_parity
+output pickle                  : expect_warning_parity.pkl                         
+log file                       : expect_warning_parity.log                         
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:42 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : XYZ (2 file(s), 2 molecule(s))                    
+charge / multiplicity          : comment line, then default                        
+bonds                          : not perceived (the models take elements, coordinates, charge, multiplicity)
+
+@ WARNING: no charge or multiplicity was given for water: charge 0 and multiplicity 1 are used
+@ WARNING: water of bad_parity.xyz: charge 0 with multiplicity 2 is impossible: 10 electrons, so the multiplicity has to be odd (1, 3, 5, ...). The molecule is dropped
+
+  molecule                 file                      charge  source         mult  source       
+  water                    water.xyz                      0  default           1  default      
+  water                    bad_parity.xyz                 0  comment line      2  comment line    dropped
+
+molecules read                 : 2                                                 
+molecules dropped              : 1 (water of bad_parity.xyz)                       
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_warning_parity/expect_warning_parity.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.048       0.048       0.048        2.2
+properties (every molecule)       1       2.108       0.000       2.108        0.0
+  model load                      1       2.084       2.084       2.084       96.7
+  single points (batched)         1       0.024       0.024       0.024        1.1
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.156                  100.0
+whole run                                 2.156                              100.0
+
+total run time: 2.16 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  expect_warning_parity.log
+  expect_warning_parity.pkl
+  water_result.xyz
+
+=================================================================================
+TEST: expect_error_two_frames.yaml
+step          : expect_error_two_frames.yaml
+command       : pergamonn --calc instant --config expect_error_two_frames.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_two_frames/
+--- settings (expect_error_two_frames.yaml, comment lines removed) ---
+in_dir: bad_inputs
+in_mol: two_frames.xyz
+model: aimnet
+model_name: aimnet2-2025
+device: 'cpu'
+logfile: expect_error_two_frames.log
+pickle_out: expect_error_two_frames.pkl
+overwrite_pickle: True
+started       : 23:51:46
+result        : PASS (expected error; exit code 1: @ ERROR: two_frames.xyz: 2 frames. One XYZ file holds one molecule (RDKit does not read a multi-frame XYZ, and in_charges is keyed by file name): split the frames into one file each)
+--- terminal output / errors ---
+@ ERROR: two_frames.xyz: 2 frames. One XYZ file holds one molecule (RDKit does not read a multi-frame XYZ, and in_charges is keyed by file name): split the frames into one file each
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_two_frames/expect_error_two_frames.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/bad_inputs
+input files                    : ['two_frames.xyz']                                
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_two_frames
+output pickle                  : expect_error_two_frames.pkl                       
+log file                       : expect_error_two_frames.log                       
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:46 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+@ ERROR: two_frames.xyz: 2 frames. One XYZ file holds one molecule (RDKit does not read a multi-frame XYZ, and in_charges is keyed by file name): split the frames into one file each
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                         calls     total s      self s      mean s   % of run
+--------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                      1       0.044       0.044       0.044       99.9
+--------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                   0.044                  100.0
+whole run                                0.044                              100.0
+
+total run time: 0.04 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  expect_error_two_frames.log
+
+=================================================================================
+TEST: expect_error_half_entry.yaml
+step          : expect_error_half_entry.yaml
+command       : pergamonn --calc instant --config expect_error_half_entry.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_half_entry/
+--- settings (expect_error_half_entry.yaml, comment lines removed) ---
+in_dir: bad_inputs
+in_mol: water.xyz
+in_charges: half_entry.yaml
+model: aimnet
+model_name: aimnet2-2025
+device: 'cpu'
+logfile: expect_error_half_entry.log
+pickle_out: expect_error_half_entry.pkl
+overwrite_pickle: True
+started       : 23:51:46
+result        : PASS (expected error; exit code 1: @ ERROR: in_charges: water.xyz gives no mult. Every entry of half_entry.yaml gives both a charge and a multiplicity)
+--- terminal output / errors ---
+@ ERROR: in_charges: water.xyz gives no mult. Every entry of half_entry.yaml gives both a charge and a multiplicity
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_half_entry/expect_error_half_entry.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/bad_inputs
+input files                    : ['water.xyz']                                     
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_half_entry
+output pickle                  : expect_error_half_entry.pkl                       
+log file                       : expect_error_half_entry.log                       
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:47 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+@ ERROR: in_charges: water.xyz gives no mult. Every entry of half_entry.yaml gives both a charge and a multiplicity
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                         calls     total s      self s      mean s   % of run
+--------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                      1       0.000       0.000       0.000       84.6
+--------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                   0.000                   66.7
+whole run                                0.000                              100.0
+
+total run time: 0.00 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  expect_error_half_entry.log
+
+=================================================================================
+TEST: expect_error_charge_without_mult.yaml
+step          : expect_error_charge_without_mult.yaml
+command       : pergamonn --calc instant --config expect_error_charge_without_mult.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_charge_without_mult/
+--- settings (expect_error_charge_without_mult.yaml, comment lines removed) ---
+in_dir: bad_inputs
+in_mol: water.xyz
+charge: -1          # and no mult: the run stops
+model: aimnet
+model_name: aimnet2-2025
+device: 'cpu'
+logfile: expect_error_charge_without_mult.log
+pickle_out: expect_error_charge_without_mult.pkl
+overwrite_pickle: True
+started       : 23:51:47
+result        : PASS (expected error; exit code 1: @ ERROR: the config file gives charge but not mult: with XYZ input a charge and a multiplicity are given together or not at all)
+--- terminal output / errors ---
+@ ERROR: the config file gives charge but not mult: with XYZ input a charge and a multiplicity are given together or not at all
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_charge_without_mult/expect_error_charge_without_mult.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/bad_inputs
+input files                    : ['water.xyz']                                     
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/expect_error_charge_without_mult
+output pickle                  : expect_error_charge_without_mult.pkl              
+log file                       : expect_error_charge_without_mult.log              
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:48 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+@ ERROR: the config file gives charge but not mult: with XYZ input a charge and a multiplicity are given together or not at all
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                         calls     total s      self s      mean s   % of run
+--------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                      1       0.000       0.000       0.000       63.2
+--------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                   0.000                  100.0
+whole run                                0.000                              100.0
+
+total run time: 0.00 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  expect_error_charge_without_mult.log
+
+=================================================================================
+TEST: opt_xyz.yaml
+step          : opt_xyz.yaml
+command       : pergamonn --calc opt --config opt_xyz.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/opt_xyz/
+--- settings (opt_xyz.yaml, comment lines removed) ---
+in_charges: charges.yaml
+model: aimnet            # NNP family: aimnet or ani; default aimnet
+model_name: aimnet2-2025  # model of mlip_models/registry.yaml; default aimnet2-2025
+device: 'cpu'             # cpu, gpu, cuda or cuda:N; default cpu
+ensemble: True            # the gas ensemble; default True
+engine: batched           # batched (the FIRE optimizer) or ase; default batched
+restrain: False  # this test: a full local optimization, so no graph is needed for torsions
+fmax: 0.003   # this test: the defaults
+frms: 0.002
+opt_steps: 50
+max_iter: 20
+check_structures: True  # this test: the default
+logfile: opt_xyz.log
+pickle_out: opt_xyz.pkl
+overwrite_pickle: True
+started       : 23:51:48
+result        : PASS (exit code 0, 6 s)
+--- terminal output / errors ---
+(none)
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/opt_xyz/opt_xyz.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┌─┐┌─┐┌┬┐┬┌┬┐┬┌─┐┌─┐┌┬┐┬┌─┐┌┐┌
+│ │├─┘ │ │││││┌─┘├─┤ │ ││ ││││
+└─┘┴   ┴ ┴┴ ┴┴└─┘┴ ┴ ┴ ┴└─┘┘└┘
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/input_files
+input files                    : ['acetate.xyz', 'ethanol.xyz', 'water.xyz']       
+model                          : aimnet                                            
+potential                      : gas phase                                         
+solvent                        : none (gas phase)                                  
+models                         : ['aimnet2_2025_gas: aimnet2-2025 (AIMNet2 2025, B97-3c (D3 added), gas phase; mean of 4 members: aimnet2_2025_b973c_d3_0.pt, aimnet2_2025_b973c_d3_1.pt, aimnet2_2025_b973c_d3_2.pt, aimnet2_2025_b973c_d3_3.pt)']
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+ensemble                       : True                                              
+do qbc                         : False                                             
+optimization                   : local (full)                                      
+engine                         : batched FIRE (all molecules at once)              
+fmax / frms                    : 0.003 / 0.002 eV/A                                
+max steps                      : 1000 (max_iter x opt_steps)                       
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/opt_xyz
+output pickle                  : opt_xyz.pkl                                       
+log file                       : opt_xyz.log                                       
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:51:48 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : XYZ (3 file(s), 3 molecule(s))                    
+charge / multiplicity          : in_charges, then comment line                     
+in_charges                     : charges.yaml                                      
+bonds                          : perceived from the coordinates (DetermineBonds, validated against the charge)
+
+@ WARNING: charges.yaml covers 2 of the 3 input files; the others take the charge and multiplicity of their comment line, then charge 0 and multiplicity 1
+
+  molecule                 file                      charge  source         mult  source       
+  acetate anion            acetate.xyz                   -1  in_charges        1  in_charges   
+  ethanol                  ethanol.xyz                    0  comment line      1  comment line 
+  water                    water.xyz                      0  in_charges        1  in_charges   
+
+molecules read                 : 3                                                 
+molecules computed             : 3                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+--- aimnet2_2025_gas (aimnet2-2025) ---
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+Batch FIRE optimization of 3 molecule(s), padded to 9 atoms, at 23:51:51
+  convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 1000 steps per molecule
+  step     50  converged    2  active    1  failed   0  max fmax(active) 0.05965      1.1 s
+  step     91  converged    3  active    0  failed   0  max fmax(active) 0.00000      1.8 s
+Finished at 23:51:53: 3/3 converged, 0 failed, 1.9 s
+
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/opt_xyz/opt_xyz.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                                 calls     total s      self s      mean s   % of run
+----------------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                              1       0.008       0.008       0.008        0.2
+optimizations (every molecule)           1       3.880       0.000       3.880        0.0
+  model load                             1       2.026       2.026       2.026       52.1
+  one optimizer call                     1       1.853       0.000       1.853        0.0
+    optimization (batched)               1       1.853       0.015       1.853        0.4
+      model calls in the optimizer      92       1.838       1.838       0.020       47.3
+  write structures                       3       0.001       0.001       0.000        0.0
+----------------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                           3.888                  100.0
+whole run                                        3.888                              100.0
+
+total run time: 3.89 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  acetate_local_min.xyz
+  ethanol_local_min.xyz
+  opt_xyz.log
+  opt_xyz.pkl
+  water_local_min.xyz
+
+=================================================================================
+check_results.py (instant): results of the instant runs
+step          : check_results.py (instant)
+instant_xyz
+  PASS instant_xyz: acetate: 1/1 input molecules in the results (nothing dropped)
+  PASS instant_xyz: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS instant_xyz: water: 1/1 input molecules in the results (nothing dropped)
+  PASS instant_xyz: no errors
+  PASS instant_xyz: acetate anion: 1 energies, all finite
+  PASS instant_xyz: acetate anion: atomic_charges_aimnet2_2025_gas sum -1.0000 e (charge -1)
+  PASS instant_xyz: ethanol: 1 energies, all finite
+  PASS instant_xyz: ethanol: atomic_charges_aimnet2_2025_gas sum -0.0000 e (charge +0)
+  PASS instant_xyz: water: 1 energies, all finite
+  PASS instant_xyz: water: atomic_charges_aimnet2_2025_gas sum -0.0000 e (charge +0)
+expect_warning_parity
+  PASS expect_warning_parity: bad_parity: 0/0 input molecules in the results (nothing dropped)
+  PASS expect_warning_parity: water: 1/1 input molecules in the results (nothing dropped)
+  PASS expect_warning_parity: 0 expected error entr(y/ies) (the warning was a drop while reading)
+  PASS expect_warning_parity: water: 1 energies, all finite
+  PASS expect_warning_parity: water: atomic_charges_aimnet2_2025_gas sum -0.0000 e (charge +0)
+SUMMARY: 2 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 2 test(s) checked, 0 failed check(s)
+=================================================================================
+check_results.py (opt): results of the opt runs
+step          : check_results.py (opt)
+opt_xyz
+  PASS opt_xyz: acetate: 1/1 input molecules in the results (nothing dropped)
+  PASS opt_xyz: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS opt_xyz: water: 1/1 input molecules in the results (nothing dropped)
+  PASS opt_xyz: no errors
+  PASS opt_xyz: acetate anion: converged (Converged_aimnet2_2025_gas)
+  PASS opt_xyz: acetate anion: E_aimnet2_2025_gas_hartrees finite
+  PASS opt_xyz: acetate anion: fmax_aimnet2_2025_gas_eV_per_A 0.00158 <= 0.003
+  PASS opt_xyz: ethanol: converged (Converged_aimnet2_2025_gas)
+  PASS opt_xyz: ethanol: E_aimnet2_2025_gas_hartrees finite
+  PASS opt_xyz: ethanol: fmax_aimnet2_2025_gas_eV_per_A 0.00191 <= 0.003
+  PASS opt_xyz: water: converged (Converged_aimnet2_2025_gas)
+  PASS opt_xyz: water: E_aimnet2_2025_gas_hartrees finite
+  PASS opt_xyz: water: fmax_aimnet2_2025_gas_eV_per_A 0.00229 <= 0.003
+SUMMARY: 1 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 1 test(s) checked, 0 failed check(s)
+=================================================================================
+SUMMARY (9/9 passed, 0 skipped, total 18 s)
+         time  step
+PASS       1s  self_test_xyz.py
+PASS       4s  instant_xyz.yaml
+PASS       5s  expect_warning_parity.yaml
+PASS       0s  expect_error_two_frames.yaml
+PASS       1s  expect_error_half_entry.yaml
+PASS       1s  expect_error_charge_without_mult.yaml
+PASS       6s  opt_xyz.yaml
+PASS       0s  check_results.py (instant)
+PASS       0s  check_results.py (opt)
+
+full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/xyz_input/test_xyz.log
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (XYZ input (charge and multiplicity given): 9/9 passed, 1 run(s) kept)

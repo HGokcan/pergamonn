@@ -1,4 +1,8 @@
-PASS	6	cross_aimnet2_2025_m0.yaml	6 s
-PASS	4	cross_mace_off24.yaml	4 s
-PASS	0	check_results.py	2 test(s) checked, 0 failed check(s)
+PASS	4	cross_aimnet2_2025_m0.yaml	4 s
+PASS	3	cross_mace_off24.yaml	3 s
+PASS	4	wb97m_ensemble_dir.yaml	4 s
+PASS	4	wb97m_ensemble_file.yaml	4 s
+PASS	4	wb97m_single_model0_dir.yaml	4 s
+PASS	4	wb97m_single_model0_file.yaml	4 s
+PASS	0	check_results.py	6 test(s) checked, 0 failed check(s)
 PASS	6	cross_check_models.py	2 group(s) checked, 0 failed check(s); written: cross_check.json

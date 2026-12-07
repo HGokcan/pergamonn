@@ -14,14 +14,16 @@
 #   DASHBOARD=0   do not update the test dashboard (test/tests_dashboard.html)
 #
 # Steps
-#   1. self_test_lcse.py: settings, structure / stereo checks, RDKit conformers, early
-#      removal per molecule, properties (no AIMNet model)
+#   1. self_test_lcse.py: settings (the CPCM-model rule and cpcm_model: True among them),
+#      structure / stereo checks, RDKit conformers, early removal per molecule, properties,
+#      open-shell input dropped (no AIMNet model)
 #   2. every *.yaml in this folder with: pergamonn --calc lcse --config <yaml>
 #      (the installed command; python ../../pergamonn.py when it is not installed)
 #        local_lig_test             local LCSE of 4 ligands
 #        global_rdkit_lig_test      global LCSE of 4 ligands, RDKit conformers
 #        bad_inputs_local           nothing dropped: unreadable / no-hydrogen entries reported
 #        expect_warning_gas_model   PASS when the run finishes with the solvent-model warning
+#        expect_error_gas_model_name a gas-phase model_name: LCSE needs a CPCM model
 #        expect_error_*             PASS when pergamonn stops with "@ ERROR"
 #   3. check_lcse_results.py: nothing dropped, convergence, torsions held, global >= local,
 #      shared global minima, structure files, NTM_2B7N_B_1002 LCSE 1.31 kcal/mol

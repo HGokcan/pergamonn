@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T22:01:29+01:00",
+ "generated": "2026-12-08T00:01:49+01:00",
  "summary": {
   "n_groups": 2,
   "n_rows": 6,
@@ -49,12 +49,12 @@
     {
      "file": "water",
      "molecule": "water",
-     "E_pergamonn_hartree": -76.39837348084517,
+     "E_pergamonn_hartree": -76.39837350663748,
      "E_reference_hartree": -76.39837349311343,
-     "d_hartree": 1.226825929734332e-08,
-     "d_kcal": 7.698448939345644e-06,
+     "d_hartree": -1.3524058317671006e-08,
+     "d_kcal": -8.486474722120426e-06,
      "ok_energy": true,
-     "dE_min_kcal": 1.9203265103040346e-05,
+     "dE_min_kcal": 3.0183414415742767e-06,
      "rmsd_A": 0.00011507914198617077,
      "ok_minimum": true
     }

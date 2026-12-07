@@ -1,8 +1,10 @@
 PASS	1	self_test_lcse.py	settings, structure/stereo checks, conformers, early removal, properties
-PASS	9	bad_inputs_local.yaml	ligands computed 1/3, with errors 2
-PASS	1	expect_error_lcse_type.yaml	expected error; exit code 1: @ ERROR: lcse_type must be 'global' or 'local', got 'fast'
-PASS	1	expect_error_missing_input.yaml	expected error; exit code 1: @ ERROR: input file(s) not found: /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/no_such_file.sdf
-PASS	25	expect_warning_gas_model.yaml	ligands computed 4/4, with errors 0; solvent-model warning printed
-PASS	181	global_rdkit_lig_test.yaml	ligands computed 4/4, with errors 0
-PASS	25	local_lig_test.yaml	ligands computed 4/4, with errors 0
+PASS	8	bad_inputs_local.yaml	ligands computed 1/3, with errors 2
+PASS	1	expect_error_gas_model_name.yaml	expected error; exit code 1: @ ERROR: --calc lcse needs a CPCM model: a ligand strain energy is the energy of the input pose above the global minimum, both in implicit solvent, so a gas-phase model computes a different quantity under the same name. 'aimnet2-2025' is a gas model. The CPCM models of the registry are: b973c_cpcm, b973c_cpcm_nb, aimnet2-pd. If 'aimnet2-2025' really is a CPCM model that this version does not know as one, set cpcm_model: True
+PASS	0	expect_error_lcse_type.yaml	expected error; exit code 1: @ ERROR: lcse_type must be 'global' or 'local', got 'fast'
+PASS	0	expect_error_missing_input.yaml	expected error; exit code 1: @ ERROR: input file(s) not found in /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files: no_such_file.sdf
+PASS	1	expect_error_xyz_input.yaml	expected error; exit code 1: @ ERROR: --calc lcse cannot read XYZ input: it needs the bonds of the file (conformer generation, rotatable-bond detection and the stereochemistry key), and the bonds of an XYZ file would be perceived from the coordinates. --calc lcse reads SDF
+PASS	24	expect_warning_gas_model.yaml	ligands computed 4/4, with errors 0; solvent-model warning printed
+PASS	179	global_rdkit_lig_test.yaml	ligands computed 4/4, with errors 0
+PASS	24	local_lig_test.yaml	ligands computed 4/4, with errors 0
 PASS	0	check_lcse_results.py	4 test(s) checked, 0 failed check(s)

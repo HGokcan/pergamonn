@@ -1,0 +1,9 @@
+PASS	1	self_test_xyz.py	0 failed check(s)
+PASS	4	instant_xyz.yaml	4 s
+PASS	5	expect_warning_parity.yaml	5 s
+PASS	0	expect_error_two_frames.yaml	expected error: two_frames.xyz: 2 frames. One XYZ file holds one molecule (RDKit does not read a multi-frame XYZ, and in_charges is keyed by file name): split the frames into one file each
+PASS	1	expect_error_half_entry.yaml	expected error: in_charges: water.xyz gives no mult. Every entry of half_entry.yaml gives both a charge and a multiplicity
+PASS	1	expect_error_charge_without_mult.yaml	expected error: the config file gives charge but not mult: with XYZ input a charge and a multiplicity are given together or not at all
+PASS	6	opt_xyz.yaml	6 s
+PASS	0	check_results.py (instant)	2 test(s) checked, 0 failed check(s)
+PASS	0	check_results.py (opt)	1 test(s) checked, 0 failed check(s)

@@ -1,0 +1,5 @@
+PASS	1	self_test_smiles.py	0 failed check(s)
+PASS	1	expect_error_charge_mismatch.yaml	expected error: charge_mismatch.smi line 2: the charge column says +0 and the SMILES 'CC(=O)[O-]' says -1. A SMILES states its charge exactly, so one of the two is a typo
+PASS	6	expect_warning_unreadable.yaml	6 s
+PASS	7	opt_smiles.yaml	7 s
+PASS	0	check_results.py	2 test(s) checked, 0 failed check(s)

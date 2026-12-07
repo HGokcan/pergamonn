@@ -1,6 +1,6 @@
 =================================================================================
 PERGAMONN MLIP model tests
-date          : 2026-11-30 20:11:17 CET
+date          : 2026-12-07 23:52:30 CET
 host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
 test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models
 pergamonn     : pergamonn
@@ -73,21 +73,21 @@ step          : self_test_mlip.py
   PASS mace-off24: 1 file(s) in the model folder, size / sha256 as registered
   PASS mace-omol-0: 1 file(s) in the model folder, size / sha256 as registered
   PASS b973c_cpcm: 1 file(s) in the model folder, size / sha256 as registered
-  PASS b973c_cpcm_nb: 1 file(s) in the model folder, size / sha256 as registered
-  PASS aimnet2-pd: 4 file(s) in the model folder, size / sha256 as registered
+  SKIP b973c_cpcm_nb: a local-only model, its file is not in the model folder; copy it in by hand (nothing to download)
+  PASS aimnet2-pd: 4 file(s) downloadable, not downloaded (not used by this test)
   PASS ani2x: built into torchani, no file
-  PASS aimnet2-2025:0: 1 file(s) ready in /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models, size / sha256 as registered (0.0 s, already there)
-  PASS b973c_cpcm: 1 file(s) ready in /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models, size / sha256 as registered (0.0 s, already there)
-  PASS mace-off24: 1 file(s) ready in /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models, size / sha256 as registered (0.0 s, already there)
-[20:11:18] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+  PASS aimnet2-2025:0: 1 file(s) ready in /Users/gokcan/pergamonn-models, size / sha256 as registered (0.0 s, already there)
+  PASS b973c_cpcm: 1 file(s) ready in /Users/gokcan/pergamonn-models, size / sha256 as registered (0.0 s, already there)
+  PASS mace-off24: 1 file(s) ready in /Users/gokcan/pergamonn-models, size / sha256 as registered (0.0 s, already there)
+[23:52:31] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
 4. models (device cpu)
-Warp 1.19.0 initialized:
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
-  PASS aimnet2-2025:0: loaded in 2.3 s, elements H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I
+     /Users/gokcan/Library/Caches/warp/1.20.0
+  PASS aimnet2-2025:0: loaded in 2.1 s, elements H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I
   PASS aimnet2-2025:0: padded batch = one molecule at a time (max |dE| 0.0e+00 eV)
   PASS aimnet2-2025:0: padding atoms have zero forces and charges
   PASS aimnet2-2025:0: charges sum to the molecular charge (max dev 8.6e-08 e)
@@ -104,7 +104,7 @@ Warp 1.19.0 initialized:
 /Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
   _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
-  PASS mace-off24: loaded in 1.6 s, elements H, C, N, O, F, P, S, Cl, Br, I
+  PASS mace-off24: loaded in 1.3 s, elements H, C, N, O, F, P, S, Cl, Br, I
   NOTE mace-off24: left out (unsupported elements or charge): NTM_2B7N_B_1002, NTM_3C2O_A_300, 5RP_6MC0_B_301, 0HN_4DDK_A_401
   PASS mace-off24: padded batch = one molecule at a time (max |dE| 0.0e+00 eV)
   PASS mace-off24: padding atoms have zero forces and charges
@@ -119,9 +119,9 @@ INFO:root:Using head Default out of  ['Default']
   PASS mace-off24: charged molecule refused: charge +1, but model mace-off24 is for neutral mol...
   SKIP ensemble = mean of its members: this suite downloads single members only (MODELS='aimnet2-2025' gets all 4 and runs the check; the QBC suite uses them too)
 5. timing: one energy + force evaluation of the test ligands (cpu)
-  aimnet2-2025:0       20.7 ms
-  b973c_cpcm           75.6 ms
-  mace-off24          111.9 ms
+  aimnet2-2025:0       20.8 ms
+  b973c_cpcm           74.9 ms
+  mace-off24          110.5 ms
 
 ALL PASSED
 result        : PASS (exit code 0, 11 s) 
@@ -143,8 +143,8 @@ do_qbc: False  # this test: no QBC
 pickle_out: water_aimnet2_2025_m0.pkl  # this test: named after the test
 logfile: water_aimnet2_2025_m0.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:11:29
-result        : PASS (exit code 0, 6 s)
+started       : 23:52:41
+result        : PASS (exit code 0, 4 s)
 --- terminal output / errors ---
 (none)
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_aimnet2_2025_m0/water_aimnet2_2025_m0.log ---
@@ -181,8 +181,8 @@ do qbc                         : False
 solvent                        : none (gas phase)                                  
 gas model                      : aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
-multiplicity                   : SD property 'multiplicity', else radicals + 1     
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_aimnet2_2025_m0
@@ -196,7 +196,7 @@ log file                       : water_aimnet2_2025_m0.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:11:30 CET                           
+date                           : 2026-12-07 23:52:42 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -215,20 +215,37 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/input_files/water.sdf
-Warp 1.19.0 initialized:
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
+     /Users/gokcan/Library/Caches/warp/1.20.0
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_aimnet2_2025_m0/water_aimnet2_2025_m0.pkl
 
 TIMINGS
@@ -237,18 +254,18 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                         calls     total s      self s      mean s   % of run
---------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       2.300       0.114       2.300        5.0
-  read molecules (SDF)           1       0.002       0.002       0.002        0.1
-  model load                     1       2.164       2.164       2.164       94.1
-  single points (batched)        1       0.019       0.019       0.019        0.8
-  write structures               1       0.000       0.000       0.000        0.0
---------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.299                  100.0
-whole run                                2.300                              100.0
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.061       0.061       0.061        2.9
+properties (every molecule)       1       2.044       0.000       2.044        0.0
+  model load                      1       2.029       2.029       2.029       96.4
+  single points (batched)         1       0.015       0.015       0.015        0.7
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.105                  100.0
+whole run                                 2.105                              100.0
 
-total run time: 2.30 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.11 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -274,7 +291,7 @@ do_qbc: False  # this test: no QBC
 pickle_out: water_b973c_cpcm.pkl  # this test: named after the test
 logfile: water_b973c_cpcm.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:11:35
+started       : 23:52:45
 result        : PASS (exit code 0, 1 s)
 --- terminal output / errors ---
 (none)
@@ -312,8 +329,8 @@ do qbc                         : False
 solvent model                  : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
-multiplicity                   : SD property 'multiplicity', else radicals + 1     
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_b973c_cpcm
@@ -327,7 +344,7 @@ log file                       : water_b973c_cpcm.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:11:35 CET                           
+date                           : 2026-12-07 23:52:46 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -346,14 +363,31 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/input_files/water.sdf
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_b973c_cpcm/water_b973c_cpcm.pkl
 
 TIMINGS
@@ -362,18 +396,18 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                         calls     total s      self s      mean s   % of run
---------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       0.192       0.106       0.192       55.4
-  read molecules (SDF)           1       0.000       0.000       0.000        0.2
-  model load                     1       0.066       0.066       0.066       34.1
-  single points (batched)        1       0.019       0.019       0.019       10.1
-  write structures               1       0.000       0.000       0.000        0.1
---------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   0.192                   99.9
-whole run                                0.192                              100.0
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.060       0.060       0.060       41.7
+properties (every molecule)       1       0.083       0.000       0.083        0.1
+  model load                      1       0.064       0.064       0.064       44.6
+  single points (batched)         1       0.019       0.019       0.019       13.4
+write structures                  1       0.000       0.000       0.000        0.2
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    0.143                  100.0
+whole run                                 0.143                              100.0
 
-total run time: 0.19 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 0.14 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -399,7 +433,7 @@ do_qbc: False  # this test: no QBC
 pickle_out: water_mace_off24.pkl  # this test: named after the test
 logfile: water_mace_off24.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 20:11:36
+started       : 23:52:46
 result        : PASS (exit code 0, 3 s)
 --- terminal output / errors ---
 =================================================================================
@@ -443,8 +477,8 @@ do qbc                         : False
 solvent                        : none (gas phase)                                  
 gas model                      : mace-off24 (MACE-OFF24 medium, wB97M-D3(BJ)/def2-TZVPPD (SPICE v1 + v2), gas phase, neutral organic molecules; MACE-OFF24_medium.model)
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
-multiplicity                   : SD property 'multiplicity', else radicals + 1     
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_mace_off24
@@ -458,7 +492,7 @@ log file                       : water_mace_off24.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:11:37 CET                           
+date                           : 2026-12-07 23:52:47 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -477,7 +511,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -491,7 +525,24 @@ WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
   By using this model you accept the terms of the license. It may be used for academic,
   non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
 =================================================================================
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/input_files/water.sdf
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_mace_off24/water_mace_off24.pkl
 
@@ -501,18 +552,18 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                         calls     total s      self s      mean s   % of run
---------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       2.007       0.106       2.007        5.3
-  read molecules (SDF)           1       0.000       0.000       0.000        0.0
-  model load                     1       1.818       1.818       1.818       90.6
-  single points (batched)        1       0.083       0.083       0.083        4.1
-  write structures               1       0.000       0.000       0.000        0.0
---------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.007                  100.0
-whole run                                2.007                              100.0
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.059       0.059       0.059        3.6
+properties (every molecule)       1       1.596       0.000       1.596        0.0
+  model load                      1       1.514       1.514       1.514       91.4
+  single points (batched)         1       0.082       0.082       0.082        5.0
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    1.656                  100.0
+whole run                                 1.656                              100.0
 
-total run time: 2.01 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 1.66 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -538,17 +589,17 @@ print_energies.py: water energy of every model
 step          : print_energies.py
 water.sdf: single-point energies
   model            label                     E (hartree)           E (eV)     E (kcal/mol)
-  aimnet2-2025:0   aimnet2_2025_gas         -76.39831214     -2078.903980      -47940.6647
+  aimnet2-2025:0   aimnet2_2025_gas_0       -76.39831214     -2078.903980      -47940.6647
   b973c_cpcm       b973c_cpcm               -76.40825235     -2079.174467      -47946.9022
   mace-off24       mace_off24_gas           -76.47975191     -2081.120069      -47991.7689
   PASS 3 energies, 0 missing or not finite
 SUMMARY: 3 model energies, 0 problem(s)
 result        : PASS (exit code 0, 0 s) 3 model energies, 0 problem(s)
 =================================================================================
-SUMMARY (5/5 passed, 3 skipped, total 21 s)
+SUMMARY (5/5 passed, 3 skipped, total 19 s)
          time  step
 PASS      11s  self_test_mlip.py
-PASS       6s  water_aimnet2_2025_m0.yaml
+PASS       4s  water_aimnet2_2025_m0.yaml
 PASS       1s  water_b973c_cpcm.yaml
 PASS       3s  water_mace_off24.yaml
 SKIP       0s  water_aimnet2_pd

@@ -32,8 +32,8 @@ do qbc                         : False
 solvent                        : none (gas phase)                                  
 gas model                      : mace-off24 (MACE-OFF24 medium, wB97M-D3(BJ)/def2-TZVPPD (SPICE v1 + v2), gas phase, neutral organic molecules; MACE-OFF24_medium.model)
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
-multiplicity                   : SD property 'multiplicity', else radicals + 1     
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_mace_off24
@@ -48,7 +48,7 @@ log file                       : water_mace_off24.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:11:37 CET                           
+date                           : 2026-12-07 23:52:47 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -67,7 +67,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -81,7 +81,24 @@ WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
   By using this model you accept the terms of the license. It may be used for academic,
   non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
 =================================================================================
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/input_files/water.sdf
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/mlip_models/water_mace_off24/water_mace_off24.pkl
 
@@ -91,18 +108,18 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                         calls     total s      self s      mean s   % of run
---------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   1       2.007       0.106       2.007        5.3
-  read molecules (SDF)           1       0.000       0.000       0.000        0.0
-  model load                     1       1.818       1.818       1.818       90.6
-  single points (batched)        1       0.083       0.083       0.083        4.1
-  write structures               1       0.000       0.000       0.000        0.0
---------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.007                  100.0
-whole run                                2.007                              100.0
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.059       0.059       0.059        3.6
+properties (every molecule)       1       1.596       0.000       1.596        0.0
+  model load                      1       1.514       1.514       1.514       91.4
+  single points (batched)         1       0.082       0.082       0.082        5.0
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    1.656                  100.0
+whole run                                 1.656                              100.0
 
-total run time: 2.01 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 1.66 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

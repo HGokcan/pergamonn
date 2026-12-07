@@ -1,19 +1,19 @@
 PASS	2	self_test_restrained_opt.py	restraints on model potentials
-PASS	6	angle_aimnet2_2025_m0.yaml	6 s
+PASS	5	angle_aimnet2_2025_m0.yaml	5 s
 PASS	5	angle_aimnet2_2025_m0_ase.yaml	5 s
 PASS	5	bond_aimnet2_2025_m0.yaml	5 s
 PASS	5	bond_aimnet2_2025_m0_ase.yaml	5 s
 PASS	8	nitrotyr_angle_m0.yaml	8 s
-PASS	8	nitrotyr_angle_m0_ase.yaml	8 s
-PASS	8	nitrotyr_bond_m0.yaml	8 s
+PASS	7	nitrotyr_angle_m0_ase.yaml	7 s
+PASS	7	nitrotyr_bond_m0.yaml	7 s
 PASS	7	nitrotyr_bond_m0_ase.yaml	7 s
-PASS	10	nitrotyr_tors_all_m0.yaml	10 s
+PASS	9	nitrotyr_tors_all_m0.yaml	9 s
 PASS	8	nitrotyr_tors_all_m0_ase.yaml	8 s
 PASS	7	nitrotyr_tors_sel_m0.yaml	7 s
-PASS	8	nitrotyr_tors_sel_m0_ase.yaml	8 s
+PASS	7	nitrotyr_tors_sel_m0_ase.yaml	7 s
 PASS	5	tors_all_aimnet2_2025_m0.yaml	5 s
-PASS	6	tors_all_aimnet2_2025_m0_ase.yaml	6 s
+PASS	5	tors_all_aimnet2_2025_m0_ase.yaml	5 s
 PASS	5	tors_sel_aimnet2_2025_m0.yaml	5 s
 PASS	5	tors_sel_aimnet2_2025_m0_ase.yaml	5 s
 PASS	0	check_results.py	16 test(s) checked, 0 failed check(s)
-PASS	0	compare_engines.py	8/8 OK over 8/8 test pairs; max |dE| 0.0056 kcal/mol, max RMSD 0.0249 A; time batched 54 s, ASE 52 s
+PASS	0	compare_engines.py	8/8 OK over 8/8 test pairs; max |dE| 0.0056 kcal/mol, max RMSD 0.0249 A; time batched 51 s, ASE 49 s

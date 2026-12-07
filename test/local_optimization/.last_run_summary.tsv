@@ -1,6 +1,6 @@
-PASS	0	self_test_local_opt.py	batched optimizer on model potentials
-PASS	8	local_aimnet2_2025_m0_dir.yaml	8 s
-PASS	104	local_mace_off24_dir.yaml	104 s
-PASS	341	local_mace_omol_0_dir.yaml	341 s
+PASS	1	self_test_local_opt.py	batched optimizer on model potentials
+PASS	7	local_aimnet2_2025_m0_dir.yaml	7 s
+PASS	99	local_mace_off24_dir.yaml	99 s
+PASS	323	local_mace_omol_0_dir.yaml	323 s
 PASS	0	check_results.py	3 test(s) checked, 0 failed check(s)
-PASS	70	cross_check_opt.py	2 group(s) checked, 0 failed check(s); written: cross_check_opt.json
+PASS	69	cross_check_opt.py	2 group(s) checked, 0 failed check(s); written: cross_check_opt.json

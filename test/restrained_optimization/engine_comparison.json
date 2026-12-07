@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T20:21:30+01:00",
+ "generated": "2026-12-08T00:03:33+01:00",
  "summary": {
   "n_tests": 8,
   "n_compared": 8,
@@ -10,8 +10,8 @@
   "max_rmsd_A": 0.024903707826578702,
   "mean_rmsd_A": 0.007630920740222854,
   "batched_lower": 3,
-  "seconds_batched": 54,
-  "seconds_ase": 52,
+  "seconds_batched": 51,
+  "seconds_ase": 49,
   "kind": "restrained",
   "tol_kcal": 0.1,
   "tol_rmsd": 0.1
@@ -19,7 +19,7 @@
  "tests": [
   {
    "test": "angle_aimnet2_2025_m0",
-   "seconds_batched": 6,
+   "seconds_batched": 5,
    "seconds_ase": 5,
    "rows": [
     {
@@ -78,7 +78,7 @@
   {
    "test": "nitrotyr_angle_m0",
    "seconds_batched": 8,
-   "seconds_ase": 8,
+   "seconds_ase": 7,
    "rows": [
     {
      "file": "3nitrotyrosine",
@@ -106,7 +106,7 @@
   },
   {
    "test": "nitrotyr_bond_m0",
-   "seconds_batched": 8,
+   "seconds_batched": 7,
    "seconds_ase": 7,
    "rows": [
     {
@@ -135,7 +135,7 @@
   },
   {
    "test": "nitrotyr_tors_all_m0",
-   "seconds_batched": 10,
+   "seconds_batched": 9,
    "seconds_ase": 8,
    "rows": [
     {
@@ -165,7 +165,7 @@
   {
    "test": "nitrotyr_tors_sel_m0",
    "seconds_batched": 7,
-   "seconds_ase": 8,
+   "seconds_ase": 7,
    "rows": [
     {
      "file": "3nitrotyrosine",
@@ -194,7 +194,7 @@
   {
    "test": "tors_all_aimnet2_2025_m0",
    "seconds_batched": 5,
-   "seconds_ase": 6,
+   "seconds_ase": 5,
    "rows": [
     {
      "file": "ethanol",

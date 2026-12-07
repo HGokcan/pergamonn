@@ -25,7 +25,7 @@ input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test
 input files                    : ['bad_inputs.sdf']                                
 model                          : b973c_cpcm (AIMNet2-CPCM, B97-3c/CPCM(water), 4-member ensemble in one TorchScript file; b973c_cpcm_ens_f.jpt)
 solvent                        : water (CPCM)                                      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
 LCSE type                      : local: bound - local minimum of the bound pose    
 bound structure                : all rotatable heavy-atom torsions held (tolerance 0.01 deg), fmax / frms 0.0003 / 0.0002 eV/A
@@ -44,7 +44,7 @@ log file                       : bad_inputs_local.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:28:59 CET                           
+date                           : 2026-12-08 00:10:48 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -63,7 +63,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -75,26 +75,26 @@ processing /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/input_files/bad_
 @ WARNING: molecule 2 (title '') is stored as 'mol_2'
 
 === bound structures: 1 ligand(s), rotatable heavy-atom torsions held ===
-Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 20:28:59
+Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 00:10:48
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 1 molecule(s), at most 10000 steps
   constrained step    50  converged    0/1  max fmax(active) 0.01615      0.9 s
   constrained step   100  converged    0/1  max fmax(active) 0.00108      1.7 s
   constrained step   150  converged    0/1  max fmax(active) 0.00084      2.6 s
-  constrained step   200  converged    0/1  max fmax(active) 0.00041      3.5 s
+  constrained step   200  converged    0/1  max fmax(active) 0.00041      3.4 s
   constrained step   250  converged    0/1  max fmax(active) 0.00051      4.3 s
   constrained step   273  converged    1/1  max fmax(active) 0.00000      4.7 s
-Finished at 20:29:04: 1/1 converged, 0 failed, 4.7 s
+Finished at 00:10:53: 1/1 converged, 0 failed, 4.7 s
 
 === local minima: unrestrained minimization of the bound structures ===
-Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 20:29:04
+Batch FIRE optimization of 1 molecule(s), padded to 15 atoms, at 00:10:53
   convergence: fmax <= 0.0003 eV/A and frms <= 0.0002 eV/A, at most 10000 steps per molecule
   step     50  converged    0  active    1  failed   0  max fmax(active) 0.03854      0.8 s
   step    100  converged    0  active    1  failed   0  max fmax(active) 0.00187      1.6 s
-  step    150  converged    0  active    1  failed   0  max fmax(active) 0.00078      2.5 s
+  step    150  converged    0  active    1  failed   0  max fmax(active) 0.00078      2.4 s
   step    177  converged    1  active    0  failed   0  max fmax(active) 0.00000      2.9 s
-Finished at 20:29:07: 1/1 converged, 0 failed, 2.9 s
+Finished at 00:10:56: 1/1 converged, 0 failed, 2.9 s
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/lcse/bad_inputs_local/bad_inputs_local.pkl
 @ WARNING: 2 ligand(s) have errors (see "errors" in the results)
@@ -107,16 +107,16 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                               calls     total s      self s      mean s   % of run
 --------------------------------  ------  ----------  ----------  ----------  ---------
-model load                             1       0.067       0.067       0.067        0.9
-per input file                         1       7.670       0.016       7.670        0.2
-  optimization (batched)               2       7.653       0.299       3.827        3.9
-    model calls in the optimizer     452       7.354       7.354       0.016       95.1
+model load                             1       0.070       0.070       0.070        0.9
+per input file                         1       7.612       0.011       7.612        0.1
+  optimization (batched)               2       7.600       0.296       3.800        3.9
+    model calls in the optimizer     452       7.304       7.304       0.016       95.1
   write structures                     1       0.001       0.001       0.001        0.0
 --------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                         7.736                  100.0
-whole run                                      7.736                              100.0
+timed parts (self)                                         7.682                  100.0
+whole run                                      7.682                              100.0
 
-total run time: 7.74 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 7.68 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

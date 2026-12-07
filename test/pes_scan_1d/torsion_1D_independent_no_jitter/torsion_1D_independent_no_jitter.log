@@ -28,7 +28,7 @@ potential                      : gas phase
 solvent                        : none (gas phase)                                  
 models                         : ['aimnet2_2025_gas_0: aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)']
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
+model folder                   : /Users/gokcan/pergamonn-models                    
 do qbc                         : False                                             
 scan                           : 1D, 36 grid points                                
 coordinates                    : ['dihedral [6, 7, 8, 2]: -180 .. 170 (36 values, periodic)']
@@ -54,7 +54,7 @@ log file                       : torsion_1D_independent_no_jitter.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 20:24:27 CET                           
+date                           : 2026-12-08 00:06:24 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -73,35 +73,53 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
 
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+
+  molecule                 file                      charge  source         mult  source       
+  12695                    hexafluoroacetone.sdf          0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+
 
 processing /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/input_files/hexafluoroacetone.sdf
-Warp 1.19.0 initialized:
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
+     /Users/gokcan/Library/Caches/warp/1.20.0
 
 === aimnet2_2025_gas_0 (aimnet2-2025:0): 1 molecule(s) x 36 point(s), start: independent ===
 
 independent starts: 36 optimization(s)
-Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 20:24:30
+Batch FIRE optimization of 36 molecule(s), padded to 10 atoms, at 00:06:26
   convergence: fmax <= 0.003 eV/A and frms <= 0.002 eV/A, at most 5000 steps per molecule
   restraints: dihedral, held exactly from the start (constraint projection), tolerance 0.01 deg
   exact constraint projection for 36 molecule(s), at most 5000 steps
-  constrained step    50  converged    0/36  max fmax(active) 0.15415      3.8 s
-  constrained step   100  converged   16/36  max fmax(active) 0.06514      6.9 s
-  constrained step   150  converged   30/36  max fmax(active) 0.01977      8.0 s
-  constrained step   200  converged   33/36  max fmax(active) 0.00760      8.5 s
-  constrained step   215  converged   36/36  max fmax(active) 0.00000      8.6 s
-Finished at 20:24:39: 36/36 converged, 0 failed, 8.7 s
+  constrained step    50  converged    0/36  max fmax(active) 0.15415      3.7 s
+  constrained step   100  converged   16/36  max fmax(active) 0.06514      6.8 s
+  constrained step   150  converged   30/36  max fmax(active) 0.01977      7.9 s
+  constrained step   200  converged   33/36  max fmax(active) 0.00760      8.4 s
+  constrained step   215  converged   36/36  max fmax(active) 0.00000      8.5 s
+Finished at 00:06:35: 36/36 converged, 0 failed, 8.6 s
 1 plot(s) written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/torsion_1D_independent_no_jitter
 
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/pes_scan_1d/torsion_1D_independent_no_jitter/torsion_1D_independent_no_jitter.pkl
@@ -114,18 +132,19 @@ time is part of that row: only the self column may be added up, never total s.
 
 part                                 calls     total s      self s      mean s   % of run
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-per input file                           1      11.175       0.113      11.175        1.0
-  model load                             2       2.245       2.245       1.123       19.7
-  MMFF pre-optimization                 37       0.114       0.114       0.003        1.0
-  scan: independent points               1       8.711       0.002       8.711        0.0
-    optimization (batched)               1       8.701       0.165       8.701        1.4
-      model calls in the optimizer     216       8.536       8.536       0.040       74.8
-plots                                    1       0.229       0.229       0.229        2.0
+read inputs                              1       0.059       0.059       0.059        0.5
+per input file                           1      10.708       0.005      10.708        0.1
+  model load                             2       2.029       2.029       1.015       18.5
+  MMFF pre-optimization                 37       0.074       0.074       0.002        0.7
+  scan: independent points               1       8.607       0.002       8.607        0.0
+    optimization (batched)               1       8.597       0.162       8.597        1.5
+      model calls in the optimizer     216       8.435       8.435       0.039       76.9
+plots                                    1       0.198       0.198       0.198        1.8
 ----------------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                          11.404                  100.0
-whole run                                       11.404                              100.0
+timed parts (self)                                          10.965                  100.0
+whole run                                       10.965                              100.0
 
-total run time: 11.40 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 10.96 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 

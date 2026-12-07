@@ -122,8 +122,9 @@ def dropped():
           'the readable rows of the file are kept')
     check(any('cannot read the SMILES' in w for w in warn),
           'and the unreadable one is reported')
-    check(not drop, 'a row RDKit cannot parse never becomes a molecule, so it is not a drop '
-                    'with a reason attached: the warning is the record')
+    check([m.key for m in drop] == ['broken'] and drop[0].error,
+          f'and it is recorded as a dropped molecule with its reason, so a count of the file '
+          f'adds up later: {[(m.key, m.error) for m in drop]}')
 
 
 def charge_and_spin():

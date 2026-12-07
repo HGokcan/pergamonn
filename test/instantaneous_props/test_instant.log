@@ -1,6 +1,6 @@
 =================================================================================
 PERGAMONN instantaneous property tests (wb97m; cross-checks vs aimnetcentral and mace-torch)
-date          : 2026-11-30 21:30:50 CET
+date          : 2026-12-07 23:52:54 CET
 host          : Darwin m5-mackbook-air.home 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:43 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8142 arm64
 test folder   : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
 pergamonn     : pergamonn
@@ -14,14 +14,15 @@ numpy         : 2.5.5
 rdkit         : 2026.09.3
 ase           : 3.30.0
 pyyaml        : 6.0.3
-CLEAN         : 0
-ONLY          : cross_*.yaml
+CLEAN         : 1
+ONLY          : (all)
 QUICK         : 0
 
 =================================================================================
 TEST: cross_aimnet2_2025_m0.yaml
 step          : cross_aimnet2_2025_m0.yaml
 command       : pergamonn --calc instant --config cross_aimnet2_2025_m0.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/cross_aimnet2_2025_m0/
 --- settings (cross_aimnet2_2025_m0.yaml, comment lines removed) ---
 model: aimnet  # this test: AIMNet2
 model_name: aimnet2-2025  # this test: the 2025 B97-3c model, whose member 0 is cross-checked
@@ -34,10 +35,10 @@ do_qbc: False  # this test: one member only
 pickle_out: cross_aimnet2_2025_m0.pkl  # this test: named after the test
 logfile: cross_aimnet2_2025_m0.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 21:30:51
-result        : PASS (exit code 0, 6 s)
+started       : 23:52:55
+result        : PASS (exit code 0, 4 s)
 --- terminal output / errors ---
-(none)
+[23:52:55] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/cross_aimnet2_2025_m0/cross_aimnet2_2025_m0.log ---
     (previous line repeated 1 more times)
 =================================================================================
@@ -72,8 +73,8 @@ do qbc                         : False
 solvent                        : none (gas phase)                                  
 gas model                      : aimnet2-2025:0 (AIMNet2 2025, B97-3c (D3 added), gas phase; member 0: aimnet2_2025_b973c_d3_0.pt)
 D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
-multiplicity                   : SD property 'multiplicity', else radicals + 1     
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/cross_aimnet2_2025_m0
@@ -87,7 +88,7 @@ log file                       : cross_aimnet2_2025_m0.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 21:30:52 CET                           
+date                           : 2026-12-07 23:52:55 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -106,21 +107,38 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
 ---------------------------------------------------------------------------------
 
     (previous line repeated 1 more times)
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/ethanol.sdf
-Warp 1.19.0 initialized:
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (2 file(s), 2 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ethanol.sdf                    0  file              1  default      
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 2                                                 
+molecules computed             : 2                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/water.sdf
+     /Users/gokcan/Library/Caches/warp/1.20.0
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/cross_aimnet2_2025_m0/cross_aimnet2_2025_m0.pkl
 
 TIMINGS
@@ -129,18 +147,18 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                         calls     total s      self s      mean s   % of run
---------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   2       2.584       0.162       1.292        6.3
-  read molecules (SDF)           2       0.002       0.002       0.001        0.1
-  model load                     2       2.366       2.366       1.183       91.6
-  single points (batched)        2       0.053       0.053       0.026        2.0
-  write structures               2       0.001       0.001       0.000        0.0
---------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.584                  100.0
-whole run                                2.584                              100.0
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.061       0.061       0.061        2.9
+properties (every molecule)       1       2.042       0.000       2.042        0.0
+  model load                      1       2.025       2.025       2.025       96.2
+  single points (batched)         1       0.017       0.017       0.017        0.8
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.103                  100.0
+whole run                                 2.103                              100.0
 
-total run time: 2.58 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 2.10 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -154,6 +172,7 @@ total run time: 2.58 s   (stage times are a timeline and add up to the run; part
 TEST: cross_mace_off24.yaml
 step          : cross_mace_off24.yaml
 command       : pergamonn --calc instant --config cross_mace_off24.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/cross_mace_off24/
 --- settings (cross_mace_off24.yaml, comment lines removed) ---
 model: aimnet  # this test: the registry family (MACE models live in the same registry)
 model_name: mace-off24  # this test: MACE-OFF24 medium, cross-checked against mace-torch
@@ -164,8 +183,8 @@ do_qbc: False  # this test: MACE-OFF24 is a single model, not an ensemble
 pickle_out: cross_mace_off24.pkl  # this test: named after the test
 logfile: cross_mace_off24.log  # this test: named after the test
 overwrite_pickle: True  # this test: every run replaces the results of the previous one
-started       : 21:30:57
-result        : PASS (exit code 0, 4 s)
+started       : 23:52:59
+result        : PASS (exit code 0, 3 s)
 --- terminal output / errors ---
 =================================================================================
 WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
@@ -174,6 +193,7 @@ WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
   By using this model you accept the terms of the license. It may be used for academic,
   non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
 =================================================================================
+[23:53:00] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
 --- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/cross_mace_off24/cross_mace_off24.log ---
     (previous line repeated 1 more times)
 =================================================================================
@@ -208,8 +228,8 @@ do qbc                         : False
 solvent                        : none (gas phase)                                  
 gas model                      : mace-off24 (MACE-OFF24 medium, wB97M-D3(BJ)/def2-TZVPPD (SPICE v1 + v2), gas phase, neutral organic molecules; MACE-OFF24_medium.model)
 D3 / Coulomb                   : inside the model file (not set by PERGAMONN)      
-model folder                   : /Users/gokcan/Documents/GitRepos/pergamonn/mlip_models
-multiplicity                   : SD property 'multiplicity', else radicals + 1     
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
 device                         : cpu                                               
 batchsize (atoms)              : 24576                                             
 output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/cross_mace_off24
@@ -223,7 +243,7 @@ log file                       : cross_mace_off24.log
 ENVIRONMENT
 ---------------------------------------------------------------------------------
 
-date                           : 2026-11-30 21:30:57 CET                           
+date                           : 2026-12-07 23:52:59 CET                           
 host                           : m5-mackbook-air.home                              
 system                         : Darwin 25.4.0 (arm64)                             
 cpu                            : Apple M5                                          
@@ -242,7 +262,7 @@ scipy                          : 1.18.1
 rdkit                          : 2026.09.3                                         
 ase                            : 3.30.0                                            
 openmm                         : 8.5.2                                             
-openff-toolkit                 : 0.19.0                                            
+openff-toolkit                 : 0.19.1                                            
 openmmforcefields              : 0.16.0                                            
 pyyaml                         : 6.0.3                                             
 
@@ -256,9 +276,26 @@ WARNING: YOU ARE USING A MACE POTENTIAL WITH AN ACADEMIC SOFTWARE LICENSE (ASL)
   By using this model you accept the terms of the license. It may be used for academic,
   non-commercial research only. PLEASE MAKE SURE YOUR USE IS NON-COMMERCIAL.
 =================================================================================
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/ethanol.sdf
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (2 file(s), 2 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ethanol.sdf                    0  file              1  default      
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 2                                                 
+molecules computed             : 2                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
 cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
-processing /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files/water.sdf
 results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/cross_mace_off24/cross_mace_off24.pkl
 
 TIMINGS
@@ -267,18 +304,18 @@ TIMINGS
 the functions inside them. An indented row runs inside the row above it, and its
 time is part of that row: only the self column may be added up, never total s.
 
-part                         calls     total s      self s      mean s   % of run
---------------------------  ------  ----------  ----------  ----------  ---------
-per input file                   2       2.715       0.104       1.358        3.8
-  read molecules (SDF)           2       0.000       0.000       0.000        0.0
-  model load                     2       2.299       2.299       1.149       84.7
-  single points (batched)        2       0.312       0.312       0.156       11.5
-  write structures               2       0.001       0.001       0.000        0.0
---------------------------  ------  ----------  ----------  ----------  ---------
-timed parts (self)                                   2.715                  100.0
-whole run                                2.715                              100.0
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.061       0.061       0.061        3.5
+properties (every molecule)       1       1.680       0.000       1.680        0.0
+  model load                      1       1.514       1.514       1.514       87.0
+  single points (batched)         1       0.166       0.166       0.166        9.5
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    1.742                  100.0
+whole run                                 1.742                              100.0
 
-total run time: 2.72 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+total run time: 1.74 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
 
 ---------------------------------------------------------------------------------
 
@@ -289,6 +326,605 @@ total run time: 2.72 s   (stage times are a timeline and add up to the run; part
   water_result.sdf
 
 =================================================================================
+TEST: wb97m_ensemble_dir.yaml
+step          : wb97m_ensemble_dir.yaml
+command       : pergamonn --calc instant --config wb97m_ensemble_dir.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_dir/
+--- settings (wb97m_ensemble_dir.yaml, comment lines removed) ---
+model: aimnet  # this test: AIMNet2
+model_name: wb97m  # this test: AIMNet2 wB97M-D3
+device: 'cpu'  # this test: CPU (runs on a laptop)
+Egas: True  # this test: gas phase
+Esol: False  # this test: no CPCM energy
+ensemble: True  # this test: the ensemble
+do_qbc: False  # this test: no QBC
+gas_d3_range: full  # this test: the whole D3 sum, as in a production run
+gas_smoothing_fraction: 0.0  # this test: no taper, which is what gas_d3_range: full means
+gas_lr_coulomb: simple  # this test: simple, the method for a molecule without a periodic cell
+pickle_out: wb97m_ensemble_dir.pkl  # this test: named after the test
+logfile: wb97m_ensemble_dir.log  # this test: named after the test
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
+started       : 23:53:02
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+[23:53:02] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_dir/wb97m_ensemble_dir.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files
+input files                    : ['ethanol.sdf', 'water.sdf']                      
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : wb97m (AIMNet2 (2024), wB97M-D3, gas phase; mean of 4 members: aimnet2_wb97m_d3_0.pt, aimnet2_wb97m_d3_1.pt, aimnet2_wb97m_d3_2.pt, aimnet2_wb97m_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_dir
+output pickle                  : wb97m_ensemble_dir.pkl                            
+log file                       : wb97m_ensemble_dir.log                            
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:53:02 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (2 file(s), 2 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ethanol.sdf                    0  file              1  default      
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 2                                                 
+molecules computed             : 2                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_dir/wb97m_ensemble_dir.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.062       0.062       0.062        2.8
+properties (every molecule)       1       2.150       0.000       2.150        0.0
+  model load                      1       2.117       2.117       2.117       95.7
+  single points (batched)         1       0.033       0.033       0.033        1.5
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.212                  100.0
+whole run                                 2.212                              100.0
+
+total run time: 2.21 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  ethanol_result.sdf
+  water_result.sdf
+  wb97m_ensemble_dir.log
+  wb97m_ensemble_dir.pkl
+
+=================================================================================
+TEST: wb97m_ensemble_file.yaml
+step          : wb97m_ensemble_file.yaml
+command       : pergamonn --calc instant --config wb97m_ensemble_file.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_file/
+--- settings (wb97m_ensemble_file.yaml, comment lines removed) ---
+in_sdf: ethanol.sdf  # this test: ethanol (9 atoms, neutral): one SDF file
+model: aimnet  # this test: AIMNet2
+model_name: wb97m  # this test: AIMNet2 wB97M-D3
+device: 'cpu'  # this test: CPU (runs on a laptop)
+Egas: True  # this test: gas phase
+Esol: False  # this test: no CPCM energy
+ensemble: True  # this test: the ensemble
+do_qbc: False  # this test: no QBC
+pickle_out: wb97m_ensemble_file.pkl  # this test: named after the test
+logfile: wb97m_ensemble_file.log  # this test: named after the test
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
+started       : 23:53:06
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+[23:53:07] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_file/wb97m_ensemble_file.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files
+input files                    : ['ethanol.sdf']                                   
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : True                                              
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : wb97m (AIMNet2 (2024), wB97M-D3, gas phase; mean of 4 members: aimnet2_wb97m_d3_0.pt, aimnet2_wb97m_d3_1.pt, aimnet2_wb97m_d3_2.pt, aimnet2_wb97m_d3_3.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_file
+output pickle                  : wb97m_ensemble_file.pkl                           
+log file                       : wb97m_ensemble_file.log                           
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:53:07 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ethanol.sdf                    0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_ensemble_file/wb97m_ensemble_file.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.060       0.060       0.060        2.7
+properties (every molecule)       1       2.138       0.000       2.138        0.0
+  model load                      1       2.107       2.107       2.107       95.9
+  single points (batched)         1       0.030       0.030       0.030        1.4
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.198                  100.0
+whole run                                 2.198                              100.0
+
+total run time: 2.20 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  ethanol_result.sdf
+  wb97m_ensemble_file.log
+  wb97m_ensemble_file.pkl
+
+=================================================================================
+TEST: wb97m_single_model0_dir.yaml
+step          : wb97m_single_model0_dir.yaml
+command       : pergamonn --calc instant --config wb97m_single_model0_dir.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_dir/
+--- settings (wb97m_single_model0_dir.yaml, comment lines removed) ---
+model: aimnet  # this test: AIMNet2
+model_name: wb97m  # this test: AIMNet2 wB97M-D3
+device: 'cpu'  # this test: CPU (runs on a laptop)
+Egas: True  # this test: gas phase
+Esol: False  # this test: no CPCM energy
+ensemble: False  # this test: one member, not the ensemble
+model_no: 0  # this test: member 0 of wb97m
+do_qbc: False  # this test: no QBC
+pickle_out: wb97m_single_model0_dir.pkl  # this test: named after the test
+logfile: wb97m_single_model0_dir.log  # this test: named after the test
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
+started       : 23:53:11
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+[23:53:11] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_dir/wb97m_single_model0_dir.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files
+input files                    : ['ethanol.sdf', 'water.sdf']                      
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : False                                             
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : wb97m:0 (AIMNet2 (2024), wB97M-D3, gas phase; member 0: aimnet2_wb97m_d3_0.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_dir
+output pickle                  : wb97m_single_model0_dir.pkl                       
+log file                       : wb97m_single_model0_dir.log                       
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:53:11 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (2 file(s), 2 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ethanol.sdf                    0  file              1  default      
+  water                    water.sdf                      0  file              1  default      
+
+molecules read                 : 2                                                 
+molecules computed             : 2                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_dir/wb97m_single_model0_dir.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.060       0.060       0.060        2.9
+properties (every molecule)       1       2.038       0.000       2.038        0.0
+  model load                      1       2.021       2.021       2.021       96.3
+  single points (batched)         1       0.017       0.017       0.017        0.8
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.099                  100.0
+whole run                                 2.099                              100.0
+
+total run time: 2.10 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  ethanol_result.sdf
+  water_result.sdf
+  wb97m_single_model0_dir.log
+  wb97m_single_model0_dir.pkl
+
+=================================================================================
+TEST: wb97m_single_model0_file.yaml
+step          : wb97m_single_model0_file.yaml
+command       : pergamonn --calc instant --config wb97m_single_model0_file.yaml
+cleaned       : removed old /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_file/
+--- settings (wb97m_single_model0_file.yaml, comment lines removed) ---
+in_sdf: ethanol.sdf  # this test: ethanol (9 atoms, neutral): one SDF file
+model: aimnet  # this test: AIMNet2
+model_name: wb97m  # this test: AIMNet2 wB97M-D3
+device: 'cpu'  # this test: CPU (runs on a laptop)
+Egas: True  # this test: gas phase
+Esol: False  # this test: no CPCM energy
+ensemble: False  # this test: one member, not the ensemble
+model_no: 0  # this test: member 0 of wb97m
+do_qbc: False  # this test: no QBC
+pickle_out: wb97m_single_model0_file.pkl  # this test: named after the test
+logfile: wb97m_single_model0_file.log  # this test: named after the test
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
+started       : 23:53:15
+result        : PASS (exit code 0, 4 s)
+--- terminal output / errors ---
+[23:53:16] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+--- test log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_file/wb97m_single_model0_file.log ---
+    (previous line repeated 1 more times)
+=================================================================================
+    ____    _____   ____     ____      _      __  __    ___    _   _   _   _
+   |  _ \  | ____| |  _ \   / ___|    / \    |  \/  |  / _ \  | \ | | | \ | |
+   | |_) | |  _|   | |_) | | |  _    / _ \   | |\/| | | | | | |  \| | |  \| |
+   |  __/  | |___  |  _ <  | |_| |  / ___ \  | |  | | | |_| | | |\  | | |\  |
+   |_|     |_____| |_| \_\  \____| /_/   \_\ |_|  |_|  \___/  |_| \_| |_| \_|
+
+=================================================================================
+                          AUTHOR: HATICE GOKCAN
+    
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+┬┌┐┌┌─┐┌┬┐┌─┐┌┐┌┬┐┌─┐┌┐┌┌─┐┌─┐┬ ┬┌─┐  ┌─┐┬─┐┌─┐┌─┐┌─┐┬─┐┌┬┐┬┌─┐┌─┐
+││││└─┐ │ ├─┤││││ ├─┤│││├┤ │ ││ │└─┐  ├─┘├┬┘│ │├─┘├┤ ├┬┘ │ │├┤ └─┐
+    (previous line repeated 1 more times)
+    
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+input directory                : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/input_files
+input files                    : ['ethanol.sdf']                                   
+model                          : aimnet                                            
+egas                           : True                                              
+esol                           : False                                             
+compute solvation              : False                                             
+ensemble                       : False                                             
+do qbc                         : False                                             
+solvent                        : none (gas phase)                                  
+gas model                      : wb97m:0 (AIMNet2 (2024), wB97M-D3, gas phase; member 0: aimnet2_wb97m_d3_0.pt)
+D3 / Coulomb                   : D3 the whole sum, no cutoff, no taper; long-range Coulomb simple
+model folder                   : /Users/gokcan/pergamonn-models                    
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+device                         : cpu                                               
+batchsize (atoms)              : 24576                                             
+output directory               : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_file
+output pickle                  : wb97m_single_model0_file.pkl                      
+log file                       : wb97m_single_model0_file.log                      
+
+    (previous line repeated 1 more times)
+---------------------------------------------------------------------------------
+
+    (previous line repeated 2 more times)
+ENVIRONMENT
+---------------------------------------------------------------------------------
+
+date                           : 2026-12-07 23:53:15 CET                           
+host                           : m5-mackbook-air.home                              
+system                         : Darwin 25.4.0 (arm64)                             
+cpu                            : Apple M5                                          
+cpu count                      : 10 cores                                          
+memory                         : 24.0 GB                                           
+python                         : 3.12.16 (/Users/gokcan/opt/anaconda3/envs/pergamonn/bin/python)
+torch devices                  : threads 1; cuda not available; mps available      
+pergamonn                      : 0.2.0                                             
+working directory              : /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props
+torch                          : 2.12.1                                            
+aimnet                         : 0.2.6                                             
+mace-torch                     : 0.3.17                                            
+torchani                       : 2.8.4                                             
+numpy                          : 2.5.5                                             
+scipy                          : 1.18.1                                            
+rdkit                          : 2026.09.3                                         
+ase                            : 3.30.0                                            
+openmm                         : 8.5.2                                             
+openff-toolkit                 : 0.19.1                                            
+openmmforcefields              : 0.16.0                                            
+pyyaml                         : 6.0.3                                             
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+INPUTS
+---------------------------------------------------------------------------------
+
+input format                   : SDF (1 file(s), 1 molecule(s))                    
+charge                         : from the files (sum of the formal charges)        
+multiplicity                   : SD property 'multiplicity', else an 'M  RAD' line, else 1
+bonds                          : from the files                                    
+
+    (previous line repeated 1 more times)
+  molecule                 file                      charge  source         mult  source       
+  ethanol                  ethanol.sdf                    0  file              1  default      
+
+molecules read                 : 1                                                 
+molecules computed             : 1                                                 
+
+---------------------------------------------------------------------------------
+
+    (previous line repeated 1 more times)
+Warp 1.20.0 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/gokcan/Library/Caches/warp/1.20.0
+results written to /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/wb97m_single_model0_file/wb97m_single_model0_file.pkl
+
+TIMINGS
+---------------------------------------------------------------------------------
+
+the functions inside them. An indented row runs inside the row above it, and its
+time is part of that row: only the self column may be added up, never total s.
+
+part                          calls     total s      self s      mean s   % of run
+---------------------------  ------  ----------  ----------  ----------  ---------
+read inputs                       1       0.060       0.060       0.060        2.9
+properties (every molecule)       1       2.047       0.000       2.047        0.0
+  model load                      1       2.030       2.030       2.030       96.3
+  single points (batched)         1       0.017       0.017       0.017        0.8
+write structures                  1       0.000       0.000       0.000        0.0
+---------------------------  ------  ----------  ----------  ----------  ---------
+timed parts (self)                                    2.108                  100.0
+whole run                                 2.108                              100.0
+
+total run time: 2.11 s   (stage times are a timeline and add up to the run; part self = its total minus the timed parts nested inside it)
+
+---------------------------------------------------------------------------------
+
+--- output files ---
+  ethanol_result.sdf
+  wb97m_single_model0_file.log
+  wb97m_single_model0_file.pkl
+
+=================================================================================
 check_results.py: results of the tests that ran
 step          : check_results.py
 cross_aimnet2_2025_m0
@@ -296,29 +932,55 @@ cross_aimnet2_2025_m0
   PASS cross_aimnet2_2025_m0: water: 1/1 input molecules in the results (nothing dropped)
   PASS cross_aimnet2_2025_m0: no errors
   PASS cross_aimnet2_2025_m0: ethanol: 1 energies, all finite
-  PASS cross_aimnet2_2025_m0: ethanol: atomic_charges_aimnet2_2025_gas_0 sum -0.0000 e (neutral molecule)
+  PASS cross_aimnet2_2025_m0: ethanol: atomic_charges_aimnet2_2025_gas_0 sum -0.0000 e (charge +0)
   PASS cross_aimnet2_2025_m0: water: 1 energies, all finite
-  PASS cross_aimnet2_2025_m0: water: atomic_charges_aimnet2_2025_gas_0 sum +0.0000 e (neutral molecule)
+  PASS cross_aimnet2_2025_m0: water: atomic_charges_aimnet2_2025_gas_0 sum +0.0000 e (charge +0)
 cross_mace_off24
   PASS cross_mace_off24: ethanol: 1/1 input molecules in the results (nothing dropped)
   PASS cross_mace_off24: water: 1/1 input molecules in the results (nothing dropped)
   PASS cross_mace_off24: no errors
   PASS cross_mace_off24: ethanol: 1 energies, all finite
   PASS cross_mace_off24: water: 1 energies, all finite
-SUMMARY: 2 test(s) checked, 0 failed check(s)
-result        : PASS (exit code 0, 0 s) 2 test(s) checked, 0 failed check(s)
+wb97m_ensemble_dir
+  PASS wb97m_ensemble_dir: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS wb97m_ensemble_dir: water: 1/1 input molecules in the results (nothing dropped)
+  PASS wb97m_ensemble_dir: no errors
+  PASS wb97m_ensemble_dir: ethanol: 1 energies, all finite
+  PASS wb97m_ensemble_dir: ethanol: atomic_charges_wb97m_gas sum +0.0000 e (charge +0)
+  PASS wb97m_ensemble_dir: water: 1 energies, all finite
+  PASS wb97m_ensemble_dir: water: atomic_charges_wb97m_gas sum +0.0000 e (charge +0)
+wb97m_ensemble_file
+  PASS wb97m_ensemble_file: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS wb97m_ensemble_file: no errors
+  PASS wb97m_ensemble_file: ethanol: 1 energies, all finite
+  PASS wb97m_ensemble_file: ethanol: atomic_charges_wb97m_gas sum +0.0000 e (charge +0)
+wb97m_single_model0_dir
+  PASS wb97m_single_model0_dir: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS wb97m_single_model0_dir: water: 1/1 input molecules in the results (nothing dropped)
+  PASS wb97m_single_model0_dir: no errors
+  PASS wb97m_single_model0_dir: ethanol: 1 energies, all finite
+  PASS wb97m_single_model0_dir: ethanol: atomic_charges_wb97m_gas_0 sum +0.0000 e (charge +0)
+  PASS wb97m_single_model0_dir: water: 1 energies, all finite
+  PASS wb97m_single_model0_dir: water: atomic_charges_wb97m_gas_0 sum +0.0000 e (charge +0)
+wb97m_single_model0_file
+  PASS wb97m_single_model0_file: ethanol: 1/1 input molecules in the results (nothing dropped)
+  PASS wb97m_single_model0_file: no errors
+  PASS wb97m_single_model0_file: ethanol: 1 energies, all finite
+  PASS wb97m_single_model0_file: ethanol: atomic_charges_wb97m_gas_0 sum +0.0000 e (charge +0)
+SUMMARY: 6 test(s) checked, 0 failed check(s)
+result        : PASS (exit code 0, 0 s) 6 test(s) checked, 0 failed check(s)
 =================================================================================
 cross_check_models.py: PergamoNN vs aimnetcentral / mace-torch (cross_aimnet2_2025_m0 cross_mace_off24)
 step          : cross_check_models.py
     (previous line repeated 1 more times)
 [cross_aimnet2_2025_m0]
-[21:31:01] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
-Warp 1.19.0 initialized:
+[23:53:19] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+Warp 1.20.0 initialized:
    CUDA not enabled in this build
    Devices:
      "cpu"      : "arm"
    Kernel cache:
-     /Users/gokcan/Library/Caches/warp/1.19.0
+     /Users/gokcan/Library/Caches/warp/1.20.0
   model aimnet2-2025:0 (aimnet2_2025_gas_0), reference: aimnetcentral (aimnet)
   molecule                  PergamoNN (hartree)              reference     difference     kcal/mol
   ethanol[0]                    -154.9700906792        -154.9700906792       0.00e+00     0.000000
@@ -329,7 +991,7 @@ Warp 1.19.0 initialized:
   PASS  water: the reference is the same with aimnet's own D3 cutoff (15 A) as with none (0.0e+00 hartree): nothing in this molecule reaches the cutoff, so the comparison is about the model and not about the settings
 
 [cross_mace_off24]
-[21:31:03] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
+[23:53:22] Warning: molecule is tagged as 2D, but at least one Z coordinate is not zero. Marking the mol as 3D.
 /Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
   _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
 /Users/gokcan/opt/anaconda3/envs/pergamonn/lib/python3.12/site-packages/mace/calculators/mace.py:274: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
@@ -351,12 +1013,16 @@ cuequivariance or cuequivariance_torch is not available. Cuequivariance accelera
 SUMMARY: 2 group(s) checked, 0 failed check(s); written: cross_check.json
 result        : PASS (exit code 0, 6 s) 2 group(s) checked, 0 failed check(s); written: cross_check.json
 =================================================================================
-SUMMARY (4/4 passed, 0 skipped, total 16 s)
+SUMMARY (8/8 passed, 0 skipped, total 30 s)
          time  step
-PASS       6s  cross_aimnet2_2025_m0.yaml
-PASS       4s  cross_mace_off24.yaml
+PASS       4s  cross_aimnet2_2025_m0.yaml
+PASS       3s  cross_mace_off24.yaml
+PASS       4s  wb97m_ensemble_dir.yaml
+PASS       4s  wb97m_ensemble_file.yaml
+PASS       4s  wb97m_single_model0_dir.yaml
+PASS       4s  wb97m_single_model0_file.yaml
 PASS       0s  check_results.py
 PASS       6s  cross_check_models.py
 
 full log: /Users/gokcan/Documents/GitRepos/pergamonn/test/instantaneous_props/test_instant.log
-dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (Instantaneous properties: 4/4 passed, 1 run(s) kept)
+dashboard updated: /Users/gokcan/Documents/GitRepos/pergamonn/test/tests_dashboard.html  (Instantaneous properties: 8/8 passed, 1 run(s) kept)
