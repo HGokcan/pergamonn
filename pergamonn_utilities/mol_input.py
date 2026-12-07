@@ -454,13 +454,18 @@ def molecule_from_smiles(row, err=MolInputError):
 
 
 def read_smi_file(path, err=MolInputError):
-    """([(molecule, name, charge, mult)], notes) of a .smi file; unusable rows are left out."""
+    """([(molecule, name, charge, mult)], notes) of a .smi file.
+
+    A row RDKit cannot read, or cannot give a geometry to, is kept with molecule None instead
+    of being left out: read_inputs then records it as a dropped molecule under its own name,
+    the way an unreadable SDF entry is recorded. A drop that is only warned about and not
+    recorded cannot be told apart later from a row that was never there.
+    """
     out, notes = [], []
     for row in read_smi_rows(path, err):
         mol, charge, mult, said = molecule_from_smiles(row, err)
         notes += said
-        if mol is not None:
-            out.append((mol, row['name'], charge, mult))
+        out.append((mol, row['name'], charge, mult))
     return out, notes
 
 
@@ -696,7 +701,7 @@ def read_inputs(files, fmt, cfg_charge=None, cfg_mult=None, charges_path=None,
         elif fmt == 'smi':
             read, said = read_smi_file(path, err)
             warnings += said
-            if not read:
+            if not any(m is not None for m, _, _, _ in read):
                 warnings.append(f'no molecule read from {name}')
                 continue
             mols = [m for m, _, _, _ in read]
