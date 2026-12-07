@@ -129,6 +129,10 @@ class OptSettingsError(ValueError):
 
 @dataclass
 class OptSettings:
+    # which calculation these settings are for: PesSettings overrides it, so the format
+    # check refuses SMILES for a scan and accepts it for an optimization
+    CALC = 'opt'
+
     # where the inputs come from and where the outputs go (pergamonn_utilities.paths):
     # in_path / in_dir default to <folder of the config YAML>/input_files, and
     # out_path / out_dir to <folder of the config YAML>/<stem of the config YAML>
@@ -285,6 +289,7 @@ class OptSettings:
             self.input_path, self.in_mol, OptSettingsError)
         if not self.inpfiles:
             raise OptSettingsError(f'no .sdf or .xyz files found in {self.input_path}')
+        mi.refuse_format(self.CALC, self.input_fmt, OptSettingsError)
         self.charges_file = (pth.input_file(self.input_path, self.in_charges)
                              if self.in_charges else None)
         self.picklefile = _under(self.savedir, self.pickle_out)
@@ -472,24 +477,6 @@ def read_rdkit_molecules(path):
         m = next(iter(sup), None) if len(sup) else None
         mols.append(m)
     return mols
-
-
-def molecule_multiplicities(mols, default=None, errors=None):
-    """Spin multiplicity per RDKit molecule (pergamonn_mlip.spin: SD property, YAML mult,
-    an 'M  RAD' line); 1 for unreadable molecules. A bad SD value is put in errors (if given)."""
-    from pergamonn_mlip.spin import rdkit_multiplicity
-    out = []
-    for i, m in enumerate(mols):
-        if m is None:
-            out.append(1)
-            continue
-        try:
-            out.append(rdkit_multiplicity(m, default)[0])
-        except ValueError as err:
-            out.append(1)
-            if errors is not None and errors[i] is None:
-                errors[i] = str(err)
-    return out
 
 
 def molecule_keys(mols):
