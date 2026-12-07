@@ -41,13 +41,15 @@ RESULTS_KEY = 'timings'
 PARTS = {
     'common': [
         ('model load', 'pergamonn_mlip.engrad:load_engrad_fn'),
-        ('read molecules (SDF)', 'pergamonn_opt_tools.batched_instantaneous:read_molecules'),
+        ('read inputs', 'pergamonn_utilities.mol_input:read_inputs'),
+        ('read molecules (one file)', 'pergamonn_opt_tools.batched_instantaneous:read_molecules'),
         ('single points (batched)', 'pergamonn_opt_tools.batched_instantaneous:compute_properties'),
         ('optimization (batched)', 'pergamonn_opt_tools.batched_optimizer:BatchOptimizer.run'),
         ('model calls in the optimizer', 'pergamonn_opt_tools.batched_optimizer:BatchOptimizer._nnp'),
     ],
     'instant': [
-        ('per input file', 'pergamonn_opt_tools.calc_instantaneous:calc_instantaneous.process_file'),
+        ('properties (every molecule)',
+         'pergamonn_opt_tools.calc_instantaneous:calc_instantaneous.compute'),
         ('write structures', 'pergamonn_opt_tools.calc_instantaneous:calc_instantaneous.write_structures'),
     ],
     'opt': [

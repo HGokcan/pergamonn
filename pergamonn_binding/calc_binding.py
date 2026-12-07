@@ -68,6 +68,7 @@ from pergamonn_utilities import benchmark
 from pergamonn_utilities import paths as pth
 from pergamonn_utilities.ase_optimizers import ase_optimizer, check_ase_optimizer
 from pergamonn_utilities import long_range as lr
+from pergamonn_utilities import mol_input as mi
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import EV2HARTREE, HARTREE2KCAL
@@ -164,14 +165,14 @@ class BindingSettingsError(ValueError):
 @dataclass
 class BindingSettings:
     # where the inputs come from and where the outputs go (pergamonn_utilities.paths):
-    # inp_path / inp_dir default to <folder of the config YAML>/input_files, and
+    # in_path / in_dir default to <folder of the config YAML>/input_files, and
     # out_path / out_dir to <folder of the config YAML>/<stem of the config YAML>. The input
     # folder holds <name>_protein.pdb + <name>_ligands.sdf [+ <name>_cofactor.sdf] pairs,
-    # unless the files are named one by one with protein_pdb + in_sdf or with pairs.
-    inp_path: str = None
-    inp_dir: str = None
-    protein_pdb: str = None          # one pair: protein_pdb + in_sdf [+ cofactor_sdf]
-    in_sdf: str = None
+    # unless the files are named one by one with protein_pdb + in_mol or with pairs.
+    in_path: str = None
+    in_dir: str = None
+    protein_pdb: str = None          # one pair: protein_pdb + in_mol [+ cofactor_sdf]
+    in_mol: str = None               # in_sdf is read as in_mol (its old name)
     cofactor_sdf: str = None
     pairs: list = None               # [[protein.pdb, ligands.sdf(, cofactor.sdf)], ...]
     out_path: str = None
@@ -263,7 +264,7 @@ class BindingSettings:
     def from_dict(cls, config, logfile=None, config_file=None):
         s = cls()
         s.config_file = config_file
-        config, old = pth.migrate_old_keys(config)   # parentdir / inpdir / savedir / structures_dir
+        config, old = pth.migrate_old_keys(config)   # inp_path / inp_dir, parentdir / inpdir / savedir
         s.warnings.extend(old)
         s.given = set(config or ())
         names = {f for f in cls.__dataclass_fields__ if f not in ('pair_list', 'picklefile', 'torch_device',
@@ -275,7 +276,8 @@ class BindingSettings:
         for key, value in (config or {}).items():
             # the results file used to be JSON: the old key names are still read
             k = {'Egas': None, 'egas': None, 'Esol': None, 'esol': None, 'do_qbc': None,
-                 'json_out': 'pickle_out', 'overwrite_json': 'overwrite_pickle'}.get(key, key)
+                 'json_out': 'pickle_out', 'overwrite_json': 'overwrite_pickle',
+                 'in_sdf': 'in_mol'}.get(key, key)
             if k is None:
                 s.warnings.append(f'{key!r} is not used by --calc binding (the models are fixed: '
                                   f'gas model_name for the interaction energy, CPCM for the rest)')
@@ -467,18 +469,18 @@ class BindingSettings:
         return cof
 
     def _resolve_paths(self):
-        """inp_path / inp_dir -> the input folder, out_path / out_dir -> the output folder.
+        """in_path / in_dir -> the input folder, out_path / out_dir -> the output folder.
 
         Both default to the folder of the config YAML (input_files inside it for the inputs,
         its own stem for the outputs); see pergamonn_utilities.paths. The pairs are the
         <name>_protein.pdb + <name>_ligands.sdf files of the input folder, unless protein_pdb +
-        in_sdf or pairs name them one by one, and those names are taken from the input folder
+        in_mol or pairs name them one by one, and those names are taken from the input folder
         too. Every output -- the log, the results pickle and the structures -- is written
         straight into the output folder."""
         self.input_path, self.savedir = pth.resolve_io(
-            self.inp_path, self.inp_dir, self.out_path, self.out_dir,
+            self.in_path, self.in_dir, self.out_path, self.out_dir,
             config_file=self.config_file, calc='binding')
-        named = bool(self.pairs or (self.protein_pdb and self.in_sdf))
+        named = bool(self.pairs or (self.protein_pdb and self.in_mol))
         pairs = []
         if not named and not self.perform_mm_min:
             pairs = self._conformation_pairs(self.input_path)
@@ -487,7 +489,7 @@ class BindingSettings:
             if not os.path.isdir(d):
                 raise BindingSettingsError(
                     f'the input folder does not exist: {d}. Name the files with protein_pdb + '
-                    f'in_sdf or with pairs, or point inp_path / inp_dir at the folder of the '
+                    f'in_mol or with pairs, or point in_path / in_dir at the folder of the '
                     f'<name>_protein.pdb + <name>_ligands.sdf pairs')
             for pdb in sorted(glob.glob(os.path.join(d, '*_protein.pdb'))):
                 name = os.path.basename(pdb)[:-len('_protein.pdb')]
@@ -510,9 +512,15 @@ class BindingSettings:
                              + ((None,) if len(p) == 2 else ()))
         else:
             pairs.append((pth.input_file(self.input_path, self.protein_pdb),
-                          pth.input_file(self.input_path, self.in_sdf),
+                          pth.input_file(self.input_path, self.in_mol),
                           pth.input_file(self.input_path, self.cofactor_sdf)
                           if self.cofactor_sdf else None))
+        # binding needs the bonds the file states (OpenFF parametrization, rotatable bonds):
+        # the bonds of an XYZ file would be perceived from the coordinates.
+        for _p in pairs:
+            for _f in (_p[1], _p[2]):
+                if _f and mi.fmt_of(_f) == 'xyz':
+                    mi.refuse_xyz('binding', 'xyz', BindingSettingsError)
         if not self.perform_mm_min:
             cof = sorted({os.path.basename(p[2]) for p in pairs if p[2]})
             if cof:

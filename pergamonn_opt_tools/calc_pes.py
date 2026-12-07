@@ -87,6 +87,7 @@ from pergamonn_opt_tools.calc_optimization import (
 from pergamonn_utilities import benchmark
 from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
+from pergamonn_utilities import mol_input as mi
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import HARTREE2KCAL
@@ -157,7 +158,7 @@ class PesSettings(OptSettings):
     def from_dict(cls, config, logfile=None, config_file=None):
         s = cls()
         s.config_file = config_file
-        config, old = pth.migrate_old_keys(config)      # parentdir / inpdir / savedir / min_dir
+        config, old = pth.migrate_old_keys(config)      # inp_path / inp_dir, parentdir / inpdir / savedir
         s.warnings.extend(old)
         for key, value in config.items():
             if key in PES_KEYS:
@@ -367,10 +368,16 @@ def mmff_optimize(mol, positions, kind=None, idx_lists=None, values=None, max_it
     conf = m.GetConformer()
     for a, p in enumerate(positions):
         conf.SetAtomPosition(a, Point3D(*map(float, p)))
-    mp = AllChem.MMFFGetMoleculeProperties(m)
-    if mp is None:
+    # MMFF needs atom types, so it needs bond orders and a sanitized molecule. An
+    # open-shell XYZ molecule has connectivity only, and RDKit raises there instead of
+    # returning None, so both outcomes mean the same thing: no MMFF for this molecule.
+    try:
+        mp = AllChem.MMFFGetMoleculeProperties(m)
+        if mp is None:
+            return None
+        ff = AllChem.MMFFGetMoleculeForceField(m, mp, ignoreInterfragInteractions=False)
+    except (RuntimeError, ValueError):
         return None
-    ff = AllChem.MMFFGetMoleculeForceField(m, mp, ignoreInterfragInteractions=False)
     if ff is None:
         return None
     if kind is not None:
@@ -462,10 +469,26 @@ class calc_pes:
             for msg in s.warnings:
                 print(f'@ WARNING: {msg}', flush=True)
 
+            # every input is read and checked before a model is loaded, so an input problem
+            # is on the screen before the first grid point (pergamonn_utilities.mol_input)
+            molecules, dropped, info, warns = mi.read_inputs(
+                s.inpfiles, s.input_fmt, cfg_charge=s.charge, cfg_mult=s.mult,
+                charges_path=s.charges_file, perceive=True, err=OptSettingsError)
+            mi.print_inputs(info, list(s.input_warnings) + warns, molecules, dropped)
+            if not molecules:
+                raise OptSettingsError(
+                    'no molecule of the input files can be scanned; see the warnings above')
+            by_file = {}
+            for rec in molecules:
+                by_file.setdefault(rec.path, []).append(rec)
+
             results, n_bad = {}, 0
             for path in s.inpfiles:
+                recs = by_file.get(path)
+                if not recs:
+                    continue
                 print(f'\nprocessing {path}', flush=True)
-                file_res = self.process_file(path)
+                file_res = self.process_file(path, recs)
                 results[Path(path).stem] = file_res
                 for block in file_res.values():
                     for r in block['results'].values():
@@ -473,6 +496,8 @@ class calc_pes:
 
             if s.pes_plot:
                 self._plot(results)                    # before the write, so it is timed too
+            results[mi.RUN_KEY] = mi.run_metadata(s.inpfiles, s.input_fmt, molecules, dropped)
+
             timings = benchmark.finish()
             results[benchmark.RESULTS_KEY] = timings
             self.write_pickle(results)
@@ -525,17 +550,17 @@ class calc_pes:
         }
 
     # ------------------------------------------------------------------
-    def process_file(self, path):
+    def process_file(self, path, molecules):
+        """Scan the molecules of one input file.
+
+        molecules: the pergamonn_utilities.mol_input.Molecule records of this file, read and
+        checked in run(); their charge is the one that was given for an XYZ molecule, not a
+        sum of perceived formal charges.
+        """
         s, g = self.settings, self.grid
-        mols = read_rdkit_molecules(path)
-        if not mols:
-            print(f'@ WARNING: no molecules read from {path}', flush=True)
-            return {}
-        keys, renamed = molecule_keys(mols)
-        for i, title, key in renamed:
-            print(f'@ WARNING: molecule {i} in {os.path.basename(path)} '
-                  f'(title {title!r}) is stored as {key!r}', flush=True)
-        errors = [None if m is not None else 'could not be read by RDKit' for m in mols]
+        mols = [r.mol for r in molecules]
+        keys = [r.key for r in molecules]
+        errors = [None] * len(mols)
         for i, m in enumerate(mols):
             if m is not None:
                 errors[i] = rs.validate_indices(s.restraint_indices, m.GetNumAtoms(), s.restraint_kind)
@@ -544,9 +569,8 @@ class calc_pes:
                           flush=True)
 
         engine = 'ANI' if s.model == 'ani' else 'AIMNET'
-        self._mults = molecule_multiplicities(mols, s.mult, errors)
-        from rdkit import Chem
-        charges = [Chem.GetFormalCharge(m) if m is not None else 0 for m in mols]
+        self._mults = [r.mult for r in molecules]
+        self._charges = charges = [r.charge for r in molecules]
         pre_ok = [i for i in range(len(mols)) if errors[i] is None]
         for _, label, model_file, _ in self.plan:   # elements and multiplicity every model supports
             fn = load_engrad_fn(model_file, s.torch_device, engine, s.gas_long_range)
@@ -653,7 +677,7 @@ class calc_pes:
         coord = padding_coords([[tuple(x) for x in pos] for _, _, pos in jobs], 0.0)
         numbers = padding_species([[a.GetAtomicNum() for a in mols[i].GetAtoms()] for i, _, _ in jobs],
                                   -1 if engine == 'ANI' else 0)
-        charge = [Chem.GetFormalCharge(mols[i]) for i, _, _ in jobs]
+        charge = [self._charges[i] for i, _, _ in jobs]
         natoms = [mols[i].GetNumAtoms() for i, _, _ in jobs]
         dev = next(engrad_fn.parameters()).device
         pos_t = torch.as_tensor(np.asarray(coord), dtype=torch.float64, device=dev)
@@ -790,11 +814,18 @@ class calc_pes:
         return ' '.join(_fmt(v) for v in self.grid.points[p])
 
     def _write_structures(self, path, mols, keys, errors, res, suffix):
+        """One file of grid structures per molecule, in the format of the input.
+
+        An XYZ input gives extended XYZ out: the bonds of an XYZ molecule are perceived, so
+        writing an SDF would claim the file had stated them.
+        """
         s, g = self.settings, self.grid
         from rdkit import Chem
         from rdkit.Geometry import Point3D
         e_min = {i: min([r['energy'] for r in res[i] if r and r['converged']] or [np.nan])
                  for i in res}
+        if s.input_fmt == 'xyz':
+            return self._write_structures_xyz(path, mols, keys, errors, res, suffix, e_min)
         for i, m in enumerate(mols):
             if m is None:
                 continue
@@ -822,6 +853,37 @@ class calc_pes:
                         if v is not None:
                             mol.SetProp(k, f'{v:.10f}' if isinstance(v, float) else str(v))
                     w.write(mol)
+
+    def _write_structures_xyz(self, path, mols, keys, errors, res, suffix, e_min):
+        """<stem>_<molecule>_pes.xyz: one extended-XYZ frame per grid point."""
+        s, g = self.settings, self.grid
+        for i, m in enumerate(mols):
+            if m is None:
+                continue
+            out = os.path.join(s.min_dir, f'{Path(path).stem}_{_safe(keys[i])}_pes{suffix}.xyz')
+            numbers = [a.GetAtomicNum() for a in m.GetAtoms()]
+            frames = []
+            for p in range(len(g)):
+                r = res.get(i, [None] * len(g))[p] or {}
+                xyz = (r['positions'] if r.get('positions') is not None
+                       else m.GetConformer().GetPositions())
+                scalars = {'name': f'{keys[i]} {self._point_title(p)}',
+                           'charge': self._charges[i], 'mult': self._mults[i],
+                           'point': p}
+                for c, v in enumerate(g.points[p]):
+                    scalars[f'scan_{c + 1}_{UNIT[s.restraint_kind]}'] = _fmt(v)
+                e = r.get('energy')
+                for key, value in (('E_hartree', e),
+                                   ('dE_kcal', (e - e_min[i]) * HARTREE2KCAL
+                                    if e is not None and i in e_min
+                                    and np.isfinite(e - e_min[i]) else None),
+                                   ('Converged', int(bool(r.get('converged', False)))),
+                                   ('error', r.get('error') or errors[i]
+                                    or (None if r else 'not optimized'))):
+                    if value is not None:
+                        scalars[key] = value
+                frames.append((numbers, xyz, scalars, ()))
+            mi.write_xyz_frames(out, frames)
 
     def _assemble(self, path, keys, errors, roots, per_model):
         s, g = self.settings, self.grid

@@ -2,8 +2,8 @@
 
 Every calculation type uses the same four YAML keys, and nothing else decides a path:
 
-    inp_path    base folder of the inputs.  default: the folder of the config YAML
-    inp_dir     input folder inside inp_path.             default: input_files
+    in_path    base folder of the inputs.  default: the folder of the config YAML
+    in_dir     input folder inside in_path.             default: input_files
     out_path    base folder of the outputs. default: the folder of the config YAML
     out_dir     output folder inside out_path.            default: the stem of the config YAML
 
@@ -11,17 +11,17 @@ so with the config file ``/xxx/yyy/zzz/my_calc.yaml``:
 
     (nothing given)                     -> inputs  /xxx/yyy/zzz/input_files/
                                            outputs /xxx/yyy/zzz/my_calc/
-    inp_dir: my_inputs                  -> inputs  /xxx/yyy/zzz/my_inputs/
-    inp_path: /aaa/bbb/ccc              -> inputs  /aaa/bbb/ccc/input_files/
-    inp_path: /aaa/bbb/ccc              -> inputs  /aaa/bbb/ccc/my_inputs/
-    inp_dir: my_inputs
+    in_dir: my_inputs                  -> inputs  /xxx/yyy/zzz/my_inputs/
+    in_path: /aaa/bbb/ccc              -> inputs  /aaa/bbb/ccc/input_files/
+    in_path: /aaa/bbb/ccc              -> inputs  /aaa/bbb/ccc/my_inputs/
+    in_dir: my_inputs
     out_dir: my_outputs                 -> outputs /xxx/yyy/zzz/my_outputs/
     out_path: /aaa/bbb/ccc              -> outputs /aaa/bbb/ccc/my_calc/
     out_path: /aaa/bbb/ccc              -> outputs /aaa/bbb/ccc/my_outputs/
     out_dir: my_outputs
 
-A relative inp_path / out_path is taken from the folder of the config YAML; an absolute one is
-used as it is, and so is an absolute inp_dir / out_dir. Without a config file (the settings are
+A relative in_path / out_path is taken from the folder of the config YAML; an absolute one is
+used as it is, and so is an absolute in_dir / out_dir. Without a config file (the settings are
 handed over as a dict, as the self-tests do) the current directory stands in for its folder and
 the calculation type for its stem.
 
@@ -31,10 +31,13 @@ structures and the plots. There is no folder inside it, and no key to make one.
 import os
 from pathlib import Path
 
-INPUT_DIR_DEFAULT = 'input_files'          # inp_dir when the YAML does not give one
+INPUT_DIR_DEFAULT = 'input_files'          # in_dir when the YAML does not give one
 # the keys of the old scheme, and what they are read as now
-OLD_PATH_KEYS = {'parentdir': ('inp_path', 'out_path'), 'inpdir': ('inp_dir',),
+OLD_PATH_KEYS = {'parentdir': ('in_path', 'out_path'), 'inpdir': ('in_dir',),
                  'savedir': ('out_dir',), 'min_dir': (), 'structures_dir': ()}
+# inp_path / inp_dir were the names of in_path / in_dir; they are still read, without a
+# warning, so the input keys read in_path, in_dir, in_mol, in_charges
+RENAMED_PATH_KEYS = {'inp_path': 'in_path', 'inp_dir': 'in_dir'}
 
 
 def config_base(config_file=None, calc=None):
@@ -56,22 +59,27 @@ def _under(base, path, name):
                            else os.path.join(root, str(name)))
 
 
-def resolve_io(inp_path=None, inp_dir=None, out_path=None, out_dir=None,
+def resolve_io(in_path=None, in_dir=None, out_path=None, out_dir=None,
                config_file=None, calc=None):
     """(input folder, output folder) from the four keys, as the module docstring describes."""
     base, stem = config_base(config_file, calc)
-    return (_under(base, inp_path, inp_dir or INPUT_DIR_DEFAULT),
+    return (_under(base, in_path, in_dir or INPUT_DIR_DEFAULT),
             _under(base, out_path, out_dir or stem))
 
 
 def migrate_old_keys(config):
     """A copy of the YAML dict with the keys of the old path scheme read as the new ones.
 
-    parentdir was the base of both the inputs and the outputs, so it is read as inp_path and
-    out_path; inpdir is inp_dir and savedir is out_dir. min_dir and structures_dir named a
-    folder inside the output folder, which does not exist any more: they are dropped. Returns
-    (new dict, warnings)."""
+    parentdir was the base of both the inputs and the outputs, so it is read as in_path and
+    out_path; inpdir is in_dir and savedir is out_dir. min_dir and structures_dir named a
+    folder inside the output folder, which does not exist any more: they are dropped.
+    inp_path and inp_dir are read as in_path and in_dir without a warning: only the name
+    changed. Returns (new dict, warnings)."""
     cfg, warn = dict(config or {}), []
+    for old, new in RENAMED_PATH_KEYS.items():
+        if old in cfg:
+            value = cfg.pop(old)
+            cfg.setdefault(new, value)
     for old, new in OLD_PATH_KEYS.items():
         if old not in cfg:
             continue
@@ -95,5 +103,6 @@ def input_file(input_path, name):
                            else os.path.join(input_path, str(name)))
 
 
-__all__ = ['INPUT_DIR_DEFAULT', 'OLD_PATH_KEYS', 'config_base', 'resolve_io', 'migrate_old_keys',
+__all__ = ['INPUT_DIR_DEFAULT', 'OLD_PATH_KEYS', 'RENAMED_PATH_KEYS', 'config_base',
+           'resolve_io', 'migrate_old_keys',
            'input_file']

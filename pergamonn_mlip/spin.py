@@ -1,12 +1,23 @@
 """Spin multiplicity of the input molecules.
 
-Per molecule, the first of:
+For a molecule read from an SDF, the first of:
   1. an SD property  multiplicity  (or  mult / spin_multiplicity) in the SDF entry
-  2. the YAML key  mult  (one value for every molecule of the run), if given
-  3. the radicals of the structure: number of radical electrons + 1 (RDKit; radicals come from
-     the  M  RAD  lines of the SDF, or atoms with fewer bonds + hydrogens than their valence)
-Closed-shell molecules without radicals are singlets (1). Only open-shell models
-(aimnet2-nse) use the multiplicity; the others refuse molecules with multiplicity > 1.
+  2. an  M  RAD  line: RDKit's radical-electron count + 1
+  3. the YAML key  mult  (one value for every molecule of the run), if given
+  4. 1
+
+So the file decides whenever it says anything, and the YAML value is used only for the
+molecules whose file states neither form. Note what RDKit does NOT do: a radical written
+with a missing hydrogen and no  M  RAD  line gets an implicit hydrogen instead of a radical
+electron, so it is read as a closed-shell molecule. An  M  RAD  line (or the SD property, or
+mult) is the only way to declare an open-shell molecule; the electron-parity check in
+pergamonn_utilities.mol_input catches the cases where that was forgotten.
+
+Only open-shell models (aimnet2-nse) use the multiplicity; the others refuse molecules with
+multiplicity > 1.
+
+For XYZ input neither the charge nor the multiplicity is in the file; see
+pergamonn_utilities.mol_input for where they come from.
 """
 SD_KEYS = ('multiplicity', 'mult', 'spin_multiplicity', 'Multiplicity')
 
@@ -23,20 +34,41 @@ def _sd_value(get):
 
 
 def rdkit_multiplicity(mol, default=None):
-    """(multiplicity, source) of an RDKit molecule; source: 'sdf', 'yaml' or 'structure'."""
-    v = _sd_value(lambda k: mol.GetProp(k) if mol.HasProp(k) else None)
-    if v is not None:
-        return v, 'sdf'
-    if default is not None:
-        return int(default), 'yaml'
+    """(multiplicity, source) of an RDKit molecule; see sdf_multiplicity for the order.
+
+    The old order of this function put the YAML mult above the M  RAD lines of the file; it
+    now follows sdf_multiplicity, so the file decides whenever it states anything.
+    """
+    mult, source, _ = sdf_multiplicity(mol, default)
+    return mult, source
+
+
+def sdf_multiplicity(mol, default=None):
+    """(multiplicity, source, note) of a molecule read from an SDF.
+
+    source: 'sdf' (the SD property), 'M  RAD', 'config' (the YAML mult) or 'default'.
+    note: None, or what to warn about - a file that states a multiplicity twice and
+    disagrees with itself.
+    """
     from rdkit.Chem import Descriptors
-    return Descriptors.NumRadicalElectrons(mol) + 1, 'structure'
+    sd = _sd_value(lambda k: mol.GetProp(k) if mol.HasProp(k) else None)
+    rad = Descriptors.NumRadicalElectrons(mol)
+    note = None
+    if sd is not None:
+        if rad and rad + 1 != sd:
+            note = (f"the SD property says multiplicity {sd} and the M  RAD lines say "
+                    f"{rad + 1}; the SD property is used")
+        return sd, 'sdf', note
+    if rad:
+        return rad + 1, 'M  RAD', None
+    if default is not None:
+        return int(default), 'config', None
+    return 1, 'default', None
 
 
 # Open Babel version, for a pybel molecule. calc_instantaneous read its molecules with
-# pybel and called this; it now reads them with RDKit and calls rdkit_multiplicity above,
-# which is the same logic without the mol-block round trip. Kept until the RDKit path has
-# been validated on the laptop; nothing calls it.
+# pybel and called this; it now reads them with RDKit and calls sdf_multiplicity above.
+# Kept until the RDKit path has been validated on the laptop; nothing calls it.
 #
 # def pybel_multiplicity(mol, default=None):
 #     """(multiplicity, source) of a pybel molecule (radicals from RDKit on its mol block)."""

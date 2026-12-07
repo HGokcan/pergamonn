@@ -60,6 +60,7 @@ from pergamonn_opt_tools.calc_optimization import _clean, molecule_keys, read_rd
 from pergamonn_utilities import benchmark
 from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
+from pergamonn_utilities import mol_input as mi
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import HARTREE2KCAL, KCAL2EV
@@ -74,14 +75,15 @@ SOLVENT_MODEL_WARNING = (
     'implicit solvent like AIMNet2-CPCM. If you want to compute strain energy in gas phase you '
     'can employ Auto3D package from Isayev Lab (https://github.com/isayevlab/Auto3D_pkg)')
 
-KEYS = ['inp_path', 'inp_dir', 'in_sdf', 'out_path', 'out_dir', 'logfile', 'pickle_out',
+KEYS = ['in_path', 'in_dir', 'in_mol', 'out_path', 'out_dir', 'logfile', 'pickle_out',
         'overwrite_pickle', 'keep_conformers', 'model', 'model_name', 'device', 'gpuid',
         'batchsize_atoms', 'lcse_type', 'conformer_engine', 'nconf_max', 'conformer_rms',
         'conformer_seed', 'omega_use_gpu', 'restrain_tol_deg', 'opt_steps',
         'fmax_1', 'frms_1', 'pre_fmax_1', 'pre_frms_1', 'pre_emax_1', 'emax_1', 'max_iter_1',
         'fmax_2', 'frms_2', 'pre_fmax_2', 'pre_frms_2', 'pre_emax_2', 'emax_2', 'max_iter_2']
 # the results file used to be JSON: the old key names are still read, without a warning
-RENAMED = {'json_out': 'pickle_out', 'overwrite_json': 'overwrite_pickle'}
+RENAMED = {'json_out': 'pickle_out', 'overwrite_json': 'overwrite_pickle',
+           'in_sdf': 'in_mol'}          # in_sdf: the old name of in_mol
 # keys of the original strain code, read as the stage-1 settings
 OLD_ALIASES = {'fmax': 'fmax_1', 'frms': 'frms_1', 'pre_fmax': 'pre_fmax_1',
                'pre_frms': 'pre_frms_1', 'pre_emax': 'pre_emax_1', 'emax': 'emax_1',
@@ -99,11 +101,11 @@ class LcseSettingsError(ValueError):
 @dataclass
 class LcseSettings:
     # where the inputs come from and where the outputs go (pergamonn_utilities.paths):
-    # inp_path / inp_dir default to <folder of the config YAML>/input_files, and
+    # in_path / in_dir default to <folder of the config YAML>/input_files, and
     # out_path / out_dir to <folder of the config YAML>/<stem of the config YAML>
-    inp_path: str = None
-    inp_dir: str = None
-    in_sdf: list = field(default_factory=list)
+    in_path: str = None
+    in_dir: str = None
+    in_mol: list = field(default_factory=list)
     out_path: str = None
     out_dir: str = None
     logfile: str = None
@@ -143,6 +145,8 @@ class LcseSettings:
 
     # filled by resolve()
     inpfiles: list = field(default_factory=list)
+    input_fmt: str = None
+    input_warnings: list = field(default_factory=list)
     picklefile: str = None
     model_file: str = None
     torch_device: object = None
@@ -163,7 +167,7 @@ class LcseSettings:
     def from_dict(cls, config, logfile=None, config_file=None):
         s = cls()
         s.config_file = config_file
-        config, old = pth.migrate_old_keys(config)   # parentdir / inpdir / savedir / structures_dir
+        config, old = pth.migrate_old_keys(config)   # inp_path / inp_dir, parentdir / inpdir / savedir
         s.warnings.extend(old)
         for key, value in (config or {}).items():
             if key in KEYS:
@@ -240,7 +244,7 @@ class LcseSettings:
                 self.batchsize_atoms = DEFAULT_GPU_BATCHSIZE_ATOMS
 
     def _resolve_paths(self):
-        """inp_path / inp_dir -> the input folder, out_path / out_dir -> the output folder.
+        """in_path / in_dir -> the input folder, out_path / out_dir -> the output folder.
 
         Both default to the folder of the config YAML (input_files inside it for the inputs,
         its own stem for the outputs); see pergamonn_utilities.paths. Every output -- the log,
@@ -248,23 +252,21 @@ class LcseSettings:
         written straight into the output folder."""
         import glob
         self.input_path, self.savedir = pth.resolve_io(
-            self.inp_path, self.inp_dir, self.out_path, self.out_dir,
+            self.in_path, self.in_dir, self.out_path, self.out_dir,
             config_file=self.config_file, calc='lcse')
-        if self.in_sdf:
-            files = self.in_sdf if isinstance(self.in_sdf, list) else \
-                [f.strip() for f in str(self.in_sdf).split(',') if f.strip()]
-            self.inpfiles = [pth.input_file(self.input_path, f) for f in files]
-            missing = [f for f in self.inpfiles if not os.path.isfile(f)]
-            if missing:
-                raise LcseSettingsError('input file(s) not found: ' + ', '.join(missing))
-        else:
-            if not os.path.isdir(self.input_path):
-                raise LcseSettingsError(
-                    f'the input folder does not exist: {self.input_path}. Give the ligands '
-                    f'with in_sdf, or point inp_path / inp_dir at the folder that holds them')
-            self.inpfiles = sorted(glob.glob(os.path.join(self.input_path, '*.sdf')))
-            if not self.inpfiles:
-                raise LcseSettingsError(f'no .sdf files found in {self.input_path}')
+        names = (self.in_mol if isinstance(self.in_mol, list)
+                 else [f.strip() for f in str(self.in_mol).split(',') if f.strip()])
+        if not names and not os.path.isdir(self.input_path):
+            raise LcseSettingsError(
+                f'the input folder does not exist: {self.input_path}. Give the ligands '
+                f'with in_mol, or point in_path / in_dir at the folder that holds them')
+        (self.inpfiles, self.input_fmt), self.input_warnings = mi.select_input_files(
+            self.input_path, names, LcseSettingsError)
+        if not self.inpfiles:
+            raise LcseSettingsError(f'no .sdf files found in {self.input_path}')
+        # lcse needs the bonds the file states (conformer generation, rotatable bonds,
+        # strain): XYZ bonds would be perceived from the coordinates.
+        mi.refuse_xyz('lcse', self.input_fmt, LcseSettingsError)
         self.picklefile = _under(self.savedir, self.pickle_out)
         if self.logfile:
             self.logfile = _under(self.savedir, self.logfile)

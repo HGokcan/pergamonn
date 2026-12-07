@@ -21,18 +21,19 @@ calculators are involved. Results are written to a pickle file and to one ``<inp
 file, both in the output folder.
 
 YAML keys (defaults are those of ``InstantSettings``):
-  inp_path, inp_dir | in_sdf, out_path, out_dir, logfile, pickle_out, overwrite_pickle,
+  in_path, in_dir | in_mol, in_charges, charge, out_path, out_dir, logfile, pickle_out,
+  overwrite_pickle,
   model (aimnet | ani), model_name (aimnet2-2025 | b973c | wb97m | aimnet2-nse | aimnet2-pd),
   ensemble, model_no,
   Egas, Esol, do_qbc, compute_solvation, write_forces,
   device (cpu | gpu | cuda | cuda:N), gpuid, batchsize_atoms,
   mult (spin multiplicity of every molecule; default: SD property 'multiplicity' of each
-        molecule, else its radicals + 1; only aimnet2-nse uses it, the other models refuse
+        molecule, else an 'M  RAD' line; only aimnet2-nse uses it, the other models refuse
         multiplicity > 1)
 
 Paths:
-  the inputs are inp_path/inp_dir (default: input_files next to the config YAML), or the
-  files of in_sdf inside it; every output goes into out_path/out_dir (default: the stem of
+  the inputs are in_path/in_dir (default: input_files next to the config YAML), or the
+  files of in_mol inside it; every output goes into out_path/out_dir (default: the stem of
   the config YAML next to it). See pergamonn_utilities.paths.
 
 Flag rules (applied in this order):
@@ -62,6 +63,7 @@ from pergamonn_opt_tools.batched_instantaneous import (
 from pergamonn_utilities import benchmark
 from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
+from pergamonn_utilities import mol_input as mi
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
 from pergamonn_utilities.units import HARTREE2KCAL
@@ -74,7 +76,9 @@ BANNER = """
 
 # YAML key -> InstantSettings attribute
 YAML_KEYS = {
-    'inp_path': 'inp_path', 'inp_dir': 'inp_dir', 'in_sdf': 'in_sdf',
+    'in_path': 'in_path', 'in_dir': 'in_dir',
+    'in_mol': 'in_mol', 'in_sdf': 'in_mol',          # in_sdf: the old name of in_mol
+    'charge': 'charge', 'in_charges': 'in_charges',
     'out_path': 'out_path', 'out_dir': 'out_dir', 'logfile': 'logfile',
     'pickle_out': 'pickle_out', 'overwrite_pickle': 'overwrite_pickle',
     # the results file used to be JSON: the old key names are still read
@@ -157,11 +161,13 @@ def _as_bool(value, key):
 @dataclass
 class InstantSettings:
     # where the inputs come from and where the outputs go (pergamonn_utilities.paths):
-    # inp_path / inp_dir default to <folder of the config YAML>/input_files, and
+    # in_path / in_dir default to <folder of the config YAML>/input_files, and
     # out_path / out_dir to <folder of the config YAML>/<stem of the config YAML>
-    inp_path: str = None
-    inp_dir: str = None
-    in_sdf: list = field(default_factory=list)
+    in_path: str = None
+    in_dir: str = None
+    in_mol: list = field(default_factory=list)
+    charge: object = None            # XYZ input only; SDF carries its own charge
+    in_charges: str = None           # XYZ input only: a YAML of charge + mult per file
     out_path: str = None
     out_dir: str = None
     logfile: str = None
@@ -193,6 +199,9 @@ class InstantSettings:
     # filled by resolve()
     gas_long_range: object = None   # (cutoff, smoothing, method) handed to load_engrad_fn
     inpfiles: list = field(default_factory=list)
+    input_fmt: str = None            # 'sdf' or 'xyz'
+    charges_file: str = None
+    input_warnings: list = field(default_factory=list)
     config_file: str = None         # the config YAML, when there is one (path defaults)
     picklefile: str = None
     input_path: str = None          # the resolved input folder
@@ -211,7 +220,7 @@ class InstantSettings:
     def from_dict(cls, config, logfile=None, config_file=None):
         settings = cls()
         settings.config_file = config_file
-        config, old = pth.migrate_old_keys(config)      # parentdir / inpdir / savedir / ...
+        config, old = pth.migrate_old_keys(config)      # inp_path / inp_dir, parentdir / inpdir / savedir
         settings.warnings.extend(old)
         for key, value in config.items():
             if key in YAML_KEYS:
@@ -234,8 +243,8 @@ class InstantSettings:
         for key in ('overwrite_pickle', 'ensemble', 'egas', 'esol', 'do_qbc',
                     'compute_solvation', 'write_forces'):
             setattr(self, key, _as_bool(getattr(self, key), key))
-        if isinstance(self.in_sdf, str):
-            self.in_sdf = [f.strip() for f in self.in_sdf.split(',') if f.strip()]
+        if isinstance(self.in_mol, str):
+            self.in_mol = [f.strip() for f in self.in_mol.split(',') if f.strip()]
         self.model = str(self.model).lower()
         self.model_name = str(self.model_name)
         self.model_no = int(float(self.model_no))
@@ -248,27 +257,24 @@ class InstantSettings:
                 raise InstantSettingsError(f'mult must be >= 1, got {self.mult}')
 
     def _resolve_paths(self):
-        """inp_path / inp_dir -> the input folder, out_path / out_dir -> the output folder.
+        """in_path / in_dir -> the input folder, out_path / out_dir -> the output folder.
 
         Both default to the folder of the config YAML (input_files inside it for the inputs,
         its own stem for the outputs); see pergamonn_utilities.paths. Every output -- the log,
         the results pickle and the structures -- is written straight into the output folder."""
         self.input_path, self.savedir = pth.resolve_io(
-            self.inp_path, self.inp_dir, self.out_path, self.out_dir,
+            self.in_path, self.in_dir, self.out_path, self.out_dir,
             config_file=getattr(self, 'config_file', None), calc='instant')
-        if self.in_sdf:
-            self.inpfiles = [pth.input_file(self.input_path, f) for f in self.in_sdf]
-            missing = [f for f in self.inpfiles if not os.path.isfile(f)]
-            if missing:
-                raise InstantSettingsError('input file(s) not found: ' + ', '.join(missing))
-        else:
-            if not os.path.isdir(self.input_path):
-                raise InstantSettingsError(
-                    f'the input folder does not exist: {self.input_path}. Give the molecules '
-                    f'with in_sdf, or point inp_path / inp_dir at the folder that holds them')
-            self.inpfiles = sorted(glob.glob(os.path.join(self.input_path, '*.sdf')))
-            if not self.inpfiles:
-                raise InstantSettingsError(f'no .sdf files found in {self.input_path}')
+        if not self.in_mol and not os.path.isdir(self.input_path):
+            raise InstantSettingsError(
+                f'the input folder does not exist: {self.input_path}. Give the molecules '
+                f'with in_mol, or point in_path / in_dir at the folder that holds them')
+        (self.inpfiles, self.input_fmt), self.input_warnings = mi.select_input_files(
+            self.input_path, self.in_mol, InstantSettingsError)
+        if not self.inpfiles:
+            raise InstantSettingsError(f'no .sdf or .xyz files found in {self.input_path}')
+        self.charges_file = (pth.input_file(self.input_path, self.in_charges)
+                             if self.in_charges else None)
         self.picklefile = _under(self.savedir, self.pickle_out)
         if self.logfile:
             self.logfile = _under(self.savedir, self.logfile)
@@ -466,10 +472,24 @@ class calc_instantaneous:
             for msg in s.warnings:
                 print(f'@ WARNING: {msg}', flush=True)
 
+            # every input is read and checked before a model is loaded, so an input problem
+            # is on the screen before the first energy (pergamonn_utilities.mol_input)
+            molecules, dropped, info, warns = mi.read_inputs(
+                s.inpfiles, s.input_fmt, cfg_charge=s.charge, cfg_mult=s.mult,
+                charges_path=s.charges_file, perceive=False, err=InstantSettingsError)
+            mi.print_inputs(info, list(s.input_warnings) + warns, molecules, dropped)
+            if not molecules:
+                raise InstantSettingsError(
+                    'no molecule of the input files can be computed; see the warnings above')
+
+            per_mol = self.compute(molecules)        # one batch per model, over every file
+            self.write_structures(molecules, per_mol)
+
             results = {}
-            for path in s.inpfiles:
-                print(f'processing {path}', flush=True)
-                results[Path(path).stem] = self.process_file(path)
+            for rec, props in zip(molecules, per_mol):
+                results.setdefault(rec.stem, {})[rec.key] = props
+            results[mi.RUN_KEY] = mi.run_metadata(s.inpfiles, s.input_fmt,
+                                                  molecules, dropped)
 
             timings = benchmark.finish()
             results[benchmark.RESULTS_KEY] = timings
@@ -505,8 +525,10 @@ class calc_instantaneous:
             cfg['qbc models'] = files['qbc']
         cfg['D3 / Coulomb'] = lr.long_range_text(s, s.gas_long_range)
         cfg['model folder'] = mlip_registry.model_dir()
-        cfg['multiplicity'] = (f'{s.mult} for every molecule' if s.mult is not None else
-                               "SD property 'multiplicity', else radicals + 1")
+        # the INPUTS section says where every molecule's multiplicity actually came from
+        cfg['multiplicity'] = ("SD property 'multiplicity', else an 'M  RAD' line"
+                               + (f', else mult: {s.mult}' if s.mult is not None else '')
+                               + ', else 1')
         cfg.update({
             'device': str(s.torch_device),
             'batchsize (atoms)': s.batchsize_atoms,
@@ -517,83 +539,65 @@ class calc_instantaneous:
         return cfg
 
     # ------------------------------------------------------------------
-    def process_file(self, path):
-        """Compute all requested properties for one input file.
+    def compute(self, molecules):
+        """Every property of every molecule of the run, one batch per model.
 
-        Returns {molecule_key: {property: value}} and writes <stem>_result.<ext>.
+        molecules: pergamonn_utilities.mol_input.Molecule records, in file order; their
+        charge and multiplicity have already been resolved and checked. Returns a list of
+        per-molecule dicts in the same order.
+
+        Until the input layer was split out, this was process_file(path): one evaluation per
+        input file, so a run over 500 single-molecule XYZ files meant 500 model calls. Now
+        every molecule of every file goes into one call per model.
         """
         s = self.settings
         engine = 'ANI' if s.model == 'ani' else 'AIMNET'
+        mols = [m.mol for m in molecules]
+        keys = [f'{m.stem}:{m.key}' for m in molecules]
+        numbers = [m.numbers for m in molecules]
+        charges = [m.charge for m in molecules]
+        mults = [m.mult for m in molecules]
 
-        mols = read_molecules(path)
-        if not mols:
-            print(f'@ WARNING: no molecules read from {path}', flush=True)
-            return {}
-
-        keys, renamed = molecule_keys(mols)
-        for i, title, key in renamed:
-            print(f'@ WARNING: molecule {i} in {os.path.basename(path)} '
-                  f'(title {title!r}) is stored as {key!r}', flush=True)
-
-        per_mol = [dict() for _ in mols]
-        errors = [dict() for _ in mols]
+        per_mol = [dict() for _ in molecules]
+        errors = [dict() for _ in molecules]
         energies = {}
-        # Open Babel version:
-        #     numbers = [[a.atomicnum for a in m.atoms] for m in mols]
-        #     charges = [m.charge for m in mols]
-        #     from pergamonn_mlip.spin import pybel_multiplicity
-        #         mults.append(pybel_multiplicity(m, s.mult)[0])
-        # rdkit_multiplicity is the same logic without the mol-block round trip: the SD
-        # property, then the YAML mult, then the radicals of the structure.
-        numbers = [mol_numbers(m) for m in mols]
-        charges = [mol_charge(m) for m in mols]
-        from pergamonn_mlip.spin import rdkit_multiplicity
-        mults = []
-        for i, m in enumerate(mols):
-            try:
-                mults.append(rdkit_multiplicity(m, s.mult)[0])
-            except ValueError as err:
-                mults.append(1)
-                errors[i]['error_multiplicity'] = str(err)
         # the 4 QBC models are the members of the gas ensemble: they are computed first, and
         # the ensemble is their mean (no second evaluation of the same networks)
         order = sorted(range(len(self.plan)), key=lambda k: self.plan[k][0] != 'qbc')
-        member_props = {}
-        computed = {}
+        member_props, computed = {}, {}
         for k in order:
             role, label, model_key = self.plan[k]
             engrad_fn = load_engrad_fn(model_key, s.torch_device, engine, s.gas_long_range)
             errs = element_errors(engrad_fn, numbers, model_key, charges, mults)
-            ok = [i for i, e in enumerate(errs) if e is None and 'error_multiplicity' not in errors[i]]
+            ok = [i for i, e in enumerate(errs) if e is None]
             for i, e in enumerate(errs):
                 if e is not None:
                     print(f'@ WARNING: {keys[i]}: {e}', flush=True)
-            if mols and all(e is not None for e in errs):
-                _msg = (f'@ ERROR: no molecule of {os.path.basename(path)} can be computed with model '
-                        f'{model_key} (unsupported elements, charge or multiplicity; see the warnings above)')
+                    errors[i][f'error_{label}'] = e
+            if molecules and not ok:
+                _msg = (f'@ ERROR: no molecule of this run can be computed with model '
+                        f'{model_key} (unsupported elements, charge or multiplicity; see the '
+                        f'warnings above)')
                 print(_msg, flush=True)
                 if sys.stdout is not sys.__stdout__:
                     print(_msg, file=sys.__stdout__, flush=True)
                 sys.exit(1)
-            for i, e in enumerate(errs):
-                if e is not None:
-                    errors[i][f'error_{label}'] = e
             spec = getattr(engrad_fn, 'spec', None)
             members = ([f'{spec.name}:{j}' for j in range(len(spec.members))]
                        if spec is not None and spec.member_no is None and len(spec.members) > 1 else [])
             if members and all(m in member_props for m in members):
                 got = [member_props[m] for m in members]
-                props = _mean_props(got) if all(p is not None for p in got) else None
+                props = _mean_props(got) if all(pp is not None for pp in got) else None
             else:
-                props = compute_properties([mols[i] for i in ok], engrad_fn, engine=engine,
-                                           batchsize_atoms=s.batchsize_atoms,
-                                           mults=[mults[i] for i in ok]) if ok else None
+                props = self._batched([mols[i] for i in ok], engrad_fn, engine,
+                                      [mults[i] for i in ok]) if ok else None
             if role == 'qbc':
                 member_props[model_key] = props
             computed[label] = (ok, props)
+
         for role, label, model_key in self.plan:
             ok, props = computed[label]
-            energies[label] = [None] * len(mols)
+            energies[label] = [None] * len(molecules)
             for j, i in enumerate(ok):
                 energies[label][i] = props['energy_hartree'][j]
             for i, d in enumerate(per_mol):
@@ -625,25 +629,57 @@ class calc_instantaneous:
                 de = es - eg if es is not None and eg is not None else None
                 d['E_solvation_hartrees'] = de
                 d['E_solvation_kcal'] = de * HARTREE2KCAL if de is not None else None
-            if mults[i] != 1:
-                d['multiplicity'] = mults[i]
+            d['charge'] = molecules[i].charge
+            if molecules[i].mult != 1:
+                d['multiplicity'] = molecules[i].mult
             d.update(errors[i])
+
         n_err = sum(1 for e in errors if e)
         if n_err:
-            print(f'@ WARNING: {n_err} molecule(s) in {os.path.basename(path)} could not be computed '
-                  f'with every model: unsupported elements or multiplicity (see error_* in the results)',
+            print(f'@ WARNING: {n_err} molecule(s) could not be computed with every model: '
+                  f'unsupported elements or multiplicity (see error_* in the results)',
                   flush=True)
+        return per_mol
 
-        self.write_structures(path, mols, per_mol)
-        return dict(zip(keys, per_mol))
+    def _batched(self, mols, engrad_fn, engine, mults):
+        """compute_properties, with the molecules sorted by atom count for the batching.
 
-    def write_structures(self, path, mols, per_mol):
-        """Write the input molecules with all results as SD properties.
+        padding_coords pads every molecule of a call to the largest one, so putting molecules
+        of a similar size in the same batch cuts the padding. The results are returned in the
+        order the molecules were given, so nothing downstream sees the sort.
+        """
+        if not mols:
+            return None
+        order = sorted(range(len(mols)), key=lambda i: mols[i].GetNumAtoms())
+        props = compute_properties([mols[i] for i in order], engrad_fn, engine=engine,
+                                   batchsize_atoms=self.settings.batchsize_atoms,
+                                   mults=[mults[i] for i in order])
+        at = [0] * len(order)
+        for position, i in enumerate(order):
+            at[i] = position
+        return {name: [values[at[i]] for i in range(len(order))]
+                for name, values in props.items()}
+
+    # ------------------------------------------------------------------
+    # writing the structures back
+    # ------------------------------------------------------------------
+    def write_structures(self, molecules, per_mol):
+        """One result file per input file, in the format that was read."""
+        groups = {}
+        for rec, props in zip(molecules, per_mol):
+            groups.setdefault(rec.path, []).append((rec, props))
+        for path, items in groups.items():
+            if self.settings.input_fmt == 'xyz':
+                self._write_xyz(path, items)
+            else:
+                self._write_sdf(path, items)
+
+    def _write_sdf(self, path, items):
+        """<stem>_result.sdf: the molecules that were read, with every result as an SD property.
 
         Open Babel version (it wrote the input format back, whatever it was):
 
             fmt = src.suffix.lstrip('.').lower()
-            out = os.path.join(self.settings.savedir, f'{src.stem}_result{src.suffix}')
             with open(out, 'w') as fh:
                 for mol, props in zip(mols, per_mol):
                     for key, val in props.items():
@@ -654,17 +690,32 @@ class calc_instantaneous:
         from rdkit import Chem
         src = Path(path)
         suffix = src.suffix if src.suffix.lower() in SD_SUFFIXES else '.sdf'
-        if suffix != src.suffix:
-            print(f'@ WARNING: the results of {src.name} are written as SDF '
-                  f'({src.stem}_result.sdf): SD properties need an SD file', flush=True)
         out = os.path.join(self.settings.savedir, f'{src.stem}_result{suffix}')
         with Chem.SDWriter(out) as w:
-            for mol, props in zip(mols, per_mol):
-                m = Chem.Mol(mol)          # the caller's molecules are left alone
+            for rec, props in items:
+                m = Chem.Mol(rec.mol)          # the molecules of the run are left alone
                 for key, val in props.items():
                     if val is not None:
                         set_sd(m, key, val)
                 w.write(m)
+
+    def _write_xyz(self, path, items):
+        """<stem>_result.xyz: extended XYZ, one frame per molecule.
+
+        Scalars (the energies, fmax, the charge and the multiplicity) go on the comment line;
+        the per-atom charges and forces become extra columns. See
+        pergamonn_utilities.mol_input.xyz_frame for what reads it back.
+        """
+        src = Path(path)
+        out = os.path.join(self.settings.savedir, f'{src.stem}_result.xyz')
+        frames = []
+        for rec, props in items:
+            scalars, arrays = mi.split_props(props, rec.mol.GetNumAtoms(),
+                                             skip=('charge', 'multiplicity'))
+            frames.append((rec.numbers, rec.mol.GetConformer().GetPositions(),
+                           {'name': rec.key, 'charge': rec.charge, 'mult': rec.mult, **scalars},
+                           arrays))
+        mi.write_xyz_frames(out, frames)
 
     def write_pickle(self, results):
         """Write results; merge into an existing file unless overwrite_pickle is set."""
@@ -674,6 +725,11 @@ class calc_instantaneous:
             with open(s.picklefile, 'rb') as fh:
                 data = pickle.load(fh)
             print(f'merging results into existing {s.picklefile}', flush=True)
+        # the metadata is keyed by input file, so a merge updates the files of this run and
+        # leaves the record of the others alone
+        if mi.RUN_KEY in data and mi.RUN_KEY in results:
+            results = dict(results)
+            results[mi.RUN_KEY] = mi.merge_metadata(data[mi.RUN_KEY], results[mi.RUN_KEY])
         data.update(results)
         with open(s.picklefile, 'wb') as fh:
             pickle.dump(data, fh, protocol=pickle.HIGHEST_PROTOCOL)

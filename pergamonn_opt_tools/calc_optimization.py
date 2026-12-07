@@ -62,6 +62,7 @@ from pergamonn_opt_tools import restraints as rs
 from pergamonn_utilities import benchmark
 from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
+from pergamonn_utilities import mol_input as mi
 from pergamonn_utilities.environment import print_environment
 from pergamonn_utilities.ase_optimizers import ase_optimizer, check_ase_optimizer
 from pergamonn_utilities.printing import pergamonn_header, print_section_header
@@ -74,7 +75,9 @@ BANNER = """
     """
 
 YAML_KEYS = {
-    'inp_path': 'inp_path', 'inp_dir': 'inp_dir', 'in_sdf': 'in_sdf',
+    'in_path': 'in_path', 'in_dir': 'in_dir',
+    'in_mol': 'in_mol', 'in_sdf': 'in_mol',          # in_sdf: the old name of in_mol
+    'charge': 'charge', 'in_charges': 'in_charges',
     'out_path': 'out_path', 'out_dir': 'out_dir',
     'logfile': 'logfile', 'pickle_out': 'pickle_out',
     'overwrite_pickle': 'overwrite_pickle',
@@ -114,11 +117,13 @@ class OptSettingsError(ValueError):
 @dataclass
 class OptSettings:
     # where the inputs come from and where the outputs go (pergamonn_utilities.paths):
-    # inp_path / inp_dir default to <folder of the config YAML>/input_files, and
+    # in_path / in_dir default to <folder of the config YAML>/input_files, and
     # out_path / out_dir to <folder of the config YAML>/<stem of the config YAML>
-    inp_path: str = None
-    inp_dir: str = None
-    in_sdf: list = field(default_factory=list)
+    in_path: str = None
+    in_dir: str = None
+    in_mol: list = field(default_factory=list)
+    charge: object = None            # XYZ input only; SDF carries its own charge
+    in_charges: str = None           # XYZ input only: a YAML of charge + mult per file
     out_path: str = None
     out_dir: str = None
     logfile: str = None
@@ -174,6 +179,9 @@ class OptSettings:
     savedir: str = None             # the resolved output folder: every output goes here
     min_dir: str = None             # = savedir (kept so the writing code reads the same)
     inpfiles: list = field(default_factory=list)
+    input_fmt: str = None            # 'sdf' or 'xyz'
+    charges_file: str = None
+    input_warnings: list = field(default_factory=list)
     picklefile: str = None
     torch_device: object = None
     restraint_kind: str = None            # 'dihedral' | 'angle' | 'bond' | None
@@ -191,7 +199,7 @@ class OptSettings:
     def from_dict(cls, config, logfile=None, config_file=None):
         s = cls()
         s.config_file = config_file
-        config, old = pth.migrate_old_keys(config)      # parentdir / inpdir / savedir / min_dir
+        config, old = pth.migrate_old_keys(config)      # inp_path / inp_dir, parentdir / inpdir / savedir
         s.warnings.extend(old)
         for key, value in config.items():
             if key in YAML_KEYS:
@@ -221,8 +229,8 @@ class OptSettings:
                 self.single_model = _as_bool(self.single_model, 'single_model')
         except ValueError as err:
             raise OptSettingsError(str(err)) from err
-        if isinstance(self.in_sdf, str):
-            self.in_sdf = [f.strip() for f in self.in_sdf.split(',') if f.strip()]
+        if isinstance(self.in_mol, str):
+            self.in_mol = [f.strip() for f in self.in_mol.split(',') if f.strip()]
         self.model = str(self.model).lower()
         self.model_name = str(self.model_name)
         self.ase_optimizer = check_ase_optimizer(self.ase_optimizer, OptSettingsError)
@@ -247,28 +255,25 @@ class OptSettings:
             raise OptSettingsError('max_iter and opt_steps must be >= 1')
 
     def _resolve_paths(self):
-        """inp_path / inp_dir -> the input folder, out_path / out_dir -> the output folder.
+        """in_path / in_dir -> the input folder, out_path / out_dir -> the output folder.
 
         Both default to the folder of the config YAML (input_files inside it for the inputs,
         its own stem for the outputs); see pergamonn_utilities.paths. Every output -- the log,
         the results pickle, the optimized structures and the ASE logs -- is written straight
         into the output folder, so min_dir is the output folder itself."""
         self.input_path, self.savedir = pth.resolve_io(
-            self.inp_path, self.inp_dir, self.out_path, self.out_dir,
+            self.in_path, self.in_dir, self.out_path, self.out_dir,
             config_file=self.config_file, calc='opt')
-        if self.in_sdf:
-            self.inpfiles = [pth.input_file(self.input_path, f) for f in self.in_sdf]
-            missing = [f for f in self.inpfiles if not os.path.isfile(f)]
-            if missing:
-                raise OptSettingsError('input file(s) not found: ' + ', '.join(missing))
-        else:
-            if not os.path.isdir(self.input_path):
-                raise OptSettingsError(
-                    f'the input folder does not exist: {self.input_path}. Give the molecules '
-                    f'with in_sdf, or point inp_path / inp_dir at the folder that holds them')
-            self.inpfiles = sorted(glob.glob(os.path.join(self.input_path, '*.sdf')))
-            if not self.inpfiles:
-                raise OptSettingsError(f'no .sdf files found in {self.input_path}')
+        if not self.in_mol and not os.path.isdir(self.input_path):
+            raise OptSettingsError(
+                f'the input folder does not exist: {self.input_path}. Give the molecules '
+                f'with in_mol, or point in_path / in_dir at the folder that holds them')
+        (self.inpfiles, self.input_fmt), self.input_warnings = mi.select_input_files(
+            self.input_path, self.in_mol, OptSettingsError)
+        if not self.inpfiles:
+            raise OptSettingsError(f'no .sdf or .xyz files found in {self.input_path}')
+        self.charges_file = (pth.input_file(self.input_path, self.in_charges)
+                             if self.in_charges else None)
         self.picklefile = _under(self.savedir, self.pickle_out)
         if self.logfile:
             self.logfile = _under(self.savedir, self.logfile)
@@ -458,7 +463,7 @@ def read_rdkit_molecules(path):
 
 def molecule_multiplicities(mols, default=None, errors=None):
     """Spin multiplicity per RDKit molecule (pergamonn_mlip.spin: SD property, YAML mult,
-    radicals + 1); 1 for unreadable molecules. A bad SD value is put in errors (if given)."""
+    an 'M  RAD' line); 1 for unreadable molecules. A bad SD value is put in errors (if given)."""
     from pergamonn_mlip.spin import rdkit_multiplicity
     out = []
     for i, m in enumerate(mols):
@@ -555,13 +560,37 @@ class calc_optimization:
             for msg in s.warnings:
                 print(f'@ WARNING: {msg}', flush=True)
 
+            # every input is read and checked before a model is loaded, so an input problem
+            # is on the screen before the first optimization (pergamonn_utilities.mol_input)
+            molecules, dropped, info, warns = mi.read_inputs(
+                s.inpfiles, s.input_fmt, cfg_charge=s.charge, cfg_mult=s.mult,
+                charges_path=s.charges_file, perceive=True, err=OptSettingsError)
+            mi.print_inputs(info, list(s.input_warnings) + warns, molecules, dropped)
+            if not molecules:
+                raise OptSettingsError(
+                    'no molecule of the input files can be optimized; see the warnings above')
+            self._refuse_perceived_torsions(molecules)
+            if s.input_fmt == 'xyz' and s.engine == 'ase' and s.restrain:
+                # _run_ase hands the input file to restrained_min_performer, which reads the
+                # SDF itself; the batched engine takes the molecules it is given.
+                raise OptSettingsError(
+                    'engine: ase reads the input file itself and reads SDF only, so a '
+                    'restrained optimization of XYZ input needs engine: batched (the default)')
+            by_file = {}
+            for rec in molecules:
+                by_file.setdefault(rec.path, []).append(rec)
+
             results, n_not_conv = {}, 0
             for path in s.inpfiles:
+                recs = by_file.get(path)
+                if not recs:
+                    continue
                 print(f'\nprocessing {path}', flush=True)
-                file_res = self.process_file(path)
+                file_res = self.process_file(path, recs)
                 results[Path(path).stem] = file_res
                 n_not_conv += sum(1 for d in file_res.values()
                                   for k, v in d.items() if k.startswith('Converged_') and not v)
+            results[mi.RUN_KEY] = mi.run_metadata(s.inpfiles, s.input_fmt, molecules, dropped)
 
             timings = benchmark.finish()
             results[benchmark.RESULTS_KEY] = timings
@@ -574,6 +603,24 @@ class calc_optimization:
         return results
 
     # ------------------------------------------------------------------
+    def _refuse_perceived_torsions(self, molecules):
+        """Automatic rotatable-bond detection needs bond orders.
+
+        An open-shell XYZ molecule has no valid closed-shell bond ordering, so its bonds are
+        perceived as connectivity only and every bond looks single: RotatableBondSmarts would
+        call conjugated and double bonds rotatable. Index-based restraints are unaffected.
+        """
+        s = self.settings
+        if not (s.restrain and s.restraint_indices is None):
+            return
+        open_shell = [m.key for m in molecules if m.bonds == 'connectivity']
+        if open_shell:
+            raise OptSettingsError(
+                f'restrained optimization of all rotatable torsions needs the bond orders of '
+                f'the molecule, and an open-shell XYZ molecule cannot have them (its bonds '
+                f'are perceived as connectivity only): {mi._names(open_shell)}. Give the '
+                f'torsions with restrain_dih, or give the molecules as SDF')
+
     def _print_config(self):
         s = self.settings
         if not s.restrain:
@@ -638,25 +685,25 @@ class calc_optimization:
                     errors[i], lists[i] = err, None
         return lists, errors
 
-    def process_file(self, path):
+    def process_file(self, path, molecules):
+        """Optimize the molecules of one input file.
+
+        molecules: the pergamonn_utilities.mol_input.Molecule records of this file. They were
+        read and checked in run(), so their charge and multiplicity are settled here: for an
+        XYZ molecule the charge is the one that was given, not one read back from perceived
+        formal charges, which an open-shell molecule does not have.
+        """
         s = self.settings
-        mols = read_rdkit_molecules(path)
-        if not mols:
-            print(f'@ WARNING: no molecules read from {path}', flush=True)
-            return {}
-        keys, renamed = molecule_keys(mols)
-        for i, title, key in renamed:
-            print(f'@ WARNING: molecule {i} in {os.path.basename(path)} '
-                  f'(title {title!r}) is stored as {key!r}', flush=True)
-        errors = [None if m is not None else 'could not be read by RDKit' for m in mols]
+        mols = [r.mol for r in molecules]
+        keys = [r.key for r in molecules]
+        errors = [None] * len(mols)
 
         lists = None
         if s.restrain:
             lists, rerr = self._restraint_lists(path, mols)
             errors = [e or r for e, r in zip(errors, rerr)]
-        self._mults = mults = molecule_multiplicities(mols, s.mult, errors)
-        from rdkit import Chem
-        charges = [Chem.GetFormalCharge(m) if m is not None else 0 for m in mols]
+        self._mults = mults = [r.mult for r in molecules]
+        self._charges = charges = [r.charge for r in molecules]
 
         per_model = []
         for role, label, model_file, suffix in self.plan:
@@ -705,8 +752,7 @@ class calc_optimization:
                                     for i in ok], 0.0)
             numbers = padding_species([[a.GetAtomicNum() for a in mols[i].GetAtoms()] for i in ok],
                                       -1 if engine == 'ANI' else 0)
-            from rdkit import Chem
-            charge = [Chem.GetFormalCharge(mols[i]) for i in ok]
+            charge = [self._charges[i] for i in ok]
             natoms = [mols[i].GetNumAtoms() for i in ok]
             restr = None
             if s.restrain:
@@ -753,8 +799,8 @@ class calc_optimization:
                 continue
             atoms = Atoms(numbers=[a.GetAtomicNum() for a in m.GetAtoms()],
                           positions=m.GetConformer().GetPositions())
-            calc = EnGradASE(engrad_fn, Chem.GetFormalCharge(m))
-            calc.set_mult(s.mult if s.mult is not None else rdkit_multiplicity(m)[0])
+            calc = EnGradASE(engrad_fn, self._charges[i])
+            calc.set_mult(self._mults[i])
             atoms.calc = calc
             logfile = None
             if s.keep_aselogs:
@@ -822,11 +868,18 @@ class calc_optimization:
 
     # ------------------------------------------------------------------
     def _finish_structures(self, path, mols, res, suffix):
-        """Restraint deviations, structure checks, and the output SDF (batched engine)."""
+        """Restraint deviations, structure checks, and the output structures (batched engine).
+
+        The output keeps the format of the input: an SDF in, an SDF out; an XYZ in, extended
+        XYZ out (the bonds of an XYZ molecule are perceived, so writing them back as if the
+        file had stated them would claim more than is known).
+        """
         s = self.settings
+        tail = '_restrained_min' if s.restrain else '_local_min'
+        if s.input_fmt == 'xyz':
+            return self._finish_xyz(path, mols, res, suffix, tail)
         from rdkit import Chem
         from rdkit.Geometry import Point3D
-        tail = '_restrained_min' if s.restrain else '_local_min'
         out_sdf = os.path.join(s.min_dir, f'{Path(path).stem}{tail}{suffix}.sdf')
         with Chem.SDWriter(out_sdf) as w:
             for i, (m, r) in enumerate(zip(mols, res)):
@@ -842,6 +895,27 @@ class calc_optimization:
                     if v is not None:
                         mol.SetProp(k, str(v))
                 w.write(mol)
+
+    def _finish_xyz(self, path, mols, res, suffix, tail):
+        """<stem><tail>.xyz: the optimized structures as extended XYZ, one frame each."""
+        s = self.settings
+        out = os.path.join(s.min_dir, f'{Path(path).stem}{tail}{suffix}.xyz')
+        frames = []
+        for i, (m, r) in enumerate(zip(mols, res)):
+            if m is None:
+                continue
+            xyz = (r['positions'] if r.get('positions') is not None
+                   else m.GetConformer().GetPositions())
+            scalars = {'name': m.GetProp('_Name') if m.HasProp('_Name') else f'mol_{i}',
+                       'charge': self._charges[i], 'mult': self._mults[i]}
+            for key, value in (('E_hartree', r.get('energy')),
+                               ('fmax_eV_per_A', r.get('fmax')),
+                               ('Converged', r.get('converged', False)),
+                               ('error', r.get('error'))):
+                if value is not None:
+                    scalars[key] = int(value) if isinstance(value, bool) else value
+            frames.append(([a.GetAtomicNum() for a in m.GetAtoms()], xyz, scalars, ()))
+        mi.write_xyz_frames(out, frames)
 
     def _assemble(self, mols, keys, lists, per_model):
         """Per-molecule dictionaries in a fixed key order."""
