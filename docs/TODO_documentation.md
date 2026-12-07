@@ -517,6 +517,39 @@ geometric cut:
 
 ---
 
+## Planned: XYZ input (not implemented)
+
+The ligand readers take SDF only: `in_sdf`, or every `*.sdf` of the input folder,
+read with RDKit's `SDMolSupplier`. The charge of each molecule comes from the file,
+as the sum of the formal charges RDKit reads from the SDF charge block
+(`Chem.GetFormalCharge`), so the user never has to state it.
+
+XYZ has elements and coordinates and nothing else: no bonds, no formal charges.
+So reading it needs two things.
+
+- **The charge must be given by the user**, per molecule. An XYZ file carries no
+  charge, and guessing it from the geometry is not reliable: the NNPs take the total
+  charge as an input, and a wrong charge gives a wrong energy silently, with no
+  warning anywhere. So an XYZ input without a charge has to stop with `@ ERROR`,
+  not default to 0. Needs a key for it (a scalar for one molecule, a list or a
+  mapping of file/title to charge for several), and a decision on multi-molecule
+  (multi-frame) XYZ files, where each frame needs its own charge.
+- **Bond perception**, for everything downstream that needs a molecule graph rather
+  than a point cloud: `structure_valid` (the bond/clash check), MMFF
+  pre-optimization in `--calc pes`, the SDF writers, and the atom indices the
+  restraint keys refer to. Options: RDKit's `DetermineBonds`
+  (`rdDetermineBonds.DetermineBondsWithoutHydrogens` / `DetermineConnectivity`,
+  which takes the charge as an argument), or distance-based connectivity like
+  `pergamonn_protein_tools.pocket` already uses for the pocket. The pure NNP paths
+  (`--calc instant`, single points) need only elements, coordinates and the charge,
+  so XYZ could be enabled there first and for the paths that need a graph later.
+
+Note the plan is per molecule, not per calculation: `--calc binding` reads the
+protein as PDB and the ligands as SDF, so an XYZ ligand there would still need the
+charge key, while the protein side is unaffected.
+
+---
+
 ## Planned calculation types (not implemented)
 
 Moved here from the `--calc` help text of `pergamonn.py`, which now lists only the five

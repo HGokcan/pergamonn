@@ -5,9 +5,15 @@ Two ways to use this module:
 * ``compute_properties(mols, engrad_fn, ...)`` returns plain numpy arrays and
   is what ``calc_instantaneous`` uses.
 * ``batched_instantaneous(in_f, device, config, model_file).run()`` keeps the
-  old interface (pybel molecules with ``E_tot`` [Hartree], ``fmax`` [eV/A]
-  and ``partial_charges`` in ``mol.data``); ``pergamonn_binding`` relies on it.
-  ``batched_instantatenous`` is kept as an alias of the old (misspelled) name.
+  old interface (the molecules with ``E_tot`` [Hartree], ``fmax`` [eV/A] and
+  ``partial_charges`` set as SD properties). Nothing in the package calls it
+  any more (``pergamonn_binding`` builds its own batches); it is kept for
+  outside code. ``batched_instantatenous`` is kept as an alias of the old
+  (misspelled) name.
+
+The molecules are RDKit molecules. Open Babel (pybel) was used for the reading
+and for the molecule objects until this change; every block it was used in keeps
+the Open Babel version in a comment next to the RDKit one.
 
 Models are loaded once per (model, device) and cached (pergamonn_mlip).
 """
@@ -17,7 +23,10 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from openbabel import pybel
+# Open Babel is no longer imported: the readers and the molecule objects are RDKit's,
+# like everywhere else in the package. RDKit is imported inside the functions that use it,
+# so importing this module stays cheap.
+# from openbabel import pybel
 
 from pergamonn_utilities.units import EV2HARTREE
 
@@ -147,27 +156,121 @@ class BatchInst:
                 torch.cat(q).cpu().numpy())
 
 
-def read_molecules(path):
-    """Read all molecules of a file (format from its extension) as pybel molecules."""
-    fmt = Path(path).suffix.lstrip('.').lower()
-    return list(pybel.readfile(fmt, str(path)))
+SD_SUFFIXES = ('.sdf', '.sd', '.mol')
+
+
+def read_molecules(path, keep_unreadable=False):
+    """Read all molecules of a file as RDKit molecules, hydrogens kept, in file order.
+
+    SDF / MOL: read one '$$$$' entry at a time (calc_optimization.read_rdkit_molecules), so a
+    broken entry never takes its neighbours with it. An entry RDKit cannot read is dropped
+    with a warning; with keep_unreadable it is kept as None instead.
+    PDB and MOL2 are read as one molecule. XYZ is refused: it carries neither charges nor
+    bonds, so the total charge of every molecule would have to come from the YAML file
+    (docs/TODO_documentation.md, 'Planned: XYZ input').
+
+    The Open Babel version read any format Open Babel knows, by extension:
+
+        fmt = Path(path).suffix.lstrip('.').lower()
+        return list(pybel.readfile(fmt, str(path)))
+    """
+    from rdkit import Chem
+    # read_rdkit_molecules lives in calc_optimization, which imports this module at its top:
+    # the import is done here, at call time, so the two modules do not import each other.
+    from pergamonn_opt_tools.calc_optimization import read_rdkit_molecules
+
+    name = os.path.basename(str(path))
+    suffix = Path(path).suffix.lower()
+    if suffix in SD_SUFFIXES:
+        mols = read_rdkit_molecules(path)
+    elif suffix == '.pdb':
+        mols = [Chem.MolFromPDBFile(str(path), removeHs=False, sanitize=True)]
+    elif suffix == '.mol2':
+        mols = [Chem.MolFromMol2File(str(path), removeHs=False, sanitize=True)]
+    elif suffix == '.xyz':
+        raise ValueError(f'{name}: XYZ input is not supported yet. An XYZ file has no charges '
+                         f'and no bonds, so the total charge of every molecule would have to be '
+                         f'given in the YAML file')
+    else:
+        raise ValueError(f'{name}: {suffix!r} is not a format this package reads '
+                         f'(SDF, MOL, PDB or MOL2)')
+    if keep_unreadable:
+        return mols
+    out = []
+    for i, m in enumerate(mols):
+        if m is None:
+            print(f'@ WARNING: molecule {i} of {name} cannot be read by RDKit '
+                  f'(valence, charge or a broken entry); it is skipped', flush=True)
+            continue
+        out.append(m)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# what the rest of the package needs from a molecule
+#
+# Open Babel, for a pybel molecule:
+#     len(mol.atoms)                       number of atoms
+#     [a.coords for a in mol.atoms]        coordinates
+#     [a.atomicnum for a in mol.atoms]     atomic numbers
+#     mol.charge                           total charge
+#     mol.title                            title
+#     mol.data[key] = value                SD property
+# ---------------------------------------------------------------------------
+def mol_numbers(mol):
+    """Atomic numbers, in file order."""
+    return [a.GetAtomicNum() for a in mol.GetAtoms()]
+
+
+def mol_coords(mol):
+    """Coordinates (A), one (x, y, z) per atom, in file order."""
+    return [(float(x), float(y), float(z)) for x, y, z in mol.GetConformer().GetPositions()]
+
+
+def mol_charge(mol):
+    """Total charge: the sum of the formal charges RDKit read from the file.
+
+    The same quantity Open Babel's mol.charge returned, read from the same fields of the
+    SDF (the 'M  CHG' lines, or the charge column of the atom block). calc_binding and the
+    MM route already used Chem.GetFormalCharge, so this is what the rest of the package does.
+    """
+    from rdkit import Chem
+    return Chem.GetFormalCharge(mol)
+
+
+def mol_title(mol):
+    """Title of the molecule ('_Name'), '' when the file gives none."""
+    return mol.GetProp('_Name').strip() if mol.HasProp('_Name') else ''
+
+
+def set_sd(mol, key, value):
+    """Set an SD property. RDKit stores strings, so anything else is str()-ed."""
+    mol.SetProp(str(key), value if isinstance(value, str) else str(value))
 
 
 def compute_properties(mols, engrad_fn, engine='AIMNET',
                        batchsize_atoms=DEFAULT_GPU_BATCHSIZE_ATOMS, mults=None):
-    """Single-point properties for a list of pybel molecules.
+    """Single-point properties for a list of RDKit molecules.
 
     Returns a dict of per-molecule lists:
         energy_hartree (float), forces_eV_per_A (n_i x 3 array),
         fmax_eV_per_A (float), charges (n_i array; zeros for ANI)
+
+    Open Babel version of the four arrays below:
+
+        natoms = [len(mol.atoms) for mol in mols]
+        coord  = np.array(padding_coords([[a.coords for a in m.atoms] for m in mols], 0.0),
+                          dtype=np.float32)
+        numbers = np.array(padding_species([[a.atomicnum for a in m.atoms] for m in mols],
+                                           pad_species), dtype=np.int64)
+        charge = np.array([mol.charge for mol in mols], dtype=np.float32)
     """
-    natoms = [len(mol.atoms) for mol in mols]
+    natoms = [mol.GetNumAtoms() for mol in mols]
     pad_species = -1 if str(engine).upper() == 'ANI' else 0
-    coord = np.array(padding_coords([[a.coords for a in m.atoms] for m in mols], 0.0),
-                     dtype=np.float32)
-    numbers = np.array(padding_species([[a.atomicnum for a in m.atoms] for m in mols],
-                                       pad_species), dtype=np.int64)
-    charge = np.array([mol.charge for mol in mols], dtype=np.float32)
+    coord = np.array(padding_coords([mol_coords(m) for m in mols], 0.0), dtype=np.float32)
+    numbers = np.array(padding_species([mol_numbers(m) for m in mols], pad_species),
+                       dtype=np.int64)
+    charge = np.array([mol_charge(mol) for mol in mols], dtype=np.float32)
 
     e, f, q = BatchInst(engrad_fn, coord, numbers, charge,
                         batchsize_atoms=batchsize_atoms, multiplicity=mults).run()
@@ -184,8 +287,8 @@ def compute_properties(mols, engrad_fn, engine='AIMNET',
 class batched_instantaneous:
     """Backward-compatible wrapper (used by pergamonn_binding).
 
-    run() returns the pybel molecules with ``E_tot`` [Hartree], ``fmax`` [eV/A]
-    and ``partial_charges`` set in ``mol.data``.
+    run() returns the molecules with ``E_tot`` [Hartree], ``fmax`` [eV/A] and
+    ``partial_charges`` set as SD properties.
     """
 
     def __init__(self, in_f, device, config=None, model_file=None, calculator=None):
@@ -209,9 +312,13 @@ class batched_instantaneous:
         props = compute_properties(mols, self._engrad_fn(), engine=self.in_model,
                                    batchsize_atoms=self.batchsize_atoms)
         for i, mol in enumerate(mols):
-            mol.data['E_tot'] = props['energy_hartree'][i]
-            mol.data['fmax'] = props['fmax_eV_per_A'][i]
-            mol.data['partial_charges'] = props['charges'][i]
+            # Open Babel version:
+            #     mol.data['E_tot'] = props['energy_hartree'][i]
+            #     mol.data['fmax'] = props['fmax_eV_per_A'][i]
+            #     mol.data['partial_charges'] = props['charges'][i]
+            set_sd(mol, 'E_tot', props['energy_hartree'][i])
+            set_sd(mol, 'fmax', props['fmax_eV_per_A'][i])
+            set_sd(mol, 'partial_charges', props['charges'][i])
         return mols
 
 

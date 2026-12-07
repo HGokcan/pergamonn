@@ -57,8 +57,8 @@ import yaml
 from pergamonn_mlip import registry as mlip_registry
 from pergamonn_mlip.engrad import element_errors
 from pergamonn_opt_tools.batched_instantaneous import (
-    DEFAULT_GPU_BATCHSIZE_ATOMS, compute_properties, load_engrad_fn,
-    read_molecules, resolve_device)
+    DEFAULT_GPU_BATCHSIZE_ATOMS, SD_SUFFIXES, compute_properties, load_engrad_fn,
+    mol_charge, mol_numbers, mol_title, read_molecules, resolve_device, set_sd)
 from pergamonn_utilities import benchmark
 from pergamonn_utilities import paths as pth
 from pergamonn_utilities import long_range as lr
@@ -377,7 +377,8 @@ def molecule_keys(mols):
     Empty titles become mol_<index>; repeated titles get _<index> appended.
     Returns (keys, renamed) where renamed lists (index, title, key) changes.
     """
-    titles = [mol.title.strip() for mol in mols]
+    # Open Babel version:  titles = [mol.title.strip() for mol in mols]
+    titles = [mol_title(mol) for mol in mols]
     counts = Counter(titles)
     keys, renamed = [], []
     for i, title in enumerate(titles):
@@ -537,13 +538,20 @@ class calc_instantaneous:
         per_mol = [dict() for _ in mols]
         errors = [dict() for _ in mols]
         energies = {}
-        numbers = [[a.atomicnum for a in m.atoms] for m in mols]
-        charges = [m.charge for m in mols]
-        from pergamonn_mlip.spin import pybel_multiplicity
+        # Open Babel version:
+        #     numbers = [[a.atomicnum for a in m.atoms] for m in mols]
+        #     charges = [m.charge for m in mols]
+        #     from pergamonn_mlip.spin import pybel_multiplicity
+        #         mults.append(pybel_multiplicity(m, s.mult)[0])
+        # rdkit_multiplicity is the same logic without the mol-block round trip: the SD
+        # property, then the YAML mult, then the radicals of the structure.
+        numbers = [mol_numbers(m) for m in mols]
+        charges = [mol_charge(m) for m in mols]
+        from pergamonn_mlip.spin import rdkit_multiplicity
         mults = []
         for i, m in enumerate(mols):
             try:
-                mults.append(pybel_multiplicity(m, s.mult)[0])
+                mults.append(rdkit_multiplicity(m, s.mult)[0])
             except ValueError as err:
                 mults.append(1)
                 errors[i]['error_multiplicity'] = str(err)
@@ -630,16 +638,33 @@ class calc_instantaneous:
         return dict(zip(keys, per_mol))
 
     def write_structures(self, path, mols, per_mol):
-        """Write the input molecules with all results as SD properties."""
+        """Write the input molecules with all results as SD properties.
+
+        Open Babel version (it wrote the input format back, whatever it was):
+
+            fmt = src.suffix.lstrip('.').lower()
+            out = os.path.join(self.settings.savedir, f'{src.stem}_result{src.suffix}')
+            with open(out, 'w') as fh:
+                for mol, props in zip(mols, per_mol):
+                    for key, val in props.items():
+                        if val is not None:
+                            mol.data[key] = val
+                    fh.write(mol.write(fmt))
+        """
+        from rdkit import Chem
         src = Path(path)
-        fmt = src.suffix.lstrip('.').lower()
-        out = os.path.join(self.settings.savedir, f'{src.stem}_result{src.suffix}')
-        with open(out, 'w') as fh:
+        suffix = src.suffix if src.suffix.lower() in SD_SUFFIXES else '.sdf'
+        if suffix != src.suffix:
+            print(f'@ WARNING: the results of {src.name} are written as SDF '
+                  f'({src.stem}_result.sdf): SD properties need an SD file', flush=True)
+        out = os.path.join(self.settings.savedir, f'{src.stem}_result{suffix}')
+        with Chem.SDWriter(out) as w:
             for mol, props in zip(mols, per_mol):
+                m = Chem.Mol(mol)          # the caller's molecules are left alone
                 for key, val in props.items():
                     if val is not None:
-                        mol.data[key] = val
-                fh.write(mol.write(fmt))
+                        set_sd(m, key, val)
+                w.write(m)
 
     def write_pickle(self, results):
         """Write results; merge into an existing file unless overwrite_pickle is set."""

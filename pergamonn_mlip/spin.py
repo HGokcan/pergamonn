@@ -33,18 +33,23 @@ def rdkit_multiplicity(mol, default=None):
     return Descriptors.NumRadicalElectrons(mol) + 1, 'structure'
 
 
-def pybel_multiplicity(mol, default=None):
-    """(multiplicity, source) of a pybel molecule (radicals from RDKit on its mol block)."""
-    v = _sd_value(lambda k: mol.data[k] if k in mol.data else None)
-    if v is not None:
-        return v, 'sdf'
-    if default is not None:
-        return int(default), 'yaml'
-    try:
-        from rdkit import Chem
-        m = Chem.MolFromMolBlock(mol.write('mol'), removeHs=False)
-        if m is not None:
-            return rdkit_multiplicity(m)[0], 'structure'
-    except Exception:
-        pass
-    return 1, 'structure'
+# Open Babel version, for a pybel molecule. calc_instantaneous read its molecules with
+# pybel and called this; it now reads them with RDKit and calls rdkit_multiplicity above,
+# which is the same logic without the mol-block round trip. Kept until the RDKit path has
+# been validated on the laptop; nothing calls it.
+#
+# def pybel_multiplicity(mol, default=None):
+#     """(multiplicity, source) of a pybel molecule (radicals from RDKit on its mol block)."""
+#     v = _sd_value(lambda k: mol.data[k] if k in mol.data else None)
+#     if v is not None:
+#         return v, 'sdf'
+#     if default is not None:
+#         return int(default), 'yaml'
+#     try:
+#         from rdkit import Chem
+#         m = Chem.MolFromMolBlock(mol.write('mol'), removeHs=False)
+#         if m is not None:
+#             return rdkit_multiplicity(m)[0], 'structure'
+#     except Exception:
+#         pass
+#     return 1, 'structure'
