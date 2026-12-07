@@ -3,6 +3,10 @@ spin multiplicity of every molecule come from.
 
 Formats
 -------
+SMILES (``.smi``, one molecule per comma-separated row) is accepted by ``--calc opt`` alone:
+a SMILES has no coordinates, so a geometry is generated for it, which is a starting point
+rather than the structure somebody meant. FORMATS below says which calculation takes what.
+
 SDF (``.sdf``, ``.sd``, ``.mol``) holds any number of molecules per file. XYZ (``.xyz``)
 holds exactly one: RDKit refuses a multi-frame XYZ, and the charge table below is keyed by
 file name, so a file whose count line does not account for every atom line is an error that
@@ -66,7 +70,29 @@ import yaml
 
 SD_SUFFIXES = ('.sdf', '.sd', '.mol')
 XYZ_SUFFIXES = ('.xyz',)
-READABLE = SD_SUFFIXES + XYZ_SUFFIXES
+SMI_SUFFIXES = ('.smi',)
+READABLE = SD_SUFFIXES + XYZ_SUFFIXES + SMI_SUFFIXES
+# which calculation accepts which format. A SMILES has no coordinates, so a geometry is
+# generated for it (see read_smi_file): that makes it a starting point, which is what an
+# optimization wants and what a single point or a scan of a given pose does not.
+FORMATS = {'opt': ('sdf', 'xyz', 'smi'), 'instant': ('sdf', 'xyz'), 'pes': ('sdf', 'xyz'),
+           'lcse': ('sdf',), 'binding': ('sdf',)}
+WHY_REFUSED = {
+    ('lcse', 'xyz'): 'it needs the bonds of the file (conformer generation, rotatable-bond '
+                     'detection and the stereochemistry key), and the bonds of an XYZ file '
+                     'would be perceived from the coordinates',
+    ('binding', 'xyz'): 'it needs the bonds of the file (parametrization and rotatable-bond '
+                        'detection), and the bonds of an XYZ file would be perceived from '
+                        'the coordinates',
+    ('lcse', 'smi'): 'it measures the strain of a given pose, and a SMILES has no pose: the '
+                     'geometry would be one this package generated',
+    ('binding', 'smi'): 'it needs the ligand placed in the pocket, and a SMILES has no pose',
+    ('instant', 'smi'): 'a single point needs the geometry you mean. The geometry of a SMILES '
+                        'is one this package generates, so the energy would be that of an '
+                        'arbitrary conformer',
+    ('pes', 'smi'): 'a scan starts from the geometry you mean, and the geometry of a SMILES is '
+                    'one this package generates',
+}
 
 DEFAULT_CHARGE = 0
 DEFAULT_MULT = 1
@@ -99,12 +125,14 @@ def _names(items, limit=NAME_LIMIT):
 
 
 def fmt_of(path):
-    """'sdf', 'xyz' or None for a path, from its extension."""
+    """'sdf', 'xyz', 'smi' or None for a path, from its extension."""
     suffix = os.path.splitext(str(path))[1].lower()
     if suffix in SD_SUFFIXES:
         return 'sdf'
     if suffix in XYZ_SUFFIXES:
         return 'xyz'
+    if suffix in SMI_SUFFIXES:
+        return 'smi'
     return None
 
 
@@ -134,19 +162,20 @@ def select_input_files(input_path, names=None, err=MolInputError):
                       'Give the SDF files and the XYZ files to separate runs')
         return (files, kinds.pop()), warnings
 
-    sdf = sorted(f for suffix in SD_SUFFIXES
-                 for f in glob.glob(os.path.join(input_path, f'*{suffix}')))
-    xyz = sorted(f for suffix in XYZ_SUFFIXES
-                 for f in glob.glob(os.path.join(input_path, f'*{suffix}')))
-    if sdf and xyz:
-        warnings.append(f'{input_path} holds both SDF and XYZ files; the SDF files are read. '
-                        f'Not read: {_names(os.path.basename(f) for f in xyz)}')
-        return (sdf, 'sdf'), warnings
-    if sdf:
-        return (sdf, 'sdf'), warnings
-    if xyz:
-        return (xyz, 'xyz'), warnings
-    return ([], None), warnings
+    found = []
+    for fmt, suffixes in (('sdf', SD_SUFFIXES), ('xyz', XYZ_SUFFIXES), ('smi', SMI_SUFFIXES)):
+        files = sorted(f for suffix in suffixes
+                       for f in glob.glob(os.path.join(input_path, f'*{suffix}')))
+        if files:
+            found.append((fmt, files))
+    if not found:
+        return ([], None), warnings
+    fmt, files = found[0]                      # SDF, else XYZ, else SMILES
+    skipped = [os.path.basename(f) for _, rest in found[1:] for f in rest]
+    if skipped:
+        warnings.append(f'{input_path} holds more than one input format; the {fmt.upper()} '
+                        f'files are read. Not read: {_names(skipped)}')
+    return (files, fmt), warnings
 
 
 def input_file(input_path, name):
@@ -155,13 +184,23 @@ def input_file(input_path, name):
     return name if os.path.isabs(name) else os.path.join(input_path, name)
 
 
+def refuse_format(calc, fmt, err=MolInputError):
+    """Stop when a calculation cannot work from the format that was given.
+
+    FORMATS says what each one takes and WHY_REFUSED says why, because 'unsupported format'
+    tells nobody what to do instead.
+    """
+    if fmt is None or calc not in FORMATS or fmt in FORMATS[calc]:
+        return
+    why = WHY_REFUSED.get((calc, fmt), 'it is not a format this calculation reads')
+    takes = ', '.join(f.upper() for f in FORMATS[calc])
+    raise err(f'--calc {calc} cannot read {fmt.upper()} input: {why}. '
+              f'--calc {calc} reads {takes}')
+
+
 def refuse_xyz(calc, fmt, err=MolInputError):
-    """lcse and binding need the bonds the file states; XYZ bonds are perceived."""
-    if fmt == 'xyz' and calc in GRAPH_FROM_FILE:
-        raise err(f'--calc {calc} cannot read XYZ input: it needs the bonds of the file '
-                  f'(parametrization, conformer generation and rotatable-bond detection), '
-                  f'and the bonds of an XYZ file would be perceived from the coordinates. '
-                  f'Give the molecules as SDF')
+    """The old name of refuse_format, kept for the calculations that call it."""
+    refuse_format(calc, fmt, err)
 
 
 # ---------------------------------------------------------------------------
@@ -271,6 +310,161 @@ def read_xyz_molecule(path, err=MolInputError):
 
 
 # ---------------------------------------------------------------------------
+# SMILES (.smi)
+# ---------------------------------------------------------------------------
+EMBED_SEED = 0xf00d          # a fixed seed, so the same file gives the same geometry
+
+
+def _number(text, what, where, err):
+    """A whole number from a column, or an error naming the row."""
+    try:
+        value = float(text)
+    except ValueError:
+        raise err(f'{where}: {what} {text!r} is not a number') from None
+    if value != int(value):
+        raise err(f'{where}: {what} {text!r} is not a whole number')
+    return int(value)
+
+
+def read_smi_rows(path, err=MolInputError):
+    """The rows of a .smi file: [{'name', 'smiles', 'charge', 'mult'}], in file order.
+
+    The format is comma-separated, one molecule per line, and the columns are read by where
+    the numbers are, so all four shapes are unambiguous:
+
+        name,smiles                 charge and multiplicity from the SMILES
+        smiles                      the name becomes smi<row>
+        name,smiles,charge,mult     both stated
+        smiles,charge,mult          both stated, the name becomes smi<row>
+
+    Blank lines and lines starting with '#' are skipped, so a file can carry comments and a
+    commented-out header. A single trailing number is an error: a charge and a multiplicity
+    are given together or not at all, as in every other source.
+    """
+    rows = []
+    with open(path, errors='replace') as fh:
+        for lineno, line in enumerate(fh, start=1):
+            text = line.strip()
+            if not text or text.startswith('#'):
+                continue
+            where = f'{os.path.basename(str(path))} line {lineno}'
+            cols = [c.strip() for c in text.split(',')]
+            if any(' ' in c for c in cols):
+                raise err(f'{where}: no column may hold a space ({text!r}). The columns are '
+                          f'name,smiles[,charge,mult] or smiles[,charge,mult]')
+            numeric = 0
+            for c in reversed(cols):
+                try:
+                    float(c)
+                except ValueError:
+                    break
+                numeric += 1
+            numeric = min(numeric, 2)
+            if numeric == 1:
+                raise err(f'{where}: one number at the end of the row ({cols[-1]!r}). A charge '
+                          f'and a multiplicity are given together or not at all')
+            head = cols[:len(cols) - numeric]
+            if not head or len(head) > 2:
+                raise err(f'{where}: expected name,smiles[,charge,mult] or '
+                          f'smiles[,charge,mult], got {len(cols)} column(s) ({text!r})')
+            name, smiles = (head if len(head) == 2 else [f'smi{len(rows)}', head[0]])
+            if not smiles:
+                raise err(f'{where}: no SMILES in the row ({text!r})')
+            row = {'name': name, 'smiles': smiles, 'charge': None, 'mult': None, 'where': where}
+            if numeric == 2:
+                row['charge'] = _number(cols[-2], 'charge', where, err)
+                row['mult'] = _number(cols[-1], 'mult', where, err)
+                if row['mult'] < 1:
+                    raise err(f'{where}: mult {row["mult"]} must be >= 1')
+            rows.append(row)
+    return rows
+
+
+def molecule_from_smiles(row, err=MolInputError):
+    """(molecule, charge, mult, notes) for one row of a .smi file, or (None, ..., notes).
+
+    The molecule gets its hydrogens and a geometry: a SMILES is a graph, and the models need
+    atoms in space. RDKit normalises hydrogens away when it parses a SMILES -- [H]OC([H])([H])[H]
+    and CO are the same two-heavy-atom molecule -- so writing them yourself changes nothing and
+    AddHs is what puts them there. The geometry comes from ETKDG with a fixed seed, with an
+    MMFF cleanup where MMFF has parameters, so the same file gives the same starting structures.
+
+    The charge is read off the SMILES, which states it exactly; a charge column has to agree
+    with it. The multiplicity is the radical electrons plus one, which is certain for one
+    unpaired electron and the maximum spin for more than one, so that case is reported as an
+    assumption unless a column says otherwise (pergamonn_mlip.spin has the same rule for SDF).
+    """
+    from rdkit import Chem, RDLogger
+    from rdkit.Chem import AllChem, Descriptors
+
+    notes = []
+    RDLogger.DisableLog('rdApp.*')
+    try:
+        mol = Chem.MolFromSmiles(row['smiles'])
+    finally:
+        RDLogger.EnableLog('rdApp.*')
+    if mol is None:
+        return None, 0, 1, [f'{row["where"]}: RDKit cannot read the SMILES '
+                            f'{row["smiles"]!r}; the molecule is dropped']
+
+    charge = Chem.GetFormalCharge(mol)
+    if row['charge'] is not None and row['charge'] != charge:
+        raise err(f'{row["where"]}: the charge column says {row["charge"]:+d} and the SMILES '
+                  f'{row["smiles"]!r} says {charge:+d}. A SMILES states its charge exactly, '
+                  f'so one of the two is a typo')
+    radicals = Descriptors.NumRadicalElectrons(mol)
+    if row['mult'] is not None:
+        mult = row['mult']
+        if mult != radicals + 1:
+            notes.append(f'{row["name"]}: multiplicity {mult} from the file, while its '
+                         f'{radicals} radical electron(s) would give {radicals + 1}')
+    else:
+        mult = radicals + 1
+        if radicals > 1:
+            notes.append(f'{row["name"]}: {radicals} radical electrons and no multiplicity '
+                         f'stated: multiplicity {mult} is assumed, the highest the radicals '
+                         f'allow. Give a multiplicity column to ask for another spin state')
+    undefined = [i for i, what in Chem.FindMolChiralCenters(
+        mol, includeUnassigned=True, useLegacyImplementation=False) if what == '?']
+    if undefined:
+        notes.append(f'{row["name"]}: stereochemistry is not given for atom(s) '
+                     f'{undefined} of {row["smiles"]!r}; the geometry generated below picks '
+                     f'one, so state it in the SMILES if it matters')
+
+    mol = Chem.AddHs(mol)
+    mol.SetProp('_Name', row['name'])
+    RDLogger.DisableLog('rdApp.*')
+    try:
+        ok = AllChem.EmbedMolecule(mol, randomSeed=EMBED_SEED) == 0
+        if not ok:          # crowded or strained molecules: a random start sometimes works
+            ok = AllChem.EmbedMolecule(mol, randomSeed=EMBED_SEED,
+                                       useRandomCoords=True) == 0
+        if ok:
+            try:
+                AllChem.MMFFOptimizeMolecule(mol)      # a cleanup, not a minimization
+            except (RuntimeError, ValueError):
+                pass                                   # no MMFF parameters: the NNP will do it
+    finally:
+        RDLogger.EnableLog('rdApp.*')
+    if not ok:
+        notes.append(f'{row["name"]}: RDKit cannot generate a geometry for '
+                     f'{row["smiles"]!r} (ETKDG failed twice); the molecule is dropped')
+        return None, charge, mult, notes
+    return mol, charge, mult, notes
+
+
+def read_smi_file(path, err=MolInputError):
+    """([(molecule, name, charge, mult)], notes) of a .smi file; unusable rows are left out."""
+    out, notes = [], []
+    for row in read_smi_rows(path, err):
+        mol, charge, mult, said = molecule_from_smiles(row, err)
+        notes += said
+        if mol is not None:
+            out.append((mol, row['name'], charge, mult))
+    return out, notes
+
+
+# ---------------------------------------------------------------------------
 # in_charges
 # ---------------------------------------------------------------------------
 def load_charge_table(path, err=MolInputError):
@@ -314,10 +508,15 @@ def config_values(charge, mult, fmt, err=MolInputError):
     had: the value for the molecules whose file states none.
     """
     warnings = []
-    if fmt == 'sdf':
+    if fmt in ('sdf', 'smi'):
+        what = ('the file' if fmt == 'sdf' else 'the SMILES')
         if charge is not None:
-            warnings.append('charge in the config file is not used with SDF input: the charge '
-                            'of every molecule is read from the file')
+            warnings.append(f'charge in the config file is not used with {fmt.upper()} input: '
+                            f'the charge of every molecule is read from {what}')
+        if fmt == 'smi' and mult is not None:
+            warnings.append('mult in the config file is not used with SMILES input: the '
+                            'multiplicity of every molecule comes from its radicals, or from '
+                            'the multiplicity column of the .smi file')
         return {}, warnings
     if (charge is None) != (mult is None):
         given, missing = (('charge', 'mult') if charge is not None else ('mult', 'charge'))
@@ -477,10 +676,10 @@ def read_inputs(files, fmt, cfg_charge=None, cfg_mult=None, charges_path=None,
     table = load_charge_table(charges_path, err) if charges_path else None
     cfg, cfg_warn = config_values(cfg_charge, cfg_mult, fmt, err)
     warnings += cfg_warn
-    if table is not None and fmt == 'sdf':
-        warnings.append(f'in_charges is not used with SDF input: the charge of every molecule '
-                        f'is read from the file, and its multiplicity from the file or from '
-                        f'mult. Not read: {os.path.basename(charges_path)}')
+    if table is not None and fmt != 'xyz':
+        warnings.append(f'in_charges is not used with {str(fmt).upper()} input: the charge and '
+                        f'the multiplicity of every molecule come from the input itself. '
+                        f'Not read: {os.path.basename(charges_path)}')
         table = None
     if table is not None and cfg:
         warnings.append(f'charge and mult of the config file are not used: '
@@ -494,6 +693,16 @@ def read_inputs(files, fmt, cfg_charge=None, cfg_mult=None, charges_path=None,
         if fmt == 'xyz':
             mol, title, values = read_xyz_molecule(path, err)
             mols, titles, offset = [mol], [title], 0
+        elif fmt == 'smi':
+            read, said = read_smi_file(path, err)
+            warnings += said
+            if not read:
+                warnings.append(f'no molecule read from {name}')
+                continue
+            mols = [m for m, _, _, _ in read]
+            titles = [n for _, n, _, _ in read]
+            smi_values = [{'charge': q, 'mult': k} for _, _, q, k in read]
+            values, offset = None, 0
         else:
             mols = read_sdf_molecules(path)
             if not mols:
@@ -521,10 +730,15 @@ def read_inputs(files, fmt, cfg_charge=None, cfg_mult=None, charges_path=None,
                     warnings.append(f'{keys[i]} of {name}: {note}')
                 (cfg_mult_used if mult_src == 'config' else file_mult).append(
                     f'{name}:{keys[i]}')
+            elif fmt == 'smi':
+                # molecule_from_smiles has already read the charge off the SMILES, checked a
+                # charge column against it and settled the multiplicity (with its own note)
+                charge, charge_src = smi_values[i]['charge'], 'smiles'
+                mult, mult_src = smi_values[i]['mult'], 'smiles'
             else:
                 (charge, charge_src), (mult, mult_src) = _resolve(name, values, table, cfg)
             rec = Molecule(path, i, keys[i], mol, charge, mult, charge_src, mult_src,
-                           bonds='file')
+                           bonds='smiles' if fmt == 'smi' else 'file')
             bad = parity_error(rec.numbers, rec.charge, rec.mult)
             if bad:
                 rec.error = bad
@@ -561,7 +775,14 @@ def read_inputs(files, fmt, cfg_charge=None, cfg_mult=None, charges_path=None,
     kinds = Counter(m.bonds for m in molecules)
     info['input format'] = (f'{fmt.upper()} ({len(files)} file(s), '
                             f'{len(molecules) + len(dropped)} molecule(s))')
-    if fmt == 'sdf':
+    if fmt == 'smi':
+        info['charge'] = 'from the SMILES (the sum of its formal charges)'
+        info['multiplicity'] = ('the radical electrons of the SMILES plus one, or the '
+                                'multiplicity column of the .smi file')
+        info['bonds'] = 'from the SMILES'
+        info['geometry'] = (f'generated: RDKit ETKDG (seed {EMBED_SEED:#x}) with an MMFF '
+                            f'cleanup, so a run reproduces')
+    elif fmt == 'sdf':
         info['charge'] = 'from the files (sum of the formal charges)'
         info['multiplicity'] = ("SD property 'multiplicity', else an 'M  RAD' line"
                                 + (f', else mult: {cfg_mult}' if cfg_mult is not None else '')
