@@ -53,6 +53,8 @@ from pergamonn_mlip import registry as mlip_registry
 from pergamonn_mlip.engrad import element_errors
 from pergamonn_opt_tools.calc_instantaneous import _as_bool, _under
 
+# model_name -> registry name of the CPCM model, for the names the first version took; any
+# other name is resolved in the registry and has to be a CPCM model (see _resolve_model).
 # model_name -> registry name (mlip_models/registry.yaml) of the CPCM model; LCSE always uses
 # a CPCM model, at present the AIMNet2-CPCM ensemble (B97-3c/CPCM(water), .jpt)
 CPCM_MODELS = {'b973c': 'b973c_cpcm'}
@@ -76,7 +78,7 @@ SOLVENT_MODEL_WARNING = (
     'can employ Auto3D package from Isayev Lab (https://github.com/isayevlab/Auto3D_pkg)')
 
 KEYS = ['in_path', 'in_dir', 'in_mol', 'out_path', 'out_dir', 'logfile', 'pickle_out',
-        'overwrite_pickle', 'keep_conformers', 'model', 'model_name', 'device', 'gpuid',
+        'overwrite_pickle', 'keep_conformers', 'model', 'model_name', 'cpcm_model', 'device', 'gpuid',
         'batchsize_atoms', 'lcse_type', 'conformer_engine', 'nconf_max', 'conformer_rms',
         'conformer_seed', 'omega_use_gpu', 'restrain_tol_deg', 'opt_steps',
         'fmax_1', 'frms_1', 'pre_fmax_1', 'pre_frms_1', 'pre_emax_1', 'emax_1', 'max_iter_1',
@@ -115,6 +117,8 @@ class LcseSettings:
 
     model: str = 'aimnet'
     model_name: str = 'b973c'
+    cpcm_model: bool = False   # True: model_name is a CPCM model the registry does not
+                               # mark as one (the only way past the CPCM check)
     device: str = 'cpu'
     gpuid: int = 0
     batchsize_atoms: int = None
@@ -228,9 +232,7 @@ class LcseSettings:
             self.warnings.insert(1, 'ignored: ' + ', '.join(self._ignored_model_keys)
                                  + '; the AIMNet2 CPCM ensemble is used')
         self.model_name = str(self.model_name)
-        if self.model_name not in CPCM_MODELS:
-            raise LcseSettingsError(f'model_name must be one of {sorted(CPCM_MODELS)}')
-        self.model_file = CPCM_MODELS[self.model_name]     # registry name; downloaded if missing
+        self._resolve_model()
         self._resolve_paths()
         try:
             self.torch_device = resolve_device(self.device, self.gpuid)
@@ -242,6 +244,44 @@ class LcseSettings:
                 self.batchsize_atoms = 1024 * max(1, int(psutil.virtual_memory().total / 1024 ** 3))
             else:
                 self.batchsize_atoms = DEFAULT_GPU_BATCHSIZE_ATOMS
+
+    def _resolve_model(self):
+        """The model of an LCSE run has to be a CPCM model.
+
+        A ligand conformational strain energy is the energy of the input pose above the global
+        minimum, both in implicit solvent: that is what the quantity means, and what the
+        published numbers it is compared against were computed with. A gas-phase model gives a
+        different quantity under the same name, so --calc lcse stops instead of quietly
+        computing it.
+
+        The registry says which models are CPCM (phase: cpcm). For a model this version does
+        not know as one -- a CPCM MACE model, say -- cpcm_model: True in the config file is the
+        way to say so; the run then goes ahead and the log records that the claim came from the
+        config, not from the registry.
+        """
+        from pergamonn_mlip import registry as mlip_registry
+        if self.model_name in CPCM_MODELS:          # b973c -> b973c_cpcm, as before
+            self.model_file = CPCM_MODELS[self.model_name]
+            return
+        try:
+            spec = mlip_registry.resolve(self.model_name)
+        except Exception as err:                                         # noqa: BLE001
+            raise LcseSettingsError(f'model_name {self.model_name!r} is not a model of '
+                                    f'mlip_models/registry.yaml ({err})') from None
+        if spec.phase != 'cpcm' and not _as_bool(self.cpcm_model, 'cpcm_model'):
+            cpcm = ', '.join(mlip_registry.registry().names('cpcm')) or 'none'
+            raise LcseSettingsError(
+                f'--calc lcse needs a CPCM model: a ligand strain energy is the energy of the '
+                f'input pose above the global minimum, both in implicit solvent, so a '
+                f'{spec.phase}-phase model computes a different quantity under the same name. '
+                f'{self.model_name!r} is a {spec.phase} model. The CPCM models of the registry '
+                f'are: {cpcm}. If {self.model_name!r} really is a CPCM model that this version '
+                f'does not know as one, set cpcm_model: True')
+        if spec.phase != 'cpcm':
+            self.warnings.append(
+                f'cpcm_model: True -- {self.model_name!r} is a {spec.phase} model in the '
+                f'registry and is used as a CPCM model because the config file says so')
+        self.model_file = spec.name
 
     def _resolve_paths(self):
         """in_path / in_dir -> the input folder, out_path / out_dir -> the output folder.
@@ -480,13 +520,25 @@ class calc_lcse:
             if any(a.GetAtomicNum() == 1 for a in m.GetAtoms()) is False:
                 errors[i].append('no hydrogens in the input; LCSE needs explicit hydrogens')
                 continue
-            from pergamonn_mlip.spin import rdkit_multiplicity
+            from pergamonn_mlip.spin import sdf_multiplicity
             try:
-                mult = rdkit_multiplicity(m)[0]
+                mult, _, note = sdf_multiplicity(m)
             except ValueError as err:
                 errors[i].append(str(err))
                 continue
-            # elements, and the multiplicity: the CPCM model is closed-shell, radicals are refused
+            if note:                       # a multiplicity that was assumed, not read
+                print(f'@ WARNING: {keys[i]}: {note}', flush=True)
+            if mult != 1:
+                # An open-shell molecule has no LCSE as this package defines it: the strain is
+                # measured against a conformer search with a closed-shell CPCM model, and
+                # neither the model nor the search handles radicals.
+                why = (f'--calc lcse does not support open-shell molecules (multiplicity '
+                       f'{mult}): the strain is measured with a closed-shell CPCM model. The '
+                       f'molecule is dropped')
+                print(f'@ WARNING: {keys[i]}: {why}', flush=True)
+                errors[i].append(why)
+                continue
+            # elements: the CPCM model is closed-shell, and charged molecules may be refused
             elem = element_errors(self.engrad_fn, [[a.GetAtomicNum() for a in m.GetAtoms()]],
                                   s.model_file, [Chem.GetFormalCharge(m)], [mult])[0]
             if elem:
