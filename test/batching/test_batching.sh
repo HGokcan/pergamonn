@@ -12,7 +12,10 @@
 #   2. --calc opt, unrestrained: one bucket or one bucket per size, bit-identical
 #   3. --calc opt, restrained: the two groupings agree to 1e-5 hartree but are not
 #      bit-identical, because the augmented-Lagrangian penalty rounds are a batch-level loop
-#   4. _buckets itself: BUCKET_RATIO, one bucket, one bucket per size, no molecule
+#   4. _buckets itself, against brute force: the partition it picks is the cheapest one
+#      (padded atoms plus CALL_OVERHEAD_ATOMS per model call), including the two cases a
+#      size ratio cannot see -- one small molecule beside a medium one is worth grouping,
+#      twenty are not
 #   5. the results are grouped back per input file and one structure file is written per
 #      input file, whatever the buckets were
 # A stand-in potential stands in for the NNP, so this suite needs no model file and no

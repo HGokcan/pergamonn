@@ -3,7 +3,8 @@ does not change the answer.
 
 --calc instant evaluates every molecule of every input file in one call per model, sorted by
 atom count (calc_instantaneous._batched); --calc opt optimizes them in one call per size
-bucket (calc_optimization._buckets, BUCKET_RATIO). Before that a run over 500 one-molecule
+call (calc_optimization._buckets, which groups them to minimise padded atoms plus
+CALL_OVERHEAD_ATOMS per call). Before that a run over 500 one-molecule
 files meant 500 calls of one molecule each and the batched engine had nothing to batch.
 
 Grouping molecules together must not move a number. padding_coords pads a call to its largest
@@ -12,7 +13,7 @@ mask out exactly; and the optimizer's per-molecule state has to stay per molecul
 here run the same input twice with different groupings and compare:
 
   1. single points (instant):      bit-identical
-  2. unrestrained optimization:    bit-identical
+  2. unrestrained optimization:    bit-identical, one bucket or one per molecule
   3. restrained optimization:      within tolerance, not bit-identical -- the
      augmented-Lagrangian penalty rounds are a batch-level loop, so a molecule batched with
      stragglers gets more rounds than one optimized alone. The restraints are still held to
@@ -223,9 +224,9 @@ def copy_ligands(folder):
 
 
 def opt_check(folder, restrain, label):
-    print(f'{2 if not restrain else 3}. {label}: the bucket grouping moves '
+    print(f'{2 if not restrain else 3}. {label}: one bucket or one per molecule moves '
           f'{"nothing" if not restrain else "almost nothing"}')
-    ratio = co.BUCKET_RATIO
+    overhead = co.CALL_OVERHEAD_ATOMS
     try:
         # Deliberately few steps. The stand-in potential is a harmonic well per atom, so
         # its only minimum is every atom at the origin: left to run, a restrained
@@ -234,12 +235,14 @@ def opt_check(folder, restrain, label):
         # check is that the two groupings do the same thing, not that a toy potential
         # converges, so both runs take the same few steps from the same start.
         steps = {'max_iter': 3, 'opt_steps': 20}
-        co.BUCKET_RATIO = 1000.0          # every molecule in one bucket
+        # a call that costs everything makes one bucket of the run; a call that costs
+        # nothing makes every molecule its own bucket (no padding at all)
+        co.CALL_OVERHEAD_ATOMS = 10 ** 9
         a = run(co, folder, f'opt_one_{int(restrain)}', restrain=restrain, **steps)
-        co.BUCKET_RATIO = 1.0             # one bucket per distinct atom count
+        co.CALL_OVERHEAD_ATOMS = 0
         b = run(co, folder, f'opt_many_{int(restrain)}', restrain=restrain, **steps)
     finally:
-        co.BUCKET_RATIO = ratio
+        co.CALL_OVERHEAD_ATOMS = overhead
     ea, eb = energies(a, 'wb97m_gas'), energies(b, 'wb97m_gas')
     worst = max(abs(ea[k] - eb[k]) for k in ea)
     if restrain:
@@ -271,34 +274,87 @@ def opt_check(folder, restrain, label):
     check(conv_a == conv_b, 'the same molecules converged in both groupings')
 
 
-def buckets_check(folder):
-    print('4. the buckets themselves')
-    sizes = [3, 5, 7, 9]                  # water, methane, acetate, ethanol
-    mols = []
+def _fake(n):
+    """A molecule with n atoms and nothing else: _buckets only reads the atom count."""
     from rdkit import Chem
-    for n in sizes:
-        m = Chem.RWMol()
-        for _ in range(n):
-            m.AddAtom(Chem.Atom(6))
-        mols.append(m.GetMol())
+    m = Chem.RWMol()
+    for _ in range(n):
+        m.AddAtom(Chem.Atom(6))
+    return m.GetMol()
+
+
+def _cost(partition, limit, overhead):
+    """What a partition costs: padded atoms plus one overhead per model call."""
+    total = 0.0
+    for bucket in partition:
+        width, count = max(bucket), len(bucket)
+        per_call = max(1, limit // width)
+        total += count * width + overhead * (-(-count // per_call))
+    return total
+
+
+def _cheapest(sizes, limit, overhead):
+    """The cheapest partition, by trying every one of them (sorted, contiguous runs)."""
+    import itertools
+    s = sorted(sizes)
+    n = len(s)
+    best, arg = None, None
+    for cuts in itertools.chain.from_iterable(
+            itertools.combinations(range(1, n), k) for k in range(n)):
+        partition, prev = [], 0
+        for c in list(cuts) + [n]:
+            partition.append(s[prev:c])
+            prev = c
+        value = _cost(partition, limit, overhead)
+        if best is None or value < best - 1e-9:
+            best, arg = value, partition
+    return best, arg
+
+
+def buckets_check(folder):
+    print('4. the buckets themselves: the partition is the cheapest one')
+    limit = 24576
     calc = co.calc_optimization.__new__(co.calc_optimization)
-    calc.settings = type('S', (), {'batchsize_atoms': 24576})()
-    ratio = co.BUCKET_RATIO
-    try:
-        co.BUCKET_RATIO = 2.0
+    calc.settings = type('S', (), {'batchsize_atoms': limit})()
+
+    def buckets(sizes):
+        mols = [_fake(n) for n in sizes]
         got = calc._buckets(mols, list(range(len(mols))))
-        check(got == [[0, 1], [2, 3]],
-              f'BUCKET_RATIO 2.0 on sizes {sizes}: {got} (3 with 5, then 7 with 9)')
-        co.BUCKET_RATIO = 1000.0
-        check(calc._buckets(mols, list(range(len(mols)))) == [[0, 1, 2, 3]],
-              'a large ratio puts every molecule in one bucket')
-        co.BUCKET_RATIO = 1.0
-        check(calc._buckets(mols, list(range(len(mols)))) == [[0], [1], [2], [3]],
-              'ratio 1.0 gives one bucket per distinct size')
-        co.BUCKET_RATIO = 2.0
-        check(calc._buckets(mols, []) == [], 'no molecule to optimize: no bucket')
+        return [[mols[i].GetNumAtoms() for i in b] for b in got]
+
+    # against brute force, with the shipped overhead: the dynamic program has to find the
+    # optimum, not something close to it
+    for sizes in ([3, 5, 7, 9], [3, 10, 30, 100], [20, 22, 25, 28, 45],
+                  [3] * 8 + [150], [5] * 20 + [30], [7], [40, 41]):
+        got = buckets(sizes)
+        best, arg = _cheapest(sizes, limit, co.CALL_OVERHEAD_ATOMS)
+        mine = _cost(got, limit, co.CALL_OVERHEAD_ATOMS)
+        label = (str(sizes) if len(sizes) < 8
+                 else f'{sizes[0]} x {len(sizes) - 1} + {sizes[-1]}')
+        ok = abs(mine - best) < 1e-9
+        check(ok, f'{label} -> {[len(b) for b in got]}: cost {mine:.0f}, '
+                  f'cheapest {best:.0f}' + ('' if ok else f' ({arg})'))
+
+    # the two cases a size ratio cannot get right, because it cannot see how many molecules
+    # a bucket holds: one small molecule next to a medium one is worth grouping, twenty are not
+    check(buckets([5, 30]) == [[5, 30]],
+          'one small molecule and one medium one: grouped (the padding costs less than a '
+          'second call)')
+    check(buckets([5] * 20 + [30]) == [[5] * 20, [30]],
+          'twenty small molecules and one medium one: split (the padding no longer does)')
+    check(calc._buckets([], []) == [], 'no molecule to optimize: no bucket')
+
+    # and what the call overhead itself does, which is the only thing to tune
+    overhead = co.CALL_OVERHEAD_ATOMS
+    try:
+        co.CALL_OVERHEAD_ATOMS = 0
+        check(buckets([3, 10, 30, 100]) == [[3], [10], [30], [100]],
+              'a call that costs nothing: no padding at all, one bucket per molecule')
+        co.CALL_OVERHEAD_ATOMS = 10 ** 9
+        check(buckets([3, 10, 30, 100]) == [[3, 10, 30, 100]],
+              'a call that costs everything: one bucket')
     finally:
-        co.BUCKET_RATIO = ratio
+        co.CALL_OVERHEAD_ATOMS = overhead
 
 
 def grouping_check(folder, sdf):
