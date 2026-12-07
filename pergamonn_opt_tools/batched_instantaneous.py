@@ -241,7 +241,7 @@ def set_sd(mol, key, value):
 
 
 def compute_properties(mols, engrad_fn, engine='AIMNET',
-                       batchsize_atoms=DEFAULT_GPU_BATCHSIZE_ATOMS, mults=None):
+                       batchsize_atoms=DEFAULT_GPU_BATCHSIZE_ATOMS, mults=None, charges=None):
     """Single-point properties for a list of RDKit molecules.
 
     Returns a dict of per-molecule lists:
@@ -262,7 +262,13 @@ def compute_properties(mols, engrad_fn, engine='AIMNET',
     coord = np.array(padding_coords([mol_coords(m) for m in mols], 0.0), dtype=np.float32)
     numbers = np.array(padding_species([mol_numbers(m) for m in mols], pad_species),
                        dtype=np.int64)
-    charge = np.array([mol_charge(mol) for mol in mols], dtype=np.float32)
+    # charges: the total charge the reader resolved for every molecule. An SDF states its
+    # charges, so Chem.GetFormalCharge agrees; an XYZ does not, and with instant there is no
+    # bond perception to put formal charges on the atoms either, so GetFormalCharge would
+    # return 0 and an anion would be computed as a neutral molecule. The reader's value is
+    # the one the run reports, so it is the one the model has to be given.
+    charge = np.array(list(charges) if charges is not None
+                      else [mol_charge(mol) for mol in mols], dtype=np.float32)
 
     e, f, q = BatchInst(engrad_fn, coord, numbers, charge,
                         batchsize_atoms=batchsize_atoms, multiplicity=mults).run()
