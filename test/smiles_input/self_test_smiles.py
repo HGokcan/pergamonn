@@ -89,7 +89,7 @@ def rows():
           'name,smiles,charge,mult: both stated')
     check(any(r['name'] == 'smi6' and r['smiles'] == 'CCCO' for r in got),
           'a row of one column: the name becomes smi<row>')
-    got = mi.read_smi_rows_text if False else mi.read_smi_rows
+    got = mi.read_smi_rows
     for text, want, label in (
             ('CCO,0,1\n', ('smi0', 'CCO', 0, 1), 'smiles,charge,mult'),
             ('name,CCO\n', ('name', 'CCO', None, None), 'name,smiles')):
