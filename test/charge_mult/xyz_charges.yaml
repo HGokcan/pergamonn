@@ -1,0 +1,21 @@
+# PERGAMONN --calc instant test: XYZ input, the charge and the multiplicity given by the run
+# Model: aimnet2-nse (charge and spin aware: the input holds a doublet and a triplet)
+# Structures (in the output folder): <input stem>_result.xyz, extended XYZ
+# check_results.py: every molecule computed, no errors
+#
+# An XYZ carries neither a charge nor a multiplicity, so the run says, in this order:
+# in_charges, then the key=value tokens of the comment line, then the config keys, then
+# charge 0 and multiplicity 1. Here:
+#   acetate.xyz   charge -1, multiplicity 1   from in_charges
+#   methyl.xyz    charge  0, multiplicity 2   from in_charges
+#   dioxygen.xyz  charge  0, multiplicity 3   from its own comment line (the table omits it)
+# The INPUTS table of the log names the source of every value before any model is loaded.
+in_dir: input_xyz
+in_charges: charges.yaml
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+ensemble: True
+logfile: xyz_charges.log
+pickle_out: xyz_charges.pkl
+overwrite_pickle: True

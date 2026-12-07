@@ -60,6 +60,7 @@ SUITE_NAMES = {
     'units': 'Unit conversions',
     'batching': 'Batching (one call per model)',
     'xyz_input': 'XYZ input (charge and multiplicity given)',
+    'charge_mult': 'Charge and multiplicity',
     'mm_pocket': 'MM minimization + pocket',
     'binding': 'Binding energy proxy',
     'score': 'Prepared pockets (no MM, no extraction)',

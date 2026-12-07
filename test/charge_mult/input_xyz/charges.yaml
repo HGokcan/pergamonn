@@ -1,0 +1,6 @@
+# charge and multiplicity of the XYZ files that need them. An XYZ carries neither, and
+# PergamoNN never guesses: every entry gives BOTH values, and a file this table does not
+# name falls back to its comment line, then to charge 0 and multiplicity 1.
+# dioxygen.xyz is left out on purpose: its own comment line says charge=0 mult=3.
+acetate.xyz: {charge: -1, mult: 1}
+methyl.xyz:  {charge: 0,  mult: 2}

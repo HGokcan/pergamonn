@@ -1,0 +1,15 @@
+# PERGAMONN --calc instant test: EXPECTED ERROR: mult without charge, on XYZ input
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# With XYZ input a charge and a multiplicity are given together or not at all, in every
+# source: in_charges entries, the comment line, and the config keys alike. Half of a pair is
+# a typo worth stopping for, because the other half would silently fall back to a default.
+in_dir: input_xyz
+in_mol: methyl.xyz
+mult: 2            # and no charge: the run stops
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+logfile: expect_error_mult_without_charge.log
+pickle_out: expect_error_mult_without_charge.pkl
+overwrite_pickle: True

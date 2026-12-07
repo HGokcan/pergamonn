@@ -1,0 +1,23 @@
+# PERGAMONN --calc instant test: mult in the config file rescues a radical its file forgot
+# to mark
+# Model: aimnet2-nse (charge and spin aware)
+# check_results.py: the molecule is computed, no errors
+#
+# bad_inputs/no_marker.sdf is a methyl radical written with three hydrogens and no marker:
+# no 'M  RAD' line and no 'multiplicity' SD property. RDKit does not infer a radical from an
+# unfilled valence -- it adds an implicit hydrogen -- so the file reads as a closed-shell
+# molecule, and 9 electrons cannot be a singlet. Without mult the electron-parity check drops
+# it (expect_error_no_marker.yaml is that run). mult: 2 is the only way to say what the file
+# does not, and because the file states nothing, the config value is what gets used.
+in_dir: bad_inputs
+in_mol: no_marker.sdf
+# multiplicity for the molecules whose file states neither an SD property nor an M  RAD line;
+# default: none (then those molecules are singlets)
+mult: 2
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+ensemble: True
+logfile: sdf_mult_config.log
+pickle_out: sdf_mult_config.pkl
+overwrite_pickle: True

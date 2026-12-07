@@ -1,0 +1,16 @@
+# PERGAMONN --calc instant test: EXPECTED ERROR: a radical whose file forgot to mark it
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# The same input as sdf_mult_config.yaml, without mult. The file reads as a closed-shell
+# molecule with 9 electrons, which cannot be a singlet, so the electron-parity check drops
+# the molecule -- and it is the only one in the run, so there is nothing left to compute.
+# The log says which molecule was dropped and why; the fix is mult: 2, or an M  RAD line in
+# the file.
+in_dir: bad_inputs
+in_mol: no_marker.sdf
+model: aimnet
+model_name: aimnet2-nse
+device: 'cpu'
+logfile: expect_error_no_marker.log
+pickle_out: expect_error_no_marker.pkl
+overwrite_pickle: True
