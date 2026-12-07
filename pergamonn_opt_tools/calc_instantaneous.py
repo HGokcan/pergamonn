@@ -596,7 +596,8 @@ class calc_instantaneous:
                 props = _mean_props(got) if all(pp is not None for pp in got) else None
             else:
                 props = self._batched([mols[i] for i in ok], engrad_fn, engine,
-                                      [mults[i] for i in ok]) if ok else None
+                                      [mults[i] for i in ok],
+                                      [charges[i] for i in ok]) if ok else None
             if role == 'qbc':
                 member_props[model_key] = props
             computed[label] = (ok, props)
@@ -647,7 +648,7 @@ class calc_instantaneous:
                   flush=True)
         return per_mol
 
-    def _batched(self, mols, engrad_fn, engine, mults):
+    def _batched(self, mols, engrad_fn, engine, mults, charges):
         """compute_properties, with the molecules sorted by atom count for the batching.
 
         padding_coords pads every molecule of a call to the largest one, so putting molecules
@@ -659,7 +660,8 @@ class calc_instantaneous:
         order = sorted(range(len(mols)), key=lambda i: mols[i].GetNumAtoms())
         props = compute_properties([mols[i] for i in order], engrad_fn, engine=engine,
                                    batchsize_atoms=self.settings.batchsize_atoms,
-                                   mults=[mults[i] for i in order])
+                                   mults=[mults[i] for i in order],
+                                   charges=[charges[i] for i in order])
         at = [0] * len(order)
         for position, i in enumerate(order):
             at[i] = position
