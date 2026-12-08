@@ -1,8 +1,13 @@
-# PERGAMONN as an installed package with a `pergamonn` command:
-#   pip install -e .          (done by environment.yml; -e: editable, the code and
-#                              mlip_models/ stay in this folder)
+# PergamoNN as an installed package with a `pergamonn` command:
+#   pip install .             (done by environment.yml) copies the package into
+#                             site-packages/pergamonn/: the subpackages, the model registry
+#                             and the test suites with their inputs. The folder it was
+#                             installed from can then be deleted.
+#   pip install -e .          editable, for working on the package: everything stays in this
+#                             folder and a change takes effect without reinstalling
 #   pergamonn --calc instant --config settings.yaml
-# The scientific dependencies (PyTorch, RDKit, OpenBabel, ...) come from environment.yml
+#   python -m pergamonn ...   the same, without the installed command
+# The scientific dependencies (PyTorch, RDKit, OpenMM, ...) come from environment.yml
 # (conda-forge); they are not repeated here so pip never replaces the conda builds.
 [build-system]
 requires = ["setuptools>=64"]
@@ -18,9 +23,17 @@ authors = [{ name = "Hatice Gokcan" }]
 dependencies = []
 
 [project.scripts]
-pergamonn = "pergamonn:main"
+pergamonn = "pergamonn.cli:main"
 
 [tool.setuptools]
-py-modules = ["pergamonn"]
-packages = ["pergamonn_mlip", "pergamonn_opt_tools", "pergamonn_lcse", "pergamonn_utilities",
-            "pergamonn_mm", "pergamonn_protein_tools", "pergamonn_binding"]
+# the data files MANIFEST.in lists (the model registry, the test suites and their inputs) are
+# installed with the code, so a copy install has everything a run and --test need
+include-package-data = true
+
+# the subpackages, plus mlip_models and test, which have no __init__.py and are found as
+# namespace packages (namespaces = true). Everything lands inside site-packages/pergamonn/,
+# which is what pergamonn/mlip/registry.py:PACKAGE_DIR and pergamonn/cli.py:run_tests read.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pergamonn", "pergamonn.*"]
+namespaces = true

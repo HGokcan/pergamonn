@@ -55,7 +55,6 @@ dependencies:
 
   # chemistry / structure handling
   - ase
-  - openbabel
   - rdkit
   - biopython
   - mdtraj
@@ -82,4 +81,8 @@ dependencies:
       - molecule-slide-generator
       - aimnet               # AIMNet2 .pt models (github.com/isayevlab/aimnetcentral)
       - mace-torch           # MACE-OFF24 / MACE-OMOL-0 (>= 0.3.14; models under the ASL licence)
-      - -e .                 # PERGAMONN itself (pyproject.toml): the pergamonn command
+      - .                    # PergamoNN itself (pyproject.toml): the pergamonn command.
+                             # A copy install: the package, the model registry and the
+                             # test inputs go into site-packages/pergamonn/, so the
+                             # folder this was installed from can be deleted.
+                             # Working on the package? pip install -e . instead.

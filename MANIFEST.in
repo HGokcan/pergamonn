@@ -1,0 +1,22 @@
+# The data files a copy install (pip install .) puts in site-packages beside the code, with
+# include-package-data = true in pyproject.toml.
+#
+# mlip_models/ ships with its registry and nothing else. A model file is downloaded into
+# site-packages/pergamonn/mlip_models/ the first time it is asked for (or into
+# $PERGAMONN_MLIP_DIR), so it is kept between runs but never shipped: the weight exclusion
+# below is what keeps a 660 MB download out of the package.
+include pergamonn/mlip_models/registry.yaml
+global-exclude *.pt *.jpt *.pth *.model
+
+# The test suites, inputs only: the runners, the self-tests, the helpers, every YAML and the
+# input molecules. What a run writes -- the output folder of each YAML, the logs, the result
+# pickles, the per-suite summaries and the dashboard -- is not part of the package; a run
+# writes it where the suites are. The results of a run on the developer's machine stay in the
+# repository, for anyone who wants to compare by eye.
+recursive-include pergamonn/test *.sh *.py *.yaml *.smi
+graft pergamonn/test/*/input_files
+graft pergamonn/test/*/input_xyz
+graft pergamonn/test/*/bad_inputs
+
+global-exclude *.pyc .DS_Store
+exclude pergamonn/test/tests_dashboard.html
