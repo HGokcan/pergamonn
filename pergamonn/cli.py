@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import textwrap
 import argparse
@@ -8,12 +9,132 @@ warnings.filterwarnings("ignore")
 
 
 
-TEST_SUITES = ['units', 'mlip_models', 'qbc', 'instantaneous_props', 'solvation', 'local_optimization',
-               'restrained_optimization', 'pes_scan_1d', 'pes_scan_2d', 'lcse', 'mm_pocket',
-               'binding']
+TEST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test')
+
+# The suites, read from the runner that actually runs them, so the two cannot drift apart. The
+# fallback is only for an installation whose test/ folder is missing: the error then names the
+# script rather than a short list that looks authoritative.
+TEST_SUITES_FALLBACK = ['units', 'batching', 'charge_mult', 'xyz_input', 'smiles_input',
+                        'open_shell', 'mlip_models', 'qbc', 'instantaneous_props', 'solvation',
+                        'local_optimization', 'restrained_optimization', 'pes_scan_1d',
+                        'pes_scan_2d', 'lcse', 'mm_pocket', 'binding', 'score']
+
+
+def test_suites():
+    """The suite names of test/run_all_tests.sh (its ALL_SUITES line), else the fallback."""
+    script = os.path.join(TEST_DIR, 'run_all_tests.sh')
+    try:
+        with open(script) as fh:
+            for line in fh:
+                if line.startswith('ALL_SUITES='):
+                    names = line.split('=', 1)[1].strip().strip('"\'').split()
+                    if names:
+                        return names
+    except OSError:
+        pass
+    return list(TEST_SUITES_FALLBACK)
+
+
+TEST_SUITES = test_suites()
+
+
+# --- the device of the test YAMLs -----------------------------------------------------------
+# --gpu / --cpu rewrite the device of every test YAML in place, because a test's outputs go
+# beside its config file: a modified copy somewhere else would move every output with it.
+# Only the value is replaced, so each line keeps its own comment, and a marker records what
+# was there before, so --cpu restores exactly that and removes what --gpu added.
+MARK = 'set by pergamonn --test'
+MARK_ADDED = 'added by pergamonn --test'
+_VALUE = re.compile(r'^(?P<pre>\s*(?P<key>device|gpuid):\s*)(?P<val>\'[^\']*\'|"[^"]*"|\S+)'
+                    r'(?P<rest>.*)$')
+_WAS = re.compile(r'\s*\[' + MARK + r', was (?P<was>\'[^\']*\'|"[^"]*"|\S+)\]')
+
+
+def _rewrite_value(line, value):
+    """line with its value replaced by value, its comment kept, and the old value recorded."""
+    m = _VALUE.match(line)
+    if not m:
+        return line
+    if MARK_ADDED in line:                   # a line --gpu added: no value to remember
+        return f'{m.group("pre")}{value}{m.group("rest")}'
+    rest, was = m.group('rest'), m.group('val')
+    old = _WAS.search(rest)
+    if old:                                  # already ours: keep the first recorded value
+        was = old.group('was')
+        rest = re.sub(r'\s*#\s*$', '', _WAS.sub('', rest))
+    quoted = was.startswith(("'", '"'))
+    new = f"'{value}'" if quoted and not str(value).lstrip('-').isdigit() else str(value)
+    # the marker is a comment: a line without one needs its own '#', or the brackets would be
+    # read as a YAML flow sequence in the value
+    note = f'   [{MARK}, was {was}]' if '#' in rest else f'   # [{MARK}, was {was}]'
+    return f'{m.group("pre")}{new}{rest}{note}'
+
+
+def _restore_value(line):
+    """line with the recorded value put back and the marker removed; None to delete the line."""
+    if MARK_ADDED in line:
+        return None
+    m = _WAS.search(line)
+    if not m:
+        return line
+    v = _VALUE.match(line)
+    if not v:
+        return line
+    rest = _WAS.sub('', v.group('rest'))
+    rest = re.sub(r'\s*#\s*$', '', rest)     # the '#' the marker needed, when there was none
+    return f'{v.group("pre")}{m.group("was")}{rest}'
+
+
+def set_test_device(device, gpuid=None, folder=None):
+    """Set device (and gpuid) in every test YAML; returns (files changed, files seen, folder).
+
+    device 'gpu' also writes gpuid (0 when none is given); device 'cpu' puts back what was
+    there before --gpu and drops the lines --gpu added. Both are idempotent.
+    """
+    import glob
+    folder = folder or TEST_DIR
+    files = sorted(glob.glob(os.path.join(folder, '*', '*.yaml')))
+    changed = 0
+    for path in files:
+        with open(path) as fh:
+            lines = fh.read().split('\n')
+        has = {m.group('key') for m in (_VALUE.match(ln) for ln in lines) if m}
+        out, seen = [], set()
+        for line in lines:
+            m = _VALUE.match(line)
+            key = m.group('key') if m else None
+            if key in ('device', 'gpuid'):
+                seen.add(key)
+                if device == 'cpu':
+                    kept = _restore_value(line)
+                    if kept is None:
+                        continue
+                    line = kept
+                elif key == 'device':
+                    line = _rewrite_value(line, device)
+                else:
+                    line = _rewrite_value(line, 0 if gpuid is None else int(gpuid))
+            out.append(line)
+            if key == 'device' and device == 'gpu' and 'gpuid' not in has:
+                out.append(f'gpuid: {0 if gpuid is None else int(gpuid)}'
+                           f'                  # {MARK_ADDED} --gpu')
+                seen.add('gpuid')
+        if device == 'gpu' and 'device' not in has:         # a YAML that took the default
+            while out and not out[-1].strip():
+                out.pop()
+            out += [f'device: gpu                  # {MARK_ADDED} --gpu',
+                    f'gpuid: {0 if gpuid is None else int(gpuid)}'
+                    f'                  # {MARK_ADDED} --gpu', '']
+        new = '\n'.join(out)
+        with open(path) as fh:
+            if fh.read() != new:
+                with open(path, 'w') as wh:
+                    wh.write(new)
+                changed += 1
+    return changed, len(files), folder
 
 TEST_HELP = """\
-usage: pergamonn --test [SUITE ...] [--quick] [--clean] [--no-ase]
+usage: pergamonn --test [SUITE ...] [--gpu [--gpuid N] | --cpu] [--quick] [--clean] [--no-ase]
 
 Run the PERGAMONN test suites (test/run_all_tests.sh of this package) instead of a
 calculation. Without SUITE every suite runs, in this order:
@@ -21,6 +142,18 @@ calculation. Without SUITE every suite runs, in this order:
   units                    the conversion factors of pergamonn/utilities/units.py: inverses and
                            derived factors, the values against ase.units / scipy.constants, no
                            hard-coded number anywhere else, the bohr / hartree model wrapper
+  batching                 the padded batches: the sort by size, the batch boundaries and the
+                           charges that travel with them, against a one-molecule reference
+  charge_mult              every way an SDF or an XYZ can state a charge or a multiplicity,
+                           which source each molecule's values came from, and the
+                           electron-parity check
+  xyz_input                XYZ input: one molecule per file, in_charges / comment line /
+                           config / defaults, the bonds perceived from the coordinates, and
+                           lcse and binding refusing XYZ
+  smiles_input             SMILES input (--calc opt only): the four row shapes, the charge
+                           read off the SMILES, the generated geometry, broken rows
+  open_shell               radicals and triplets end to end, and a closed-shell model
+                           refusing them while computing the rest
   mlip_models              model registry, downloads and checksums, element / charge /
                            multiplicity checks, every model (padding, ensemble = mean,
                            forces = -dE/dx, ASE calculator, timing); water single point
@@ -43,10 +176,19 @@ calculation. Without SUITE every suite runs, in this order:
   binding                  --calc binding: the binding energy proxy of the tyk2 ligands (MM
                            minimization, pocket, bound ligand, the three energy terms); the ASE
                            and opt_in_pocket YAMLs are skipped (run them by hand)
+  score                    --calc binding with extract_pocket: False, the prepared-pocket
+                           route: a pose scored without redoing the MM steps
 
 options:
   SUITE ...   run only these suites, anywhere after --test, with or without "--":
               pergamonn --test qbc lcse,  pergamonn --test --clean --lcse
+  --gpu       run on a GPU: device: gpu is written into every test YAML, with
+              gpuid: N (--gpuid N, default 0). The YAMLs all say cpu, so that they
+              run anywhere; this rewrites them in place, because a test writes its
+              outputs beside its own config file. The change lasts until --cpu
+  --gpuid N   with --gpu: which GPU (default 0)
+  --cpu       put the YAMLs back: the device each one had before --gpu, and the
+              gpuid lines --gpu added are removed
   --quick     skip the slow tests: the MACE runs and the whole 2D PES suite (QUICK=1)
   --clean     delete the output folder of every test before running it    (CLEAN=1)
   --no-ase    restrained_optimization: skip the ASE twins and the batched vs ASE
@@ -137,11 +279,20 @@ def main():
          run the test suites (test/run_all_tests.sh) instead of a calculation:
            pergamonn --test                    every suite
            pergamonn --test qbc lcse           only these suites
-         suites: units mlip_models qbc instantaneous_props solvation local_optimization
-                 restrained_optimization pes_scan_1d pes_scan_2d lcse mm_pocket binding
-         with --quick (skip the slow tests), --clean (delete old test outputs first),
+           pergamonn --test --gpu --gpuid 1    every suite on GPU 1
+         suites: units batching charge_mult xyz_input smiles_input open_shell mlip_models
+                 qbc instantaneous_props solvation local_optimization
+                 restrained_optimization pes_scan_1d pes_scan_2d lcse mm_pocket binding score
+         with --gpu / --gpuid N / --cpu (the device of the test YAMLs), --quick (skip the
+         slow tests), --clean (delete old test outputs first),
          --no-ase (skip the ASE twins of the restrained tests);
          pergamonn --test --help for the list of suites and options'''))
+    parser.add_argument('--gpu', action='store_true',
+                        help='with --test: set device: gpu (and gpuid) in every test YAML')
+    parser.add_argument('--cpu', action='store_true',
+                        help='with --test: put the test YAMLs back to device: cpu')
+    parser.add_argument('--gpuid', type=int, default=None, metavar='N',
+                        help='with --test --gpu: the GPU number (default 0)')
     parser.add_argument('--quick', action='store_true', help='with --test: QUICK=1, skip the slow tests')
     parser.add_argument('--clean', action='store_true', help='with --test: CLEAN=1, delete old test outputs first')
     parser.add_argument('--no-ase', action='store_true', help='with --test: ASE=0, skip the ASE twins')
@@ -162,6 +313,29 @@ def main():
         if bad:
             print(f'@ ERROR: unknown test suite(s) {" ".join(bad)}; suites: {" ".join(TEST_SUITES)}')
             sys.exit(2)
+        if args.gpu and args.cpu:
+            print('@ ERROR: --gpu and --cpu cannot both be given')
+            sys.exit(2)
+        if args.gpuid is not None and not args.gpu:
+            print('@ ERROR: --gpuid needs --gpu (pergamonn --test --gpu --gpuid 1)')
+            sys.exit(2)
+        if args.gpuid is not None and args.gpuid < 0:
+            print(f'@ ERROR: --gpuid {args.gpuid}: the GPU number is 0 or more')
+            sys.exit(2)
+        if args.gpu or args.cpu:
+            dev = 'gpu' if args.gpu else 'cpu'
+            try:
+                changed, total, folder = set_test_device(dev, args.gpuid)
+            except OSError as err:
+                print(f'@ ERROR: cannot rewrite the test YAMLs ({err}). The suites are in the '
+                      f'installed package, which needs write access; run them from a clone '
+                      f'instead')
+                sys.exit(2)
+            what = f'device: {dev}' + (f', gpuid: {args.gpuid or 0}' if args.gpu else
+                                       ', gpuid removed')
+            print(f'test YAMLs: {changed} of {total} updated in {folder} ({what})', flush=True)
+            if not total:
+                print('@ WARNING: no test YAML found: nothing was changed')
         sys.exit(run_tests(suites, quick=args.quick, clean=args.clean, ase=not args.no_ase))
 
     args = parser.parse_args()

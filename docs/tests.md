@@ -17,12 +17,18 @@ pergamonn --test                         # every suite
 pergamonn --test qbc lcse                # only these suites
 pergamonn --test --clean --lcse          # suite names with or without "--", in any order
 pergamonn --test --quick                 # skip the slow tests
+pergamonn --test --gpu                   # every suite on the GPU (gpuid 0)
+pergamonn --test --gpu --gpuid 1         # on GPU 1
+pergamonn --test --cpu                   # back to the CPU
 pergamonn --test --help                  # the list of suites and options
 ```
 
 | option | effect | variable |
 |---|---|---|
 | `SUITE ...` | run only these suites | `SUITES='qbc lcse'` |
+| `--gpu` | write `device: gpu` (and `gpuid`) into every test YAML, then run | |
+| `--gpuid N` | with `--gpu`: which GPU (default 0) | |
+| `--cpu` | put the test YAMLs back to the device each had before `--gpu` | |
 | `--quick` | skip the slow tests: the MACE runs and the whole 2D PES suite | `QUICK=1` |
 | `--clean` | delete the output folder of every test before running it | `CLEAN=1` |
 | `--no-ase` | skip the ASE twins of the restrained optimizations and the batched-vs-ASE comparison | `ASE=0` |
@@ -37,6 +43,30 @@ The same can be run with bash, which also accepts these variables:
 The exit code is 0 only if every suite passed.
 
 The first run downloads the model files (about 1 GB, of which 422 MB is MACE-OMOL-0).
+
+## The device
+
+Every test YAML says `device: 'cpu'`, so the suites run anywhere. `--gpu` rewrites that in
+place — `device: gpu` plus `gpuid: N` — and `--cpu` puts back exactly what each line said
+before, removing the `gpuid` lines `--gpu` added. Both are idempotent, and a round trip leaves
+the files byte for byte as they were.
+
+In place, and not in a copy, because a test writes its outputs beside its own config file: a
+modified copy elsewhere would move every output with it. Two consequences worth knowing:
+
+- The change lasts. After `--gpu`, a plain `pergamonn --test` keeps running on the GPU until
+    `--cpu`. Run from a clone, the rewrite also shows up as 80 modified files in `git status`.
+- Each line keeps its own comment, so a rewritten line can read `device: 'gpu'  # this test:
+    CPU (runs on a laptop)   [set by pergamonn --test, was 'cpu']`. The bracketed part is how
+    `--cpu` knows what to restore; the older comment is left alone.
+
+`device: gpu` resolves to `cuda:<gpuid>`, so this needs a CUDA GPU. There is no MPS path: on
+Apple silicon the NNPs run on the CPU, while OpenMM can still use the Mac GPU through OpenCL
+(see [Installation](installation.md#install)).
+
+The tolerances were set on CPU float64, so the first GPU run may report differences that are
+real rather than regressions — `mm_pocket` already compares a GPU and a CPU minimization of the
+same complex and skips when no GPU platform is installed.
 
 ## The suites
 
