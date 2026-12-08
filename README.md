@@ -6,6 +6,8 @@
 > **THIS REPO IS CURRENTLY UNDER DEVELOPMENT.**
 > APIs, file formats and results may change without notice, and parts of the code have not yet been fully tested or validated. Use it at your own discretion, and check results carefully before relying on them in production or published work.
 
+> [!WARNING]
+> Documentation may require corresctions and will be updated in the future. Please check test/ for different options to run calculations.
 
 PergamoNN runs energies, geometry optimizations, potential energy surface scans, ligand
 strain energies on small and drug-like molecules, and computes binding energy proxies for scoring 
