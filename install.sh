@@ -5,9 +5,16 @@
 #   bash install.sh                 GPU support if a GPU is found (default: --auto)
 #   bash install.sh --gpu           GPU support required: stop if no usable GPU is found
 #   bash install.sh --cpu           no GPU packages
+#   bash install.sh --test          run the quick test suites (units, batching) when it is done
+#   bash install.sh --test-all      run every test suite instead (~30 min, downloads the models)
+#   bash install.sh --mlip-dir DIR  keep the model files in DIR instead of inside the package:
+#                                   sets PERGAMONN_MLIP_DIR in the environment, so every
+#                                   `conda activate` has it (needed when the installation
+#                                   belongs to someone else and you cannot write to it)
 # Runs on Linux and macOS. Windows: use WSL2 (Linux inside Windows); see the message the script
 # prints in a Windows shell.
 #   options: --name ENV (default pergamonn), --cuda N (CUDA major version, NVIDIA only),
+#            --mlip-dir DIR, --test, --test-all,
 #            --dry-run (print the commands, change nothing)
 #
 # What --auto / --gpu add on top of environment.yml:
@@ -27,6 +34,8 @@ NAME=pergamonn
 MODE=auto
 CUDA_MAJOR=
 DRY=0
+MLIP_DIR=
+TESTS=none                    # --test: units batching, --test-all: every suite
 while [ $# -gt 0 ]; do
   case "$1" in
     --gpu|-gpu) MODE=gpu ;;
@@ -34,8 +43,11 @@ while [ $# -gt 0 ]; do
     --auto) MODE=auto ;;
     --name) NAME="$2"; shift ;;
     --cuda) CUDA_MAJOR="$2"; shift ;;
+    --mlip-dir) MLIP_DIR="$2"; shift ;;
+    --test) TESTS=quick ;;
+    --test-all) TESTS=all ;;
     --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     *) echo "@ ERROR: unknown option $1 (bash install.sh --help)"; exit 2 ;;
   esac
   shift
@@ -122,6 +134,23 @@ case "$GPU" in
   amd)    run $C install -y -n "$NAME" -c conda-forge ocl-icd-system ;;
 esac
 
+# --- where the model files live -----------------------------------------------------------
+# A model file is downloaded the first time it is asked for, into mlip_models/ of the
+# installed package. --mlip-dir puts them somewhere else by setting PERGAMONN_MLIP_DIR in the
+# environment itself, so it is set by every activation without touching a shell profile.
+if [ -n "$MLIP_DIR" ]; then
+  MLIP_DIR="$(eval echo "$MLIP_DIR")"                      # ~ expands
+  case "$MLIP_DIR" in /*) ;; *) MLIP_DIR="$(pwd)/$MLIP_DIR" ;; esac
+  run mkdir -p "$MLIP_DIR"
+  # env config vars is a conda command; mamba passes it through, older mamba may not
+  VARS_TOOL="$C"; command -v conda >/dev/null 2>&1 && VARS_TOOL=conda
+  if ! run $VARS_TOOL env config vars set -n "$NAME" "PERGAMONN_MLIP_DIR=$MLIP_DIR"; then
+    echo "@ WARNING: could not set PERGAMONN_MLIP_DIR in the environment."
+    echo "           Put this in your shell profile instead:"
+    echo "             export PERGAMONN_MLIP_DIR=$MLIP_DIR"
+  fi
+fi
+
 # --- check --------------------------------------------------------------------------------
 [ "$DRY" = 1 ] && { echo "(dry run: nothing installed)"; exit 0; }
 echo
@@ -130,7 +159,7 @@ $C run -n "$NAME" python - <<'PY'
 import importlib
 ok = True
 for mod in ('openmm', 'openmmforcefields', 'openff.toolkit', 'openff.nagl_models', 'rdkit',
-            'torch', 'aimnet', 'pergamonn_mm', 'pergamonn_protein_tools', 'pergamonn_mlip'):
+            'torch', 'aimnet', 'pergamonn.mm', 'pergamonn.protein_tools', 'pergamonn.mlip'):
     try:
         importlib.import_module(mod)
     except Exception as err:                                   # noqa: BLE001
@@ -162,5 +191,34 @@ distributed for current versions only as pip wheels (pip install "openmm[hip6]" 
 replace the conda OpenMM; do that only if you know you need it.
 TXT
 fi
+# --- the model folder, and the tests if they were asked for -------------------------------
+echo
+if [ -n "$MLIP_DIR" ]; then
+  echo "model files  : $MLIP_DIR  (PERGAMONN_MLIP_DIR, set in the environment)"
+  echo "               activate the environment again for it to take effect"
+else
+  echo "model files  : mlip_models/ inside the installed package; each one is downloaded the"
+  echo "               first time it is asked for (about 660 MB for every model the tests use)."
+  echo "               Cannot write there, or want them elsewhere? Reinstall with"
+  echo "                 bash install.sh --mlip-dir DIR"
+  echo "               or set PERGAMONN_MLIP_DIR yourself."
+fi
+
+if [ "$TESTS" != none ]; then
+  echo
+  if [ "$TESTS" = quick ]; then
+    echo "running the quick test suites (units, batching) ..."
+    set +e; $C run -n "$NAME" pergamonn --test units batching --clean; status=$?; set -e
+  else
+    echo "running every test suite (this takes around half an hour and downloads the models) ..."
+    set +e; $C run -n "$NAME" pergamonn --test --clean; status=$?; set -e
+  fi
+  if [ $status -ne 0 ]; then
+    echo
+    echo "@ WARNING: the tests reported a failure (exit code $status). The environment is"
+    echo "           installed and usable; the suite logs say what failed."
+  fi
+fi
+
 echo
 echo "done: mamba activate $NAME (or conda activate $NAME), then pergamonn --test --quick"
