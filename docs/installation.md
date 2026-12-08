@@ -1,7 +1,8 @@
 # Installation
 
 PergamoNN is installed in one conda environment that holds every dependency, with PergamoNN
-itself installed in editable mode as the `pergamonn` command.
+itself copied into that environment as the `pergamonn` command. The folder it was installed
+from can then be deleted: nothing a run needs is left behind in it.
 
 ## Requirements
 
@@ -36,6 +37,17 @@ mamba env remove -n pergamonn
 mamba env create -f environment.yml
 ```
 
+`bash install.sh` does the same and adds the GPU packages that fit the machine. Its options
+that matter here:
+
+| option | effect |
+|---|---|
+| `--mlip-dir DIR` | keep the model files in `DIR` (see [Model files](#model-files)) |
+| `--test` | run the quick suites (`units`, `batching`) when it is done: a few seconds, no downloads |
+| `--test-all` | run every suite instead: around half an hour, and it downloads every model |
+
+A test failure warns; it does not undo the installation.
+
 `environment.yml` installs from conda-forge:
 
 | group | packages |
@@ -61,45 +73,77 @@ described in this documentation and the test suites do not need them.
 
 ## The `pergamonn` command
 
-`pip install -e .` (run by `environment.yml`) installs the package from `pyproject.toml`.
+`pip install .` (run by `environment.yml`) installs the package from `pyproject.toml`.
 
-- It provides the command `pergamonn`, the same as `python pergamonn.py`.
-- The packages it installs are `pergamonn_mlip`, `pergamonn_opt_tools`, `pergamonn_lcse` and
-    `pergamonn_utilities`.
-- *Editable* means the code, `mlip_models/registry.yaml` and the downloaded model files stay
-    in the PergamoNN folder. Changes to the code take effect without reinstalling.
+- It provides the command `pergamonn`, the same as `python -m pergamonn`.
+- Everything lands in one folder, `site-packages/pergamonn/`: the subpackages (`mlip`,
+    `opt_tools`, `lcse`, `binding`, `mm`, `protein_tools`, `utilities`), the command line
+    (`cli.py`), the model registry (`mlip_models/registry.yaml`) and the test suites with
+    their input molecules (`test/`).
+- A *copy* install, so the folder you installed from is no longer needed. The other side of
+    that: a change to the code only takes effect after installing again.
 
 To install into an existing environment instead:
+
+```bash
+pip install /path/to/pergamonn
+```
+
+Working **on** PergamoNN rather than with it? Install it editable instead, and the code,
+the registry and the model files all stay in your clone, where a change takes effect at once:
 
 ```bash
 pip install -e /path/to/pergamonn
 ```
 
 The scientific dependencies are deliberately not listed in `pyproject.toml`, so pip never
-replaces the conda builds of PyTorch, RDKit or OpenBabel.
+replaces the conda builds of PyTorch, RDKit or OpenMM.
 
 ## Model files
 
-Model files are **not** part of the repository.
+Model files are **not** part of the repository and not part of the installed package: only
+`mlip_models/registry.yaml` is installed, and each model is downloaded the first time it is
+asked for (about 660 MB for every model the test suites use).
 
-- The first run that uses a model downloads its files into `mlip_models/<family>/`
-    (`mlip_models/aimnet2/`, `mlip_models/mace/`).
-- Each file is checked against the sha256 checksum (and size) in `mlip_models/registry.yaml`.
-- A file that does not match is never used. The run stops with an error; delete the file and
-    it is downloaded again.
+A model file is looked for in these folders, in this order, and the first copy found is used:
 
-To keep the model files somewhere else, for example on a shared disk:
+1. `$PERGAMONN_MLIP_DIR`, if it is set
+2. `mlip_models/` inside the installed package
+
+A file that no folder has is downloaded — to `$PERGAMONN_MLIP_DIR` when it is set, otherwise
+into the installed package. Because both folders are searched, a model an administrator put
+in the installation is used by everyone, while a user who sets the variable still gets their
+own downloads.
+
+Each file is checked against the sha256 checksum and size in the registry. A file that does
+not match is never used: the run stops and names the file and the folder it came from, so a
+model someone deliberately installed is never silently replaced. Remove it and it is
+downloaded again.
+
+To keep the model files somewhere else — a shared disk, or an installation you cannot write
+to — give the folder at install time:
+
+```bash
+bash install.sh --mlip-dir /shared/mlip_models
+```
+
+That sets `PERGAMONN_MLIP_DIR` in the environment itself, so every `conda activate` has it
+without touching a shell profile (`conda env config vars unset PERGAMONN_MLIP_DIR -n
+pergamonn` undoes it). Setting the variable by hand works just as well:
 
 ```bash
 export PERGAMONN_MLIP_DIR=/shared/mlip_models
 ```
 
-The folder in use is printed as `model folder` in the settings block of every log. The
-download hosts are `storage.googleapis.com` (AIMNet2), `github.com` and
-`raw.githubusercontent.com` (AIMNet2-CPCM, MACE).
+If a download has nowhere to go — the usual case being an installation owned by somebody
+else — the run stops and says so, naming the variable to set.
+
+Every log records which folder each model's files actually came from, so a result can be
+traced to the weights that produced it. The download hosts are `storage.googleapis.com`
+(AIMNet2), `github.com` and `raw.githubusercontent.com` (AIMNet2-CPCM, MACE).
 
 To download everything in advance, run the model test suite once: `pergamonn --test
-mlip_models`.
+mlip_models`, or install with `bash install.sh --test-all`.
 
 ## OpenEye (optional)
 
@@ -120,7 +164,14 @@ Everything else uses RDKit.
 ## Check the installation
 
 ```bash
-pergamonn --test --quick      # every test suite without the slow tests
+pergamonn --test units batching   # a few seconds, no model downloads
+pergamonn --test --quick          # every suite without the slow tests
 ```
+
+`pergamonn --test` runs the suites where they are installed and writes the results there, so
+it needs write access to `site-packages/pergamonn/test/`. In an installation owned by someone
+else, clone the repository and run the suites from there instead — the repository holds the
+inputs and the results of a run on the developer's machine, which is also what to compare
+against by eye.
 
 See [Tests](tests.md).

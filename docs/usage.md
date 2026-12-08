@@ -17,7 +17,7 @@ pergamonn --calc <type> --config <settings.yaml>
 | `--test [SUITE ...]` | run the test suites instead of a calculation ([Tests](tests.md)) |
 | `-h`, `--help` | help; `pergamonn --test --help` prints the help of the tests |
 
-`python pergamonn.py ...` in the package folder works the same way as `pergamonn ...`.
+`python -m pergamonn ...` in the package folder works the same way as `pergamonn ...`.
 
 > **Note.** These five types and `--test` are what `--calc` accepts; anything else stops with
 > an error naming them. The calculation types that are planned but not implemented
@@ -262,12 +262,12 @@ t['environment']['cpu']           # the machine it ran on
 
 There is no setting to switch this on: the timers cost a few microseconds per call and are
 always in place. The parts themselves are named in one place,
-`pergamonn_utilities/benchmark.py`:
+`pergamonn/utilities/benchmark.py`:
 
 ```python
 PARTS = {
-    'common': [('model load', 'pergamonn_mlip.engrad:load_engrad_fn'), ...],
-    'binding': [('MM minimization', 'pergamonn_mm.complex_min:ComplexMinimizer.minimize'), ...],
+    'common': [('model load', 'pergamonn.mlip.engrad:load_engrad_fn'), ...],
+    'binding': [('MM minimization', 'pergamonn.mm.complex_min:ComplexMinimizer.minimize'), ...],
 }
 ```
 
@@ -311,10 +311,10 @@ once.
 Each calculation is a class that takes a YAML path or a dictionary:
 
 ```python
-from pergamonn_opt_tools.calc_instantaneous import calc_instantaneous
-from pergamonn_opt_tools.calc_optimization import calc_optimization
-from pergamonn_opt_tools.calc_pes import calc_pes
-from pergamonn_lcse.calc_lcse import calc_lcse
+from pergamonn.opt_tools.calc_instantaneous import calc_instantaneous
+from pergamonn.opt_tools.calc_optimization import calc_optimization
+from pergamonn.opt_tools.calc_pes import calc_pes
+from pergamonn.lcse.calc_lcse import calc_lcse
 
 results = calc_instantaneous(config_dict={'in_sdf': 'water.sdf', 'do_qbc': True}).run()
 ```

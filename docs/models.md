@@ -163,8 +163,11 @@ Notes:
 
 ## Model files, downloads and checksums
 
-- **Where the files are.** Files are kept in `mlip_models/<family>/`, or in
-    `$PERGAMONN_MLIP_DIR` if set.
+- **Where the files are.** A file is looked for in `$PERGAMONN_MLIP_DIR` first when that is
+    set, then in `mlip_models/<family>/` of the installed package; the first copy found is
+    used, and a missing one is downloaded to the first of those folders. Every log records
+    which folder each model came from. See
+    [Installation: model files](installation.md#model-files).
 - **Download on first use.** A missing file is downloaded from the URL in the registry.
 - **Checksums.** Every file is checked once per run against its sha256 (and size). A
     mismatch is an error, and the file is never used.
@@ -228,7 +231,7 @@ Every model has the same interface:
 
 ```python
 import torch
-from pergamonn_mlip.engrad import load_engrad_fn
+from pergamonn.mlip.engrad import load_engrad_fn
 
 fn = load_engrad_fn('aimnet2-2025', 'cpu')     # or 'aimnet2-2025:0', 'b973c_cpcm', 'mace-off24', 'ani2x'
 E, F, q = fn(coord, numbers, charge)           # mult=... for open-shell models
@@ -246,8 +249,8 @@ E, F, q = fn(coord, numbers, charge)           # mult=... for open-shell models
 
 Other parts of the API:
 
-- `pergamonn_mlip.engrad.EnGradASE` wraps any model as an ASE calculator.
-- `pergamonn_mlip.registry` resolves names (`resolve`, `describe`, `n_members`) and manages
+- `pergamonn.mlip.engrad.EnGradASE` wraps any model as an ASE calculator.
+- `pergamonn.mlip.registry` resolves names (`resolve`, `describe`, `n_members`) and manages
     the files (`ensure_files`).
 
 ## Adding a model
@@ -259,4 +262,4 @@ A new model of an existing engine needs only a registry entry, with:
 - optionally `aliases`, `elements`, `charged: false`, `open_shell: true` and `license: ASL`.
 
 The `label` is used in the result keys (`E_<label>_gas_hartrees`). A new kind of model needs a
-wrapper with the interface above in `pergamonn_mlip/` (as `engrad_mace.py` for MACE).
+wrapper with the interface above in `pergamonn/mlip/` (as `engrad_mace.py` for MACE).

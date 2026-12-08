@@ -273,7 +273,7 @@ Beside the arrays:
 The plots can be redrawn from the results file:
 
 ```bash
-python pergamonn_utilities/plot_pes.py torsion_scan/pergamonn_pes_results.pkl \
+python pergamonn/utilities/plot_pes.py torsion_scan/pergamonn_pes_results.pkl \
        [--outdir plots] [--emax 30] [--cmap turbo]
 ```
 

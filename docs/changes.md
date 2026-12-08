@@ -10,7 +10,7 @@ What is new or different in this version of PergamoNN compared with the original
 - **Tests.** `pergamonn --test` runs the test suites, with `--quick`, `--clean` and
     `--no-ase`.
 - **Renamed calculation type.** `--calc strain` is now `--calc lcse`, and the package
-    `pergamonn_strain` is now `pergamonn_lcse`. `--calc strain` stops with a message pointing
+    `pergamonn_strain` is now `pergamonn.lcse`. `--calc strain` stops with a message pointing
     to `lcse`.
 - **Settings are checked first.** Settings are validated before any model is loaded.
 
@@ -76,7 +76,7 @@ What is new or different in this version of PergamoNN compared with the original
     log has an `ENVIRONMENT` section (machine, CPU, memory, python, torch devices, package
     versions) and ends with a `TIMINGS` table of the parts of the run; both are also kept in
     the results file under `timings`. The parts are named in one list,
-    `pergamonn_utilities/benchmark.py`, and timed by wrapping those functions at run start,
+    `pergamonn/utilities/benchmark.py`, and timed by wrapping those functions at run start,
     so no calculation code contains a timer.
 - **Nothing is dropped.** Every input molecule and every PES grid point is kept in the
     outputs, with its error if it failed.
