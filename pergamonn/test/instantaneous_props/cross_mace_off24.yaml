@@ -1,0 +1,42 @@
+# PERGAMONN --calc instant test: the reference run of the mace-torch cross-check
+# Model: mace-off24 (MACE-OFF24 medium, wB97M-D3(BJ), ASL licence)
+# Input: every *.sdf of input_files/ -- water.sdf and ethanol.sdf
+# results per molecule: E_mace_off24_gas_hartrees
+#
+# cross_check_models.py compares these energies with the same model file evaluated through
+# mace-torch's own MACECalculator on an ASE Atoms object, outside PergamoNN: same file, same
+# coordinates, float64 on the CPU. MACE total energies include the fitted atomic reference
+# energies, so the two numbers are only comparable because both come from the same model.
+#
+# Run from this folder:
+#   python ../../cli.py --calc instant --config cross_mace_off24.yaml
+# then:
+#   python cross_check_models.py --tests cross_mace_off24
+
+# --- input ---
+# every *.sdf of the input folder is computed (one results block per file); default: the same
+# (no in_sdf given, so water.sdf and ethanol.sdf are both used)
+
+# --- model ---
+# NNP family: aimnet (every model of mlip_models/registry.yaml) or ani (ANI-2x); default aimnet
+model: aimnet  # this test: the registry family (MACE models live in the same registry)
+# model (mlip_models/registry.yaml; files downloaded on first use); default aimnet2-2025
+model_name: mace-off24  # this test: MACE-OFF24 medium, cross-checked against mace-torch
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU, so the reference runs on the same device
+
+# --- what to compute ---
+# gas-phase energy / potential with the gas model; default True
+Egas: True  # this test: the gas-phase energy is what is compared
+# CPCM (implicit solvent) energy / potential with the CPCM model; default False
+Esol: False  # this test: MACE-OFF24 is a gas-phase model
+# QBC: also compute with each of the 4 members of the gas ensemble; default False
+do_qbc: False  # this test: MACE-OFF24 is a single model, not an ensemble
+
+# --- output ---
+# results file, written in the output folder; default pergamonn_instantaneous_results.pkl
+pickle_out: cross_mace_off24.pkl  # this test: named after the test
+# log of the run, written in the output folder; default: none (printed to the terminal)
+logfile: cross_mace_off24.log  # this test: named after the test
+# replace an existing results pickle instead of merging into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

@@ -1,0 +1,54 @@
+# PERGAMONN --calc binding test: prepared pockets, scored directly (extract_pocket: False)
+#
+# Input (input_files/ next to this YAML), named as the numbered inputs of this route must be named
+# (<base>_protein_<n>.pdb + <base>_ligand_<n>.sdf, one base per folder):
+#   tyk2_protein_1.pdb + tyk2_ligand_1.sdf   pocket conformation 1 with its pose ejm_31 (32 atoms)
+#   tyk2_protein_2.pdb + tyk2_ligand_2.sdf   pocket conformation 2 with its pose ejm_42 (35 atoms)
+# Both pockets are the tyk2 pocket as it comes out of an earlier MM minimization and extraction:
+# 142 residues, 2368 atoms, chain '1', gaps between the fragments, backbone already capped with
+# hydrogens, no cofactor, no crystal waters. They are two conformations of the same pocket (up to
+# 1.3 A apart), each with its own pose, so the results of both end up under one key:
+#   results -> 'tyk2' -> 'ejm_31' / 'ejm_42', with 'conformation' 1 and 2.
+# Every HIS of these pockets is named HIS; PERGAMONN reads the real state from the ring
+# hydrogens (four HIE, two HID, and HIS 18 is HIP), which is where the +5 below comes from.
+#
+# What this route skips: extract_pocket: False implies perform_mm_min: False, so STEP 0 (pocket
+# selection), STEP 1 (the OpenMM minimization) and STEP 2 (pocket extraction) are all skipped and
+# the run starts at STEP 3 (the bound conformation) with the inputs taken as they are. No OpenMM
+# is used, so the MM keys (protein_ff, ligand_ff, charge_methods, implicit, mm_restrain,
+# mm_nsteps, mm_device, keep_water) are not read; neither are the pocket keys (rcut,
+# pocket_extend, pocket_fill_gap) or pocket_residues. The charge of the pocket cannot come from a
+# force field any more, which is the one thing that has to be given: protein_charge.
+#
+# Every other setting is left at its default on purpose, so this test is the default route of a
+# prepared pocket. The defaults that matter here (see docs/binding.md and docs/yaml_reference.md):
+#   model: aimnet, model_name: aimnet2-2025, ensemble: True   the gas model for E(PL), E(P), E(L)
+#   device: cpu, batchsize_atoms: automatic                   (CPCM model: always b973c_cpcm)
+#   gas_d3_range: full, gas_smoothing_fraction: 0.0, gas_lr_coulomb: simple   long-range terms
+#   opt_in_pocket: False, engine: batched, rotor_source: rdkit   the ligand is minimized with its
+#                                                                torsions held, the pocket frozen
+#   fmax_conformer: 0.03, frms_conformer: 0.015, max_iter: 500, opt_steps: 50, restrain_tol_deg: 0.01
+#   only_inter: False                                        all four energy terms are computed
+#   cofactor_residue_no / cofactor_residue_name / cofactor_charge: None   no cofactor in these pockets
+#
+# Run from this folder:
+#   python ../../cli.py --calc binding --config score_default.yaml
+# or the whole suite: bash test_score.sh
+
+# ---- the route: the input PDB is the pocket ----------------------------------------------------
+extract_pocket: False        # False: the input PDB is the pocket already, so nothing is cut out,
+                             #   and perform_mm_min is taken as False as well. default: True (the
+                             #   full MM + extraction route, which test/binding covers)
+protein_charge: 5            # charge of the protein residues of the pocket. REQUIRED here, no
+                             #   default: without the MM step there is no force field to take it
+                             #   from. +5 for these pockets: 11 LYS + 8 ARG - 8 ASP - 7 GLU, plus
+                             #   HIS 18, which carries both HD1 and HE2 and so is HIP. PERGAMONN
+                             #   reads the same states from the side chains as a cross-check and
+                             #   warns if the sum disagrees with this value
+
+# ---- output -----------------------------------------------------------------------------------
+logfile: score_default.log   # log of the run, in the output folder. default: none (printed to the terminal)
+pickle_out: score_default.pkl   # results pickle, in the output folder.
+                             #   default: pergamonn_binding_results.pkl; named after the test
+overwrite_pickle: True       # replace the pickle instead of merging into it. default: False;
+                             #   True so that a rerun does not keep the results of the previous one

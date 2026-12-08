@@ -1,0 +1,25 @@
+# PERGAMONN --calc instant test: open-shell molecules from an SDF, with aimnet2-nse
+# Model: aimnet2-nse (AIMNet2-NSE). Two models in the registry use the spin multiplicity,
+#   aimnet2-nse and mace-omol-0; this suite uses aimnet2-nse, which is 4 x 9 MB rather than 422
+# results per molecule: E_aimnet2_nse_gas_hartrees, atomic_charges_*, charge, multiplicity
+# check_results.py: every molecule computed, no errors
+#
+# radicals.sdf holds three molecules and the INPUTS table shows where each multiplicity came
+# from: ethanol (nothing to read, a singlet), a methyl radical (a doublet from its M  RAD
+# line) and O-O with a radical on each oxygen (a triplet from its M  RAD lines, reported as
+# an assumption because two radical electrons could also be an open-shell singlet).
+#
+# Run from this folder:
+#   python ../../cli.py --calc instant --config nse_sdf.yaml
+model: aimnet             # NNP family: aimnet or ani; default aimnet
+model_name: aimnet2-nse   # default aimnet2-2025; this test: the open-shell model
+device: 'cpu'             # cpu, gpu, cuda or cuda:N; default cpu
+ensemble: True            # gas model: the ensemble mean; default True
+egas: True                # gas-phase energies; default True
+esol: False               # CPCM energies; default False -- and there is no open-shell CPCM
+                          # model, so an open-shell run is a gas-phase run
+compute_solvation: False  # needs egas and esol; default False
+do_qbc: False             # also every ensemble member; default False
+logfile: nse_sdf.log
+pickle_out: nse_sdf.pkl
+overwrite_pickle: True

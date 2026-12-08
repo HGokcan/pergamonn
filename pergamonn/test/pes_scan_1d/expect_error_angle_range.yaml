@@ -1,0 +1,51 @@
+# PERGAMONN --calc pes test: angle grid beyond 180 deg: must stop with "@ ERROR" before any model runs
+#
+# Run from this folder:
+#   python ../../cli.py --calc pes --config expect_error_angle_range.yaml
+
+# --- input ---
+# input molecules: SDF file(s) (comma-separate several files); default: every *.sdf of the input folder
+in_sdf: hexafluoroacetone.sdf  # this test: hexafluoroacetone (10 atoms, neutral)
+
+# --- model ---
+# NNP family: aimnet (every model of mlip_models/registry.yaml) or ani (ANI-2x); default aimnet
+model: aimnet  # this test: AIMNet2
+# model (mlip_models/registry.yaml; files downloaded on first use): aimnet2-2025, b973c,
+# wb97m, aimnet2-nse, aimnet2-pd (CPCM, THF), mace-off24, mace-omol-0; with a gas model
+# the CPCM model is b973c_cpcm (water); default aimnet2-2025
+model_name: aimnet2-2025  # this test: aimnet2-2025, its member 0 (ensemble: False, model_no: 0)
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU (runs on a laptop)
+
+# --- what to compute ---
+# gas-phase energy / potential with the gas model; default True
+Egas: True  # this test: any valid potential
+# gas model: True = the ensemble (mean of its 4 members), False = the single member
+# model_no; default True
+ensemble: False  # this test: one member, not the ensemble
+# member of the gas ensemble used when ensemble is False (0-3); default 0
+model_no: 0  # this test: member 0 of aimnet2-2025
+# QBC: also compute with each of the 4 members of the gas ensemble; E_std = std of
+# their energies; default False
+do_qbc: False  # this test: no QBC
+
+# --- optimization ---
+# restrained angle(s), 0-based atom indices [[i,j,k], ...]; no default
+restrain_angle: [[6,7,8]]  # this test: O6=C7-C8: the carbonyl O-C-C angle
+
+# --- scan grid and starts ---
+# first grid value (deg or A), one number or one per coordinate; no default
+scan_min_val: 90  # this test: valid ...
+# last grid value (deg or A), included when min + n*step reaches it; no default
+scan_max_val: 210  # this test: ... but 195 and 210 deg are not angles
+# grid spacing (deg or A); a dihedral range of 360 deg is one periodic circle; no default
+scan_step: 15  # this test: any valid step
+
+# --- output ---
+# results file, written in the output folder; default pergamonn_<calc>_results.pkl
+pickle_out: expect_error_angle_range.pkl  # this test: named after the test
+# output folder for the results pickle, the log and the structures; default: the folder you run from
+# log of the run, written in the output folder; default: none (printed to the terminal)
+logfile: expect_error_angle_range.log  # this test: named after the test
+# True: replace the results pickle of an earlier run; False: merge into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

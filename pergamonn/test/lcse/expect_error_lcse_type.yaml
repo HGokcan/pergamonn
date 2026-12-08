@@ -1,0 +1,63 @@
+# PERGAMONN --calc lcse test: EXPECTED ERROR: unknown lcse_type
+# Model: AIMNet2 CPCM ensemble (b973c_cpcm_ens_f.jpt), always
+# results: {<input stem>: {<ligand>: {lcse_local_hartrees/kcal, [lcse_global_hartrees/kcal],
+#   bound, local_min, [global_min], properties, [errors]}}}
+# Structures (in the output folder): <stem>_lcse_bound.sdf, _lcse_local_min.sdf, [_lcse_global_min.sdf]
+#
+# The runner counts this test as PASS when pergamonn stops with "@ ERROR" (exit code 1).
+#
+# What the code does (pergamonn/lcse/calc_lcse.py):
+#   bound      the input pose, all rotatable heavy-atom torsions held at their input values
+#              (bonds, angles and hydrogen torsions relax), fmax_2 / frms_2 = 0.0003 / 0.0002 eV/A
+#   local      unrestrained minimization of the bound structure (same convergence)
+#   global     conformer search per unique ligand (canonical isomeric SMILES), conformers with
+#              other bonds or stereochemistry discarded, local minima of the bound poses added,
+#              then the two-stage protocol (stage 1 to 0.003 eV/A, early removal > 10 kcal/mol,
+#              keep 5 kcal/mol; stage 2 to 0.0003 eV/A, early removal > 3 kcal/mol)
+#   always the AIMNet2 CPCM ensemble; nothing is dropped (failures stay in the results with errors)
+#
+# Settings these tests leave at their defaults (can be added to the YAML):
+#   conformer_rms: 0.3              -> RMS (A, heavy atoms) below which two conformers are duplicates
+#   fmax_1 / frms_1: 0.003 / 0.002, pre_fmax_1 / pre_frms_1: 0.01 / 0.005, pre_emax_1: 10,
+#   emax_1: 5, max_iter_1: 100      -> stage 1 (eV/A, kcal/mol, x opt_steps steps)
+#   fmax_2 / frms_2: 0.0003 / 0.0002, pre_fmax_2 / pre_frms_2: 0.001 / 0.005, pre_emax_2: 3,
+#   emax_2: 2, max_iter_2: 200      -> stage 2, also used for the bound and local structures
+#   opt_steps: 50                   -> FIRE steps per progress line
+#   restrain_tol_deg: 0.01          -> largest allowed deviation of the held torsions
+#   batchsize_atoms: automatic      -> atoms per model call (CPU: 1024 x RAM in GB)
+#
+# Paths: the inputs come from in_path/in_dir (default: input_files next to this YAML);
+# every output -- the results pickle, the log and the structures -- goes into
+# out_path/out_dir (default: the stem of this YAML next to it).
+# Run from this folder:
+#   python ../../cli.py --calc lcse --config expect_error_lcse_type.yaml
+
+# --- input ---
+# ligands in their bound poses, hydrogens explicit (comma-separate several files); no default
+in_sdf: lig_test.sdf  # this test: lig_test.sdf: 4 bound ligands (two NTM poses of the same ligand, 5RP sugar phosphate with 2 stereocentres, 0HN), from the original strain test
+
+# --- model ---
+# NNP family; LCSE always uses AIMNet2 CPCM (other models / gas-phase keys give a
+# warning and are ignored); default aimnet
+model: aimnet  # this test: AIMNet2
+# CPCM model: b973c = the AIMNet2-CPCM ensemble b973c_cpcm (mlip_models/registry.yaml), the
+# only CPCM model; default b973c
+model_name: b973c  # this test: the B97-3c CPCM ensemble b973c_cpcm_ens_f.jpt
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU (runs on a laptop)
+
+# --- LCSE type ---
+# global: bound - global minimum (conformer search; the local LCSE is also
+# reported); local: bound - local minimum of the bound pose (no conformers,
+# the LCSE used for binding energies); default global
+lcse_type: fast  # this test: not local or global: must stop with "@ ERROR"
+# maximum number of conformers generated per unique ligand (lcse_type: global only); default 1000
+nconf_max: 50  # this test: 50, a small number since this is a test (the default is 1000); not used by this lcse_type
+
+# --- output ---
+# results file, written in the output folder; default pergamonn_lcse_results.pkl
+pickle_out: expect_error_lcse_type.pkl  # this test: named after the test
+# log of the run, written in the output folder; default: none (printed to the terminal)
+logfile: expect_error_lcse_type.log  # this test: named after the test
+# replace an existing results pickle instead of merging into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

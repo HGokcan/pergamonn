@@ -1,0 +1,49 @@
+# PERGAMONN --calc instant test: the reference run of the aimnetcentral cross-check
+# Model: aimnet2-2025:0 (member 0, .pt, run by the aimnet package)
+# Input: every *.sdf of input_files/ -- water.sdf and ethanol.sdf
+# results per molecule: E_aimnet2_2025_gas_0_hartrees, atomic_charges_aimnet2_2025_gas_0
+#
+# cross_check_models.py compares these energies with the same model evaluated through
+# aimnetcentral's own AIMNet2Calculator, outside PergamoNN: same file, same coordinates, same
+# long-range settings. It also checks that the long-range settings matter, by evaluating the
+# reference a second time with aimnet's own defaults (D3 cut off at 15 A) and showing that it
+# no longer agrees. So this YAML leaves gas_d3_range / gas_smoothing_fraction / gas_lr_coulomb
+# at their defaults: the whole D3 sum, no taper, Coulomb over every pair.
+#
+# Run from this folder:
+#   python ../../cli.py --calc instant --config cross_aimnet2_2025_m0.yaml
+# then:
+#   python cross_check_models.py --tests cross_aimnet2_2025_m0
+
+# --- input ---
+# every *.sdf of the input folder is computed (one results block per file); default: the same
+# (no in_sdf given, so water.sdf and ethanol.sdf are both used)
+
+# --- model ---
+# NNP family: aimnet (every model of mlip_models/registry.yaml) or ani (ANI-2x); default aimnet
+model: aimnet  # this test: AIMNet2
+# model (mlip_models/registry.yaml; files downloaded on first use); default aimnet2-2025
+model_name: aimnet2-2025  # this test: the 2025 B97-3c model, whose member 0 is cross-checked
+# gas model: True = the ensemble (mean of its 4 members), False = the single member model_no;
+# default True
+ensemble: False  # this test: one member, so the reference is one file and not a mean
+# member of the gas ensemble used when ensemble is False (0-3); default 0
+model_no: 0  # this test: member 0
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU, so the reference runs on the same device
+
+# --- what to compute ---
+# gas-phase energy / potential with the gas model; default True
+Egas: True  # this test: the gas-phase energy is what is compared
+# CPCM (implicit solvent) energy / potential with the CPCM model; default False
+Esol: False  # this test: no CPCM energy (aimnetcentral is cross-checked in the gas phase)
+# QBC: also compute with each of the 4 members of the gas ensemble; default False
+do_qbc: False  # this test: one member only
+
+# --- output ---
+# results file, written in the output folder; default pergamonn_instantaneous_results.pkl
+pickle_out: cross_aimnet2_2025_m0.pkl  # this test: named after the test
+# log of the run, written in the output folder; default: none (printed to the terminal)
+logfile: cross_aimnet2_2025_m0.log  # this test: named after the test
+# replace an existing results pickle instead of merging into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

@@ -1,0 +1,65 @@
+# PERGAMONN --calc pes test: 1D bond scan with mace-off24 (batched optimizer, the only PES engine)
+# Model: mace-off24 (MACE-OFF24 medium (neutral molecules only); ASL licence: the run log shows the licence warning)
+# results: results: {mace_off24_gas: {E_hartrees, dE_kcal, Converged, restraint_max_dev_A, ...}}
+# check_results.py: every point converged, bond within 1e-4 A of the grid value
+#
+# Run from this folder:
+#   python ../../cli.py --calc pes --config bond_1D_mace_off24.yaml
+
+# --- input ---
+# input molecules: SDF file(s) (comma-separate several files); default: every *.sdf of the input folder
+in_sdf: hexafluoroacetone.sdf  # this test: hexafluoroacetone (10 atoms, neutral)
+
+# --- model ---
+# NNP family: aimnet (every model of mlip_models/registry.yaml) or ani (ANI-2x); default aimnet
+model: aimnet  # this test: AIMNet2
+# model (mlip_models/registry.yaml; files downloaded on first use): aimnet2-2025, b973c,
+# wb97m, aimnet2-nse, aimnet2-pd (CPCM, THF), mace-off24, mace-omol-0; with a gas model
+# the CPCM model is b973c_cpcm (water); default aimnet2-2025
+model_name: mace-off24  # this test: MACE-OFF24 medium (neutral molecules only)
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU (runs on a laptop)
+
+# --- what to compute ---
+# gas-phase energy / potential with the gas model; default True
+Egas: True  # this test: gas-phase potential (MACE models are gas-phase)
+# CPCM (implicit solvent) energy / potential with the CPCM model; default False
+Esol: False  # this test: no CPCM potential
+# gas model: True = the ensemble (mean of its 4 members), False = the single member
+# model_no; default True
+ensemble: True  # this test: a single model: ensemble must stay True
+# QBC: also compute with each of the 4 members of the gas ensemble; E_std = std of
+# their energies; default False
+do_qbc: False  # this test: no QBC (single model)
+
+# --- optimization ---
+# restrained bond(s), 0-based atom indices [[i,j], ...]; give one of restrain_bond /
+# restrain_angle / restrain_dih; none of them with restrain: True = all rotatable
+# heavy-atom torsions; no default
+restrain_bond: [[7,8]]  # this test: C7-C8: the carbonyl C - CF3 bond
+# convergence: largest force on any atom, eV/A; default 0.003
+fmax: 0.003  # this test: the default, written out
+
+# --- scan grid and starts ---
+# first grid value (deg or A), one number or one per coordinate; no default
+scan_min_val: 1.4  # this test: 1.4 A ...
+# last grid value (deg or A), included when min + n*step reaches it; no default
+scan_max_val: 1.7  # this test: ... to 1.7 A, around the equilibrium C-C
+# grid spacing (deg or A); a dihedral range of 360 deg is one periodic circle; no default
+scan_step: 0.05  # this test: 0.05 A -> 7 points
+# starting structures: independent (every point from the input), relaxed (outward from
+# the point nearest the input, each from an optimized neighbour) or lowest
+# (independent, then sweeps outward from the lowest point); default lowest
+pes_start: relaxed  # this test: outward from the point nearest the input: smooth for a bond
+# pre-optimization of every start built from the input: mmff (MMFF94 with the scan
+# coordinates held, then the NNP) or none; default mmff
+pes_preopt: mmff  # this test: MMFF94 pre-optimization (the default)
+
+# --- output ---
+# results file, written in the output folder; default pergamonn_<calc>_results.pkl
+pickle_out: bond_1D_mace_off24.pkl  # this test: named after the test
+# output folder for the results pickle, the log and the structures; default: the folder you run from
+# log of the run, written in the output folder; default: none (printed to the terminal)
+logfile: bond_1D_mace_off24.log  # this test: named after the test
+# True: replace the results pickle of an earlier run; False: merge into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one

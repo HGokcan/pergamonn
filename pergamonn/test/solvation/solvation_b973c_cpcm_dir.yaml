@@ -1,0 +1,46 @@
+# PERGAMONN --calc instant test: electronic solvation energy E(CPCM) - E(gas), every SDF file of a folder
+# Models: gas b973c (mean of its 4 .pt members), CPCM b973c_cpcm (AIMNet2-CPCM ensemble, water);
+#   both B97-3c, so E_solvation compares two models of the same level of theory
+# results per molecule: E_b973c_cpcm_hartrees, E_b973c_gas_hartrees, atomic_charges_*,
+#   E_solvation_hartrees / E_solvation_kcal (negative = stabilised by the solvent)
+# check_results.py: E_solvation = E(CPCM) - E(gas) and < 0 for water and ethanol
+#
+# Run from this folder:
+#   python ../../cli.py --calc instant --config solvation_b973c_cpcm_dir.yaml
+
+# --- input ---
+# input folder: every *.sdf file in it is computed (one results block per file); default: every *.sdf of the input folder
+
+# --- model ---
+# NNP family: aimnet (every model of mlip_models/registry.yaml) or ani (ANI-2x); default aimnet
+model: aimnet  # this test: AIMNet2
+# model (mlip_models/registry.yaml; files downloaded on first use): aimnet2-2025, b973c,
+# wb97m, aimnet2-nse, aimnet2-pd (CPCM, THF), mace-off24, mace-omol-0; with a gas model
+# the CPCM model is b973c_cpcm (water); default aimnet2-2025
+model_name: b973c  # this test: the 2024 B97-3c gas model, same level as the CPCM model
+# cpu, gpu, cuda or cuda:N; default cpu
+device: 'cpu'  # this test: CPU (runs on a laptop)
+
+# --- what to compute ---
+# gas-phase energy / potential with the gas model; default True
+Egas: True  # this test: gas energy (switched on by compute_solvation anyway)
+# CPCM (implicit solvent) energy / potential with the CPCM model; default False
+Esol: True  # this test: CPCM energy (switched on by compute_solvation anyway)
+# gas model: True = the ensemble (mean of its 4 members), False = the single member
+# model_no; default True
+ensemble: True  # this test: the gas ensemble; the CPCM model is always its ensemble
+# QBC: also compute with each of the 4 members of the gas ensemble; E_std = std of
+# their energies; default False
+do_qbc: False  # this test: no QBC
+# E_solvation = E(CPCM) - E(gas), electronic energies, not a free energy
+# (switches Egas and Esol on); default False
+compute_solvation: True  # this test: E_solvation = E(CPCM) - E(gas)
+
+# --- output ---
+# results file, written in the output folder; default pergamonn_<calc>_results.pkl
+pickle_out: solvation_b973c_cpcm_dir.pkl  # this test: named after the test
+# output folder for the results pickle, the log and the structures; default: the folder you run from
+# log of the run, written in the output folder; default: none (printed to the terminal)
+logfile: solvation_b973c_cpcm_dir.log  # this test: named after the test
+# True: replace the results pickle of an earlier run; False: merge into it; default False
+overwrite_pickle: True  # this test: every run replaces the results of the previous one
