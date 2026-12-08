@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/pergamonn_logo.png" alt="PergamoNN" width="900">
+  <img src="pergamonn_logo.png" alt="PergamoNN" width="900">
 </p>
 
 > [!WARNING]
@@ -55,7 +55,7 @@ calculation:
     same calculation can be repeated at a different level of theory, or on a different engine
     (AIMNet2, MACE, ANI-2x), for comparison
 
-See [Running PergamoNN](docs/usage.md) and the [YAML reference](docs/yaml_reference.md) for
+See [Running PergamoNN](usage.md) and the [YAML reference](yaml_reference.md) for
 every key.
 
 Models (all selected by name in the YAML; files are downloaded and checked on first use):
@@ -77,17 +77,18 @@ spin multiplicity) and the licences.
 
 ## Contents
 
-- [Installation](docs/installation.md): environment, the `pergamonn` command, model files, OpenEye
-- [Running PergamoNN](docs/usage.md): command line, YAML files, paths, devices, logs, warnings and errors
-- [Models](docs/models.md): the model registry, ensembles and members, QBC, CPCM, checks, licences, citations
-- [Single points (`--calc instant`)](docs/instant.md)
-- [Optimization (`--calc opt`)](docs/opt.md)
-- [PES scans (`--calc pes`)](docs/pes.md)
-- [Ligand strain (`--calc lcse`)](docs/lcse.md)
-- [Binding energy proxy (`--calc binding`)](docs/binding.md)
-- [Tests (`pergamonn --test`)](docs/tests.md)
-- [YAML reference](yaml_docs/reference.md): every key of every calculation type
-- [Changes from the original code](docs/changes.md)
+- [Installation](installation.md): environment, the `pergamonn` command, model files, OpenEye
+- [Running PergamoNN](usage.md): command line, YAML files, paths, devices, logs, warnings and errors
+- [Input files](inputs.md): SDF, XYZ, SMILES and PDB, and where charge and multiplicity come from
+- [Models](models.md): the model registry, ensembles and members, QBC, CPCM, checks, licences, citations
+- [Single points (`--calc instant`)](instant.md)
+- [Optimization (`--calc opt`)](opt.md)
+- [PES scans (`--calc pes`)](pes.md)
+- [Ligand strain (`--calc lcse`)](lcse.md)
+- [Binding energy proxy (`--calc binding`)](binding.md)
+- [Tests (`pergamonn --test`)](tests.md)
+- [YAML reference](yaml_reference.md): every key of every calculation type
+- [Changes from the original code](changes.md)
 
 ## Citation
 
@@ -107,8 +108,8 @@ BibTeX:
 }
 ```
 
-GitHub also shows a "Cite this repository" button generated from [`CITATION.cff`](CITATION.cff).
+GitHub also shows a "Cite this repository" button generated from [`CITATION.cff`](https://github.com/HGokcan/pergamonn/blob/main/CITATION.cff).
 
 ## License
 
-PergamoNN is released under the [MIT License](LICENSE).
+PergamoNN is released under the [MIT License](https://github.com/HGokcan/pergamonn/blob/main/LICENSE).

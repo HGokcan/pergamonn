@@ -20,7 +20,7 @@ molecules together in one batch.
 A 1D scan of a CF₃ rotation in hexafluoroacetone, every 10°:
 
 ```yaml
-in_sdf: hexafluoroacetone.sdf
+in_mol: hexafluoroacetone.sdf
 model_name: aimnet2-2025
 ensemble: False
 model_no: 0
@@ -37,7 +37,7 @@ logfile: torsion_scan.log
 A bond scan with a MACE model:
 
 ```yaml
-in_sdf: hexafluoroacetone.sdf
+in_mol: hexafluoroacetone.sdf
 model_name: mace-off24
 restrain_bond: [[7, 8]]
 scan_min_val: 1.4

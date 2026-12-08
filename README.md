@@ -27,12 +27,12 @@ padded batches and evaluates them at once, on the CPU or a CUDA GPU.
 
 | `--calc` | what it computes | page |
 |---|---|---|
-| `instant` | single-point (instantaneous) properties: gas-phase energy, implicit-solvent (CPCM) energy, electronic solvation energy E(CPCM) − E(gas), query-by-committee (QBC) uncertainty, atomic charges, forces | [Single points](instant.md) |
-| `opt` | geometry optimization: local (full) minimization, or restrained optimization with dihedrals, angles or bonds held at their input values (selected, or all rotatable torsions) | [Optimization](opt.md) |
-| `pes` | relaxed potential energy surface scans of 1 or 2 dihedrals, angles or bonds, with three start strategies, MMFF pre-optimization and plots | [PES scans](pes.md) |
-| `lcse` | ligand conformational strain energy: bound pose against its local minimum, or against the global minimum of a conformer search (RDKit or OpenEye OMEGA) | [LCSE](lcse.md) |
-| `binding` | binding energy proxy of protein-ligand pairs: MM minimization, the pocket, the bound ligand, then E_interaction + E_desolvation + E_conformation | [Binding](binding.md) |
-| `--test` | the test suites of the package, with an HTML dashboard of all runs | [Tests](tests.md) |
+| `instant` | single-point (instantaneous) properties: gas-phase energy, implicit-solvent (CPCM) energy, electronic solvation energy E(CPCM) − E(gas), query-by-committee (QBC) uncertainty, atomic charges, forces | [Single points](docs/instant.md) |
+| `opt` | geometry optimization: local (full) minimization, or restrained optimization with dihedrals, angles or bonds held at their input values (selected, or all rotatable torsions) | [Optimization](docs/opt.md) |
+| `pes` | relaxed potential energy surface scans of 1 or 2 dihedrals, angles or bonds, with three start strategies, MMFF pre-optimization and plots | [PES scans](docs/pes.md) |
+| `lcse` | ligand conformational strain energy: bound pose against its local minimum, or against the global minimum of a conformer search (RDKit or OpenEye OMEGA) | [LCSE](docs/lcse.md) |
+| `binding` | binding energy proxy of protein-ligand pairs: MM minimization, the pocket, the bound ligand, then E_interaction + E_desolvation + E_conformation | [Binding](docs/binding.md) |
+| `--test` | the test suites of the package, with an HTML dashboard of all runs | [Tests](docs/tests.md) |
 
 The table lists the five calculation types, but what it can compute is not limited to these. Each type
 is steered by its YAML settings, and a handful of keys turn one type into a different kind of
@@ -72,13 +72,14 @@ Models (all selected by name in the YAML; files are downloaded and checked on fi
 | `mace-omol-0` | MACE-OMOL-0 extra-large, ωB97M-V | gas | charge and spin; ASL licence |
 | ANI-2x (`model: ani`) | ANI-2x, ωB97X/6-31G(d) | gas | H C N O F S Cl |
 
-See [Models](models.md) for the details, the checks every model applies (elements, charge,
+See [Models](docs/models.md) for the details, the checks every model applies (elements, charge,
 spin multiplicity) and the licences.
 
 ## Contents
 
 - [Installation](docs/installation.md): environment, the `pergamonn` command, model files, OpenEye
 - [Running PergamoNN](docs/usage.md): command line, YAML files, paths, devices, logs, warnings and errors
+- [Input files](docs/inputs.md): SDF, XYZ, SMILES and PDB, and where charge and multiplicity come from
 - [Models](docs/models.md): the model registry, ensembles and members, QBC, CPCM, checks, licences, citations
 - [Single points (`--calc instant`)](docs/instant.md)
 - [Optimization (`--calc opt`)](docs/opt.md)
@@ -86,7 +87,7 @@ spin multiplicity) and the licences.
 - [Ligand strain (`--calc lcse`)](docs/lcse.md)
 - [Binding energy proxy (`--calc binding`)](docs/binding.md)
 - [Tests (`pergamonn --test`)](docs/tests.md)
-- [YAML reference](yaml_docs/reference.md): every key of every calculation type
+- [YAML reference](docs/yaml_reference.md): every key of every calculation type
 - [Changes from the original code](docs/changes.md)
 
 ## Citation

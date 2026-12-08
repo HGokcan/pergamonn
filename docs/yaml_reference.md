@@ -7,11 +7,13 @@ log and ignored. Explanations are on the page of each calculation type.
 
 | key | type | default | meaning |
 |---|---|---|---|
-| `inp_path` | path | folder of the config YAML | base folder of the inputs |
-| `inp_dir` | path | `input_files` | input folder inside `inp_path` |
+| `in_path` | path | folder of the config YAML | base folder of the inputs |
+| `in_dir` | path | `input_files` | input folder inside `in_path` |
 | `out_path` | path | folder of the config YAML | base folder of the outputs |
 | `out_dir` | path | stem of the config YAML | output folder inside `out_path`; every output goes straight into it |
-| `in_sdf` | file(s) | every `*.sdf` of the input folder | input SDF file(s) of the input folder, comma separated or a YAML list |
+| `in_mol` | file(s) | every `*.sdf` of the input folder | input file(s) of the input folder, comma separated or a YAML list; SDF, XYZ or SMILES ([Input files](inputs.md)). `in_sdf` is the old name and still works |
+| `charge` | int or map | from each molecule | XYZ input only: the charge of every molecule, or a mapping of file name to charge; given together with `mult`. Reported and ignored for SDF and SMILES, which state their own ([Input files](inputs.md)) |
+| `in_charges` | file | none | XYZ input only: a YAML mapping each input file to its charge and multiplicity, `acetate.xyz: {charge: -1, mult: 1}`; when given, `charge` and `mult` are ignored |
 | `logfile` | file | none (terminal) | log file, in the output folder |
 | `pickle_out` | file | per type (below) | results pickle, in the output folder |
 | `overwrite_pickle` | bool | `False` | rewrite the results pickle instead of merging into it |
@@ -43,7 +45,7 @@ own and ignore them. The defaults need not be given
 | `do_qbc` | bool | `False` | the 4 gas members and their standard deviation |
 | `compute_solvation` | bool | `False` | E(CPCM) − E(gas) |
 | `write_forces` | bool | `False` | forces and fmax in the results |
-| `mult` (`multiplicity`) | int ≥ 1 | from each molecule | spin multiplicity of every molecule |
+| `mult` (`multiplicity`) | int ≥ 1 or map | from each molecule | spin multiplicity: for SDF, the molecules whose file states none; for XYZ, every molecule or a mapping of file name to value, given together with `charge` ([Input files](inputs.md)) |
 
 ## `--calc opt`
 
@@ -75,7 +77,7 @@ own and ignore them. The defaults need not be given
 | `ase_optimizer` | `lbfgs` / `bfgs` | `lbfgs` | `engine: ase`: the ASE optimizer |
 | `keep_aselogs` | bool | `False` | keep the ASE optimizer logs |
 | `check_structures` | bool | `True` | flag structures with broken or new bonds |
-| `mult` (`multiplicity`) | int ≥ 1 | from each molecule | spin multiplicity of every molecule |
+| `mult` (`multiplicity`) | int ≥ 1 or map | from each molecule | spin multiplicity: for SDF, the molecules whose file states none; for XYZ, every molecule or a mapping of file name to value, given together with `charge` ([Input files](inputs.md)) |
 
 ## `--calc pes`
 
@@ -144,7 +146,7 @@ with `opt_in_pocket: True`.
 | key | type | default | meaning |
 |---|---|---|---|
 | (the input folder) | | `input_files` | its `<name>_protein.pdb` + `<name>_ligands.sdf` [+ `<name>_cofactor.sdf`] pairs are used when no file is named |
-| `protein_pdb`, `in_sdf`, `cofactor_sdf` | files | — | one pair |
+| `protein_pdb`, `in_mol`, `cofactor_sdf` | files | — | one pair |
 | `pairs` | list | — | `[[protein.pdb, ligands.sdf(, cofactor.sdf)], ...]` |
 | `ensemble`, `model_no` | bool, int | `True`, `0` | gas model: the ensemble, or one member |
 | `rcut` | Å | `8.0` | pocket sphere: R = `rcut` + half the ligand-box diagonal |

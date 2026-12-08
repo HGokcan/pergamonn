@@ -36,7 +36,7 @@ binds. The cofactor, when there is one, is part of **P**.
 ## Example
 
 ```yaml
-inp_dir: pairs                # <name>_protein.pdb + <name>_ligands.sdf [+ <name>_cofactor.sdf]
+in_dir: pairs                # <name>_protein.pdb + <name>_ligands.sdf [+ <name>_cofactor.sdf]
 model_name: aimnet2-2025     # the gas model; CPCM is always b973c_cpcm (water)
 device: cpu                  # cpu | gpu | cuda:N
 rcut: 8.0                    # pocket: sphere radius = rcut + half the ligand(s) bounding box diagonal
@@ -62,10 +62,10 @@ Three ways to provide input files, in this order of precedence:
 | keys | what it reads |
 |---|---|
 | (nothing named) | every `<name>_protein.pdb` with its `<name>_ligands.sdf` (and `<name>_cofactor.sdf`, if present) in the input folder |
-| `protein_pdb` + `in_sdf` (+ `cofactor_sdf`) | one pair |
+| `protein_pdb` + `in_mol` (+ `cofactor_sdf`) | one pair |
 | `pairs` | a list: `[[protein.pdb, ligands.sdf]]`, or `[[protein.pdb, ligands.sdf, cofactor.sdf]]` |
 
-The files are taken from the input folder (`inp_path`/`inp_dir`, by default `input_files` next
+The files are taken from the input folder (`in_path`/`in_dir`, by default `input_files` next
 to the config YAML). The protein file names
 must be unique: they name the outputs, with a trailing `_protein` removed
 (`tyk2_protein.pdb` → `tyk2`).
@@ -206,7 +206,7 @@ warnings, because each of them would otherwise compare numbers that are not comp
 - a PDB that is not `<base>_protein_<n>.pdb` (`tyk2_protein.pdb`, say);
 - a protein without its `<base>_ligand_<n>.sdf`, or a ligand file without its protein.
 
-`protein_pdb` + `in_sdf` and `pairs` also work with `perform_mm_min: False` and are not held to
+`protein_pdb` + `in_mol` and `pairs` also work with `perform_mm_min: False` and are not held to
 that naming — there the input is explicit.
 
 ## How it is computed
@@ -332,7 +332,7 @@ MM step can run on the CPU while the NNP runs on a GPU.
 
 | key | meaning | default |
 |---|---|---|
-| `protein_pdb` + `in_sdf` + `cofactor_sdf` / `pairs`, `inp_path`, `inp_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)); with no file named, the pairs of the input folder are used | |
+| `protein_pdb` + `in_mol` + `cofactor_sdf` / `pairs`, `in_path`, `in_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)); with no file named, the pairs of the input folder are used | |
 | `pickle_out` | file name | `pergamonn_binding_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
 | `model` / `model_name` | `aimnet` / the **gas** model; CPCM is always `b973c_cpcm`. Both models should be at b97-3c level of theory. | `aimnet-b973c` / `aimnet2-2025 (default)` |

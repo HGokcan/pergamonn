@@ -34,7 +34,7 @@ shows up there.
 A minimal file needs only the input:
 
 ```yaml
-in_sdf: molecules.sdf
+in_mol: molecules.sdf
 ```
 
 Everything else has a default. The [YAML reference](yaml_reference.md) lists every key of
@@ -49,33 +49,23 @@ YAML details that matter here:
 
 ## Input molecules
 
-Molecules are read from SDF files: one or more molecules per file, with 3D coordinates and
-all hydrogens.
+Molecules are read from SDF, XYZ or SMILES files, and proteins (`--calc binding`) from PDB.
+**[Input files](inputs.md)** is the reference: which calculation reads which format, how the
+files are chosen, and where the charge and the spin multiplicity of every molecule come from.
 
 | key | meaning |
 |---|---|
-| (nothing given) | every `*.sdf` file of the input folder, in alphabetical order |
-| `in_sdf` | one file of the input folder, or several separated by commas: `in_sdf: a.sdf,b.sdf` (a YAML list also works) |
+| (nothing given) | every `*.sdf` of the input folder, in alphabetical order; if it holds no SDF, every `*.xyz`, then every `*.smi` |
+| `in_mol` | one file of the input folder, or several separated by commas: `in_mol: a.sdf,b.sdf` (a YAML list also works). `in_sdf` is the old name and still works |
+| `in_charges` | XYZ input only: a YAML of charge and multiplicity per file |
 
-The input folder is `inp_path`/`inp_dir`, by default `input_files` next to the config YAML
+The input folder is `in_path`/`in_dir`, by default `input_files` next to the config YAML
 ([Paths](#paths)).
 
-How the molecules are handled:
-
-- **Formal charges** come from the SDF (the `CHG` lines or the atom block).
-- **Spin multiplicity** comes from the SD property `multiplicity`, from the YAML key `mult`,
-    or from the radicals in the structure (see [Models](models.md#spin-multiplicity)).
-- **Molecule name.** Each molecule is identified by its title (the first line of its SDF
-    entry).
-
-    - An empty title becomes `mol_<index>`.
-    - Repeated titles get `_<index>` appended. Each renaming is reported in the log.
-
-- **Nothing is silently dropped.** Every molecule of the input appears in the outputs.
-
-    - A molecule that cannot be computed (unsupported element, wrong charge for the model,
-        impossible multiplicity, unreadable entry, failed optimization) keeps its place.
-    - Its results are `null` / `false`, and the reason is stored in an `error...` field.
+**Nothing is silently dropped.** Every molecule of the input appears in the outputs. One that
+cannot be computed — unsupported element, a charge the model will not take, an impossible
+multiplicity, an unreadable entry, a failed optimization — keeps its place, its results are
+`null` / `false`, and the reason is stored in an `error...` field.
 
 ## Paths
 
@@ -83,8 +73,8 @@ Four keys, the same in every calculation type, and nothing else decides a folder
 
 | key | what it is | default |
 |---|---|---|
-| `inp_path` | base folder of the inputs | the folder of the config YAML |
-| `inp_dir` | input folder inside `inp_path` | `input_files` |
+| `in_path` | base folder of the inputs | the folder of the config YAML |
+| `in_dir` | input folder inside `in_path` | `input_files` |
 | `out_path` | base folder of the outputs | the folder of the config YAML |
 | `out_dir` | output folder inside `out_path` | the stem of the config YAML |
 | `pickle_out`, `logfile` | names inside the output folder | a name per calculation type / no log file (printed to the terminal) |
@@ -95,9 +85,9 @@ read from `/xxx/yyy/zzz/input_files/` and everything is written to `/xxx/yyy/zzz
 | the YAML says | inputs | outputs |
 |---|---|---|
 | (nothing) | `/xxx/yyy/zzz/input_files/` | `/xxx/yyy/zzz/my_calc/` |
-| `inp_dir: my_inputs` | `/xxx/yyy/zzz/my_inputs/` | `/xxx/yyy/zzz/my_calc/` |
-| `inp_path: /aaa/bbb/ccc` | `/aaa/bbb/ccc/input_files/` | `/xxx/yyy/zzz/my_calc/` |
-| `inp_path: /aaa/bbb/ccc` + `inp_dir: my_inputs` | `/aaa/bbb/ccc/my_inputs/` | `/xxx/yyy/zzz/my_calc/` |
+| `in_dir: my_inputs` | `/xxx/yyy/zzz/my_inputs/` | `/xxx/yyy/zzz/my_calc/` |
+| `in_path: /aaa/bbb/ccc` | `/aaa/bbb/ccc/input_files/` | `/xxx/yyy/zzz/my_calc/` |
+| `in_path: /aaa/bbb/ccc` + `in_dir: my_inputs` | `/aaa/bbb/ccc/my_inputs/` | `/xxx/yyy/zzz/my_calc/` |
 | `out_dir: my_outputs` | `/xxx/yyy/zzz/input_files/` | `/xxx/yyy/zzz/my_outputs/` |
 | `out_path: /aaa/bbb/ccc` | `/xxx/yyy/zzz/input_files/` | `/aaa/bbb/ccc/my_calc/` |
 | `out_path: /aaa/bbb/ccc` + `out_dir: my_outputs` | `/xxx/yyy/zzz/input_files/` | `/aaa/bbb/ccc/my_outputs/` |
@@ -106,18 +96,18 @@ read from `/xxx/yyy/zzz/input_files/` and everything is written to `/xxx/yyy/zzz
 scanned structures, the pocket PDBs, the plots and the ASE optimizer logs are all written
 straight into it. There is no folder inside it and no key to make one.
 
-**The input files.** Without `in_sdf` (or, for `--calc binding`, `protein_pdb` + `in_sdf` or
+**The input files.** Without `in_mol` (or, for `--calc binding`, `protein_pdb` + `in_mol` or
 `pairs`) every input of the input folder is used: each `*.sdf` of it, or for binding its
 `<name>_protein.pdb` + `<name>_ligands.sdf` pairs. A file named in the YAML is taken from the
-input folder, so `in_sdf: ethanol.sdf` means `<input folder>/ethanol.sdf`.
+input folder, so `in_mol: ethanol.sdf` means `<input folder>/ethanol.sdf`.
 
-A relative `inp_path` or `out_path` is taken from the folder of the config YAML; an absolute
-path, or an absolute `inp_dir` / `out_dir`, is used as it is, and `~` is accepted everywhere.
+A relative `in_path` or `out_path` is taken from the folder of the config YAML; an absolute
+path, or an absolute `in_dir` / `out_dir`, is used as it is, and `~` is accepted everywhere.
 The output folder is created as needed. Without a config file — the settings handed over as a
 dict from python — the current directory stands in for the YAML's folder and the calculation
 type for its stem.
 
-**The keys of the old scheme** — `parentdir`, `inpdir`, `savedir`, `min_dir`, `structures_dir` — are still read, with a warning: `parentdir` as `inp_path` and `out_path`, `inpdir` as `inp_dir`, `savedir` as `out_dir`. `min_dir` and `structures_dir` named a folder inside the output folder, which does not exist any more, so they are ignored.
+**The keys of the old scheme** — `parentdir`, `inpdir`, `savedir`, `min_dir`, `structures_dir` — are still read, with a warning: `parentdir` as `in_path` and `out_path`, `inpdir` as `in_dir`, `savedir` as `out_dir`. `min_dir` and `structures_dir` named a folder inside the output folder, which does not exist any more, so they are ignored.
 
 **The results file.** The results are written to `pickle_out` in the output folder as a pickle of plain
 python objects (dicts, lists, floats, strings, `None`), so it is read back without PergamoNN,
@@ -316,7 +306,7 @@ from pergamonn.opt_tools.calc_optimization import calc_optimization
 from pergamonn.opt_tools.calc_pes import calc_pes
 from pergamonn.lcse.calc_lcse import calc_lcse
 
-results = calc_instantaneous(config_dict={'in_sdf': 'water.sdf', 'do_qbc': True}).run()
+results = calc_instantaneous(config_dict={'in_mol': 'water.sdf', 'do_qbc': True}).run()
 ```
 
 `run()` returns the results that are written to the results pickle.

@@ -28,7 +28,7 @@ minutes on a laptop CPU.
 Gas-phase energies with the default model and the QBC uncertainty:
 
 ```yaml
-in_sdf: ethanol.sdf
+in_mol: ethanol.sdf
 model_name: aimnet2-2025
 do_qbc: True
 out_dir: qbc_run
@@ -38,7 +38,7 @@ logfile: qbc_run.log
 One member of the ωB97M-D3 model, on every SDF file of a folder:
 
 ```yaml
-inp_dir: input_files
+in_dir: input_files
 model_name: wb97m
 ensemble: False
 model_no: 0
@@ -48,7 +48,7 @@ out_dir: wb97m_m0
 Electronic solvation energy in water (B97-3c gas and B97-3c/CPCM, both ensembles):
 
 ```yaml
-inp_dir: input_files
+in_dir: input_files
 model_name: b973c
 compute_solvation: True
 out_dir: solvation
@@ -57,14 +57,14 @@ out_dir: solvation
 Open-shell molecules (radicals) with AIMNet2-NSE:
 
 ```yaml
-in_sdf: radicals.sdf          # multiplicity from the SD property 'multiplicity' or the radicals
+in_mol: radicals.sdf          # multiplicity from the SD property 'multiplicity' or the radicals
 model_name: aimnet2-nse
 ```
 
 Pd complexes in THF:
 
 ```yaml
-in_sdf: pd_complexes.sdf
+in_mol: pd_complexes.sdf
 model_name: aimnet2-pd        # a CPCM model: Esol only
 ```
 
@@ -85,8 +85,8 @@ and the test dashboard shows it as its own section of the suite. See [Tests](tes
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf` | input file(s) of the input folder ([Running PergamoNN](usage.md#input-molecules)) | every `*.sdf` of it |
-| `inp_path`, `inp_dir`, `out_path`, `out_dir`, `logfile` | paths ([Running PergamoNN](usage.md#paths)) | folder of the YAML, `input_files`, folder of the YAML, stem of the YAML, none |
+| `in_mol` | input file(s) of the input folder ([Input files](inputs.md)) | every `*.sdf` of it |
+| `in_path`, `in_dir`, `out_path`, `out_dir`, `logfile` | paths ([Running PergamoNN](usage.md#paths)) | folder of the YAML, `input_files`, folder of the YAML, stem of the YAML, none |
 | `pickle_out` | file name (in the output folder) | `pergamonn_instantaneous_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging into it | `False` |
 | `model` | `aimnet` (all registry models) or `ani` | `aimnet` |

@@ -117,10 +117,13 @@ Only the open-shell models use the spin multiplicity: `aimnet2-nse` and `mace-om
 every molecule it is taken from the first of:
 
 1. the SD property `multiplicity` of the molecule (also `mult` or `spin_multiplicity`);
-2. the YAML key `mult`, one value for every molecule;
-3. the radical electrons in the structure (`M  RAD` lines) + 1.
+2. an `M  RAD` line: the radical electrons in the structure + 1;
+3. the YAML key `mult`, one value for every molecule;
+4. 1.
 
-So a closed-shell molecule without any of these is a singlet. For molecules with
+So the file decides whenever it says anything, and `mult` applies only to the molecules whose
+file states neither form. A closed-shell molecule with none of these is a singlet. For XYZ and
+SMILES input the sources are different again — see [Input files](inputs.md). For molecules with
 multiplicity > 1 the results get a `multiplicity` field. LCSE refuses radicals: the CPCM model
 is closed-shell.
 

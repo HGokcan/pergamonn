@@ -24,7 +24,7 @@ never used here.
 ## Example
 
 ```yaml
-in_sdf: ligands.sdf
+in_mol: ligands.sdf
 model_name: b973c            # the AIMNet2 CPCM ensemble (water)
 lcse_type: global
 conformer_engine: rdkit
@@ -108,7 +108,7 @@ These defaults are the two-stage protocol of the original LCSE work.
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf`, `inp_path`, `inp_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)) | |
+| `in_mol`, `in_path`, `in_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)) | |
 | `pickle_out` | file name | `pergamonn_lcse_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
 | `keep_conformers` | also write all stage-2 conformers | `False` |

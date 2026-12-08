@@ -31,7 +31,7 @@ indices are used for every molecule of the run. Conventions are those of ASE:
 Local optimization of every SDF file of a folder with one AIMNet2 member:
 
 ```yaml
-inp_dir: input_files
+in_dir: input_files
 model_name: aimnet2-2025
 ensemble: False
 model_no: 0
@@ -42,7 +42,7 @@ logfile: local_opt.log
 The C1–O2 bond of ethanol held at its input length:
 
 ```yaml
-in_sdf: ethanol.sdf
+in_mol: ethanol.sdf
 restrain: True
 restrain_bond: [[1, 2]]
 out_dir: bond_restrained
@@ -51,7 +51,7 @@ out_dir: bond_restrained
 All rotatable torsions held, in implicit water, with the ASE engine:
 
 ```yaml
-in_sdf: ligands.sdf
+in_mol: ligands.sdf
 Egas: False
 Esol: True                   # the AIMNet2 CPCM model
 restrain: True               # no restrain_* key: all rotatable heavy-atom torsions
@@ -155,7 +155,7 @@ calculator and ASE LBFGS to the same `fmax`, which has to reach the same minimum
 
 | key | meaning | default |
 |---|---|---|
-| `in_sdf`, `inp_path`, `inp_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)) | |
+| `in_mol`, `in_path`, `in_dir`, `out_path`, `out_dir`, `logfile` | input and paths ([Running PergamoNN](usage.md#paths)) | |
 | `pickle_out` | file name | `pergamonn_optimization_results.pkl` |
 | `overwrite_pickle` | rewrite the results pickle instead of merging | `False` |
 | `model`, `model_name`, `ensemble`, `model_no`, `do_qbc`, `Egas`, `Esol` | the potential (above) | `aimnet`, `aimnet2-2025`, `True`, `0`, `False`, `True`, `False` |
