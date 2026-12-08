@@ -34,6 +34,30 @@ padded batches and evaluates them at once, on the CPU or a CUDA GPU.
 | `binding` | binding energy proxy of protein-ligand pairs: MM minimization, the pocket, the bound ligand, then E_interaction + E_desolvation + E_conformation | [Binding](binding.md) |
 | `--test` | the test suites of the package, with an HTML dashboard of all runs | [Tests](tests.md) |
 
+The table lists the five calculation types, but what it can compute is not limited to these. Each type
+is steered by its YAML settings, and a handful of keys turn one type into a different kind of
+calculation:
+
+- **electronic solvation energy** — `compute_solvation: True` in `--calc instant` runs the
+    gas model and its CPCM counterpart on the same geometries and reports
+    E(CPCM) − E(gas) per molecule
+- **query-by-committee uncertainty** — `do_qbc: True` evaluates every member of an ensemble
+    model and reports the spread, so a molecule the model is unsure about can be spotted
+    without a reference calculation
+- **open-shell molecules** — `model_name: aimnet2-nse` with `mult` (from the input file, an
+    SD property or the YAML) computes radicals and other spin states; `mace-omol-0` takes
+    charge and spin too
+- **scoring a prepared pocket** — `extract_pocket: False` in `--calc binding` starts from a
+    pocket that is already extracted, capped and minimized, so a pose is scored without
+    redoing the MM steps
+- **organometallics and non-aqueous solvent** — `aimnet2-pd` for Pd complexes in THF
+- **picking the model per run** — every type accepts any model the registry knows, so the
+    same calculation can be repeated at a different level of theory, or on a different engine
+    (AIMNet2, MACE, ANI-2x), for comparison
+
+See [Running PergamoNN](docs/usage.md) and the [YAML reference](docs/yaml_reference.md) for
+every key.
+
 Models (all selected by name in the YAML; files are downloaded and checked on first use):
 
 | model | method | phase | notes |
