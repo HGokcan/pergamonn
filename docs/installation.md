@@ -4,11 +4,15 @@ PergamoNN is installed in one conda environment that holds every dependency, wit
 itself copied into that environment as the `pergamonn` command. The folder it was installed
 from can then be deleted: nothing a run needs is left behind in it.
 
+`bash install.sh` is the way to install it. It builds the environment and adds the GPU
+packages for the machine it is run on, which `environment.yml` cannot do on its own.
+
 ## Requirements
 
 - A conda distribution. Miniforge with `mamba` is recommended; `conda` works the same way.
 - Linux or macOS. On Apple silicon (M1 and later) use a native **arm64** conda (Miniforge
-    arm64); see the check below.
+    arm64); see the check below. On Windows, use WSL2 and install inside Ubuntu — native
+    Windows is not supported, and `install.sh` says so if it is started in a Windows shell.
 - About 1 GB of disk space for the model files. They are downloaded on first use, and
     MACE-OMOL-0 alone is 422 MB.
 - Optional: a CUDA GPU, and an OpenEye licence (see below).
@@ -19,9 +23,58 @@ On Apple silicon, check that the conda Python is native:
 python -c "import platform; print(platform.machine())"     # must print arm64
 ```
 
-## Create the environment
+## Install
 
-In the PergamoNN folder (the one with `environment.yml` and `pyproject.toml`):
+In the PergamoNN folder (the one with `environment.yml` and `install.sh`):
+
+```bash
+bash install.sh
+mamba activate pergamonn        # or: conda activate pergamonn
+pergamonn --help
+```
+
+What it does, in this order:
+
+1. Creates the `pergamonn` environment from `environment.yml`, or updates it if it already
+     exists, and installs PergamoNN into it.
+2. Adds the GPU packages that fit this machine: `ocl_icd_wrapper_apple` on macOS (PyTorch
+     uses MPS and needs nothing), CUDA builds of `openmm` and `pytorch` on Linux with an
+     NVIDIA driver, `ocl-icd-system` on Linux with ROCm. A conda environment file has no
+     per-machine sections, so this cannot live in `environment.yml`.
+3. Sets `PERGAMONN_MLIP_DIR` in the environment, if `--mlip-dir` was given.
+4. Checks the result: imports every package a run needs, prints the OpenMM and PyTorch
+     versions, tries each OpenMM platform on a one-particle system to see which really work,
+     reports whether CUDA or MPS is available, and looks for `antechamber`, `parmchk2` and
+     `sqm`.
+5. Runs the test suites, if `--test` or `--test-all` was given.
+
+Options:
+
+| option | effect |
+|---|---|
+| *(none)* | `--auto`: GPU support if a usable GPU is found, CPU otherwise |
+| `--gpu` | GPU support required: stop if no usable GPU is found |
+| `--cpu` | no GPU packages |
+| `--cuda N` | CUDA major version for the NVIDIA builds (default 12) |
+| `--mlip-dir DIR` | keep the model files in `DIR` (see [Model files](#model-files)) |
+| `--test` | run the quick suites (`units`, `batching`) when it is done: a few seconds, no downloads |
+| `--test-all` | run every suite instead: around half an hour, and it downloads every model |
+| `--name ENV` | environment name (default `pergamonn`) |
+| `--dry-run` | print the commands, change nothing |
+| `--help` | the same list |
+
+A test failure warns; it does not undo the installation. To start again from scratch:
+
+```bash
+mamba deactivate
+mamba env remove -n pergamonn
+bash install.sh
+```
+
+## Installing without install.sh
+
+Possible, and the environment is the same except for the GPU packages of step 2 above, which
+you then add by hand:
 
 ```bash
 mamba env create -f environment.yml          # or: conda env create -f environment.yml
@@ -29,32 +82,13 @@ mamba activate pergamonn
 pergamonn --help
 ```
 
-To start again from scratch:
-
-```bash
-mamba deactivate
-mamba env remove -n pergamonn
-mamba env create -f environment.yml
-```
-
-`bash install.sh` does the same and adds the GPU packages that fit the machine. Its options
-that matter here:
-
-| option | effect |
-|---|---|
-| `--mlip-dir DIR` | keep the model files in `DIR` (see [Model files](#model-files)) |
-| `--test` | run the quick suites (`units`, `batching`) when it is done: a few seconds, no downloads |
-| `--test-all` | run every suite instead: around half an hour, and it downloads every model |
-
-A test failure warns; it does not undo the installation.
-
 `environment.yml` installs from conda-forge:
 
 | group | packages |
 |---|---|
 | NNPs | `pytorch>=2.10`, `torchani` |
 | scientific stack | `numpy`, `scipy`, `pandas`, `scikit-learn`, `psutil`, `pyyaml`, `matplotlib`, `seaborn` |
-| chemistry | `ase`, `openbabel`, `rdkit`, `biopython`, `mdtraj`, `openeye-toolkits` |
+| chemistry | `ase`, `rdkit`, `biopython`, `mdtraj`, `openeye-toolkits` |
 | MM / MD | `openmm`, `openmm-torch`, `openmm-ml`, `openmmforcefields`, `openff-toolkit`, `parmed`, `ambertools` |
 | notebooks | `ipython`, `jupyterlab`, `nglview` |
 
@@ -65,7 +99,7 @@ It also installs from pip:
 | `aimnet` | runs the AIMNet2 `.pt` models (needs PyTorch ≥ 2.10) |
 | `mace-torch` | runs the MACE models (≥ 0.3.14 for MACE-OMOL-0) |
 | `molecule-slide-generator` | molecule grids |
-| `-e .` | PergamoNN itself, which provides the `pergamonn` command |
+| `.` | PergamoNN itself, which provides the `pergamonn` command |
 
 If the solve fails on your platform, comment out the heaviest or least portable packages
 first: `ambertools`, `openmm-ml`, `openmm-torch`, `openeye-toolkits`. The calculations
