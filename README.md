@@ -51,36 +51,6 @@ Models (all selected by name in the YAML; files are downloaded and checked on fi
 See [Models](models.md) for the details, the checks every model applies (elements, charge,
 spin multiplicity) and the licences.
 
-## Quick start
-
-```bash
-#
-#mamba env create -f environment.yml
-#mamba activate pergamonn
-bash install.sh #this should be installing depending on the machine (mac/linux)
-
-# check the installation
-pergamonn --test --quick
-```
-
-A first single-point calculation, `water.yaml`:
-
-```yaml
-in_sdf: water.sdf            # input molecules (SDF)
-model_name: aimnet2-2025     # the default gas-phase model
-do_qbc: True                 # also the 4 ensemble members and their spread
-savedir: water_out           # all outputs go here
-logfile: water.log
-```
-
-```bash
-pergamonn --calc instant --config water.yaml
-```
-
-The results are in `water_out/pergamonn_instantaneous_results.pkl`, in
-`water_out/water_result.sdf` (the input molecules with the results as SD properties) and in
-the log `water_out/water.log`.
-
 ## Contents
 
 - [Installation](docs/installation.md): environment, the `pergamonn` command, model files, OpenEye
