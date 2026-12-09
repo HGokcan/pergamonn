@@ -38,6 +38,21 @@ def test_suites():
 TEST_SUITES = test_suites()
 
 
+def mm_suites():
+    """The test suites that need the MM / MD packages: those whose runner sets CALC=binding."""
+    import glob
+    import re
+    out = []
+    for script in sorted(glob.glob(os.path.join(TEST_DIR, '*', 'test_*.sh'))):
+        try:
+            with open(script) as fh:
+                if re.search(r'(?m)^CALC=binding\b', fh.read()):
+                    out.append(os.path.basename(os.path.dirname(script)))
+        except OSError:
+            pass
+    return out
+
+
 # --- the device of the test YAMLs -----------------------------------------------------------
 # --gpu / --cpu rewrite the device of every test YAML in place, because a test's outputs go
 # beside its config file: a modified copy somewhere else would move every output with it.
@@ -313,6 +328,18 @@ def main():
         if bad:
             print(f'@ ERROR: unknown test suite(s) {" ".join(bad)}; suites: {" ".join(TEST_SUITES)}')
             sys.exit(2)
+        # A suite named by hand that this installation cannot run is an error, not a skip: a
+        # whole run skips those suites instead (test/run_all_tests.sh), but somebody who asked
+        # for one of them by name is owed the reason.
+        named_mm = [x for x in suites if x in mm_suites()]
+        if named_mm:
+            from pergamonn.utilities.environment import missing_mm, mm_missing_text
+            gone = missing_mm()
+            if gone:
+                what = ('the test suites ' if len(named_mm) > 1 else 'the test suite ') + \
+                       ', '.join(repr(x) for x in named_mm)
+                print('@ ERROR: ' + mm_missing_text(gone, what=what))
+                sys.exit(2)
         if args.gpu and args.cpu:
             print('@ ERROR: --gpu and --cpu cannot both be given')
             sys.exit(2)
@@ -351,6 +378,13 @@ def main():
         ############################################################
         '''
 
+        # before the import: a basic installation has no MM / MD packages, and the reason
+        # belongs on the screen before a log file is opened or a model is loaded
+        from pergamonn.utilities.environment import missing_mm, mm_missing_text
+        gone = missing_mm()
+        if gone:
+            print('@ ERROR: ' + mm_missing_text(gone))
+            sys.exit(1)
         from pergamonn.binding.calc_binding import calc_binding
         calc_binding(config=args.config, logfile=args.logfile).run()
 
