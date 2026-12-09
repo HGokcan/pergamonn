@@ -42,7 +42,8 @@ What it does, in this order:
      NVIDIA driver, `ocl-icd-system` on Linux with ROCm. A conda environment file has no
      per-machine sections, so this cannot live in `environment.yml`.
 3. Installs the OpenEye toolkits, if `--openeye` was given, and sets `PERGAMONN_MLIP_DIR`,
-     if `--mlip-dir` was given.
+     if `--mlip-dir` was given. With `--basic` it installs no MM / MD packages, and skips the
+     OpenCL shims, which exist only to give OpenMM a GPU platform.
 4. Checks the result: imports every package a run needs, prints the OpenMM and PyTorch
      versions, tries each OpenMM platform on a one-particle system to see which really work,
      reports whether CUDA or MPS is available, and looks for `antechamber`, `parmchk2` and
@@ -57,6 +58,7 @@ Options:
 | `--gpu` | GPU support required: stop if no usable GPU is found |
 | `--cpu` | no GPU packages |
 | `--cuda N` | CUDA major version for the NVIDIA builds (default 12) |
+| `--basic` | leave out the MM / MD packages: no `--calc binding`, a much smaller install (see [A basic installation](#a-basic-installation)) |
 | `--openeye` | also install the OpenEye toolkits, from the `openeye` channel (see [OpenEye](#openeye-optional)) |
 | `--mlip-dir DIR` | keep the model files in `DIR` (see [Model files](#model-files)) |
 | `--test` | run the quick suites (`units`, `batching`) when it is done: a few seconds, no downloads |
@@ -102,9 +104,42 @@ It also installs from pip:
 | `.` | PergamoNN itself, which provides the `pergamonn` command |
 
 Every package is imported by PergamoNN or by its test suites; nothing is installed for
-convenience. If the solve fails on your platform, the least portable one is `ambertools`, and
-only `--calc binding` uses it — for GAFF atom types, and for AM1-BCC charges when NAGL fails,
-which `charge_methods: ['nagl']` skips.
+convenience. The MM / MD group is the heaviest part of the solve and the least portable, and
+only `--calc binding` needs it — so if the solve is slow or fails, `--basic` is the answer
+rather than commenting out one package.
+
+## A basic installation
+
+```bash
+bash install.sh --basic
+```
+
+installs everything except the MM / MD group — `openmm`, `openmmforcefields`,
+`openff-toolkit`, `openff-nagl`, `openff-nagl-models` and `ambertools`. That group is the
+block between the two `--- MM / MD ---` markers in `environment.yml`; `--basic` installs from a
+temporary copy with those lines cut out, and never modifies `environment.yml` itself, so
+`conda env create -f environment.yml` by hand still gives you the full environment.
+
+What a basic installation can do:
+
+| | |
+|---|---|
+| `--calc instant`, `--calc opt`, `--calc pes`, `--calc lcse` | work normally |
+| `--calc binding` | stops before it starts, naming the packages that are missing and the command that adds them |
+| `pergamonn --test` | the `binding`, `mm_pocket` and `score` suites are reported `SKIP`; the other 15 run, and the exit code is 0 |
+| `pergamonn --test binding` (named) | an error, because you asked for a suite this installation cannot run |
+
+Nothing records that an installation was basic: whether `--calc binding` can run is decided by
+what is importable. So adding the packages later is the whole upgrade — no reinstall, no flag:
+
+```bash
+conda install -n pergamonn -c conda-forge openmm openmmforcefields openff-toolkit \
+      openff-nagl openff-nagl-models ambertools
+```
+
+and `--calc binding` with its three suites works on the next run. The same holds the other way:
+remove one of the six from a full environment and `--calc binding` stops, with that package
+named.
 
 ## The `pergamonn` command
 
