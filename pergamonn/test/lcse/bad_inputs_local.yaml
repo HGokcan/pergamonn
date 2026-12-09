@@ -52,6 +52,16 @@ device: 'cpu'  # this test: CPU (runs on a laptop)
 # reported); local: bound - local minimum of the bound pose (no conformers,
 # the LCSE used for binding energies); default global
 lcse_type: local  # this test: local LCSE: quick, the point is the error reporting
+# convergence of the bound structure and of its local minimum (lcse_type: local uses the
+# stage-2 values); defaults 0.0003 / 0.0002 eV/A, the values of the original LCSE work
+fmax_2: 0.003   # this test: the looser stage-1 values. The models evaluate forces in float32
+frms_2: 0.002   # on every device, and the residual of this one molecule optimized alone sits
+                # at 0.0003-0.0005 eV/A on a CUDA GPU: the default threshold is below the
+                # noise floor there, so it never converges and the ligand is reported as an
+                # error. The same ligand in lig_test.sdf converges, batched with three others
+                # and padded to 23 atoms instead of 15 - the same chemistry, a different
+                # summation order. This test checks the error reporting of bad inputs, not the
+                # tolerances, so it asks only for a convergence it can reach on any device.
 # maximum number of conformers generated per unique ligand (lcse_type: global only); default 1000
 nconf_max: 50  # this test: 50, a small number since this is a test (the default is 1000); not used by this lcse_type
 
