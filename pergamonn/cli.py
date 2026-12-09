@@ -345,22 +345,29 @@ def main():
        sys.exit(-1)    
     
     if(args.calc=='binding'):
+        '''
+        ############################################################
+        BINDING ENERGY PROXY CALCULATIONS
+        ############################################################
+        '''
+
         from pergamonn.binding.calc_binding import calc_binding
         calc_binding(config=args.config, logfile=args.logfile).run()
 
     elif(args.calc=='lcse'):
-        # ligand conformational strain energy (pergamonn.lcse)
+        '''
+        ############################################################
+        CONFORMATIONAL STRAIN IN SOLUTION
+        ############################################################
+        '''
+
         from pergamonn.lcse.calc_lcse import calc_lcse
         calc_lcse(config=args.config, logfile=args.logfile).run()
-
-    elif(args.calc=='strain'):
-        print('@ ERROR: --calc strain is now --calc lcse (ligand conformational strain energy)')
-        sys.exit(1)
         
     elif(args.calc=='opt'):
         '''
         ############################################################
-        EXTRACT SUBSTRUCTURES
+        OPTIMIZATIONS
         ############################################################
         '''   
         from pergamonn.opt_tools.calc_optimization import calc_optimization
@@ -371,7 +378,7 @@ def main():
     elif(args.calc=='instant'):
         '''
         ############################################################
-        EXTRACT SUBSTRUCTURES
+        INSTANTANEOUS ENERGY CALCULATIONS
         ############################################################
         '''   
         from pergamonn.opt_tools.calc_instantaneous import calc_instantaneous
@@ -381,7 +388,7 @@ def main():
     elif(args.calc=='pes'):
         '''
         ############################################################
-        EXTRACT SUBSTRUCTURES
+        PES SCANS
         ############################################################
         '''   
         from pergamonn.opt_tools.calc_pes import calc_pes
