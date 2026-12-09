@@ -74,6 +74,20 @@ record() {            # status seconds item extra
 }
 
 suite_start() {
+  # A runner started by hand on an installation without the MM / MD packages: say why and
+  # stop. A whole run never gets here, run_all_tests.sh skips those suites before this point.
+  if [ "${CALC:-}" = binding ]; then
+    local gone
+    gone="$(env "PYTHONPATH=$PKG_PARENT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -c \
+      'from pergamonn.utilities.environment import missing_mm; print(" ".join(missing_mm()))' \
+      2>/dev/null)"
+    if [ -n "$gone" ]; then
+      env "PYTHONPATH=$PKG_PARENT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -c \
+        "from pergamonn.utilities.environment import missing_mm, mm_missing_text
+print('@ ERROR: ' + mm_missing_text(missing_mm(), what='this test suite'))"
+      exit 2
+    fi
+  fi
   : > "$LOG"
   : > "$SUMMARY_TSV"
   title "$SUITE_TITLE"
