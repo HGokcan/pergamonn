@@ -7,6 +7,11 @@
 #   bash install.sh --cpu           no GPU packages
 #   bash install.sh --test          run the quick test suites (units, batching) when it is done
 #   bash install.sh --test-all      run every test suite instead (~30 min, downloads the models)
+#   bash install.sh --basic         leave out the MM / MD packages (openmm, openmmforcefields,
+#                                   openff-*, ambertools): a much smaller and faster install
+#                                   that runs --calc instant / opt / pes / lcse. --calc binding
+#                                   then stops with a message naming the packages, and its test
+#                                   suites are skipped. Adding them later needs no reinstall
 #   bash install.sh --openeye       also install the OpenEye toolkits (openeye channel, needs a
 #                                   licence in OE_LICENSE): rotor_source / conformer_engine:
 #                                   openeye. Not in environment.yml, so an ordinary install
@@ -18,7 +23,7 @@
 # Runs on Linux and macOS. Windows: use WSL2 (Linux inside Windows); see the message the script
 # prints in a Windows shell.
 #   options: --name ENV (default pergamonn), --cuda N (CUDA major version, NVIDIA only),
-#            --openeye, --mlip-dir DIR, --test, --test-all,
+#            --basic, --openeye, --mlip-dir DIR, --test, --test-all,
 #            --dry-run (print the commands, change nothing)
 #
 # What --auto / --gpu add on top of environment.yml:
@@ -40,6 +45,7 @@ CUDA_MAJOR=
 DRY=0
 MLIP_DIR=
 OPENEYE=0                     # --openeye: add the OpenEye toolkits from the openeye channel
+BASIC=0                       # --basic: install without the MM / MD block of environment.yml
 TESTS=none                    # --test: units batching, --test-all: every suite
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -50,10 +56,11 @@ while [ $# -gt 0 ]; do
     --cuda) CUDA_MAJOR="$2"; shift ;;
     --mlip-dir) MLIP_DIR="$2"; shift ;;
     --openeye|--openeye-toolkits) OPENEYE=1 ;;
+    --basic) BASIC=1 ;;
     --test) TESTS=quick ;;
     --test-all) TESTS=all ;;
     --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,40p' "$0"; exit 0 ;;
     *) echo "@ ERROR: unknown option $1 (bash install.sh --help)"; exit 2 ;;
   esac
   shift
@@ -127,17 +134,34 @@ if [ "$GPU" = nvidia ]; then
 fi
 
 # --- environment from environment.yml -----------------------------------------------------
+# --basic installs from a copy with the MM / MD block cut out, between the markers in the file.
+# environment.yml itself is never touched: it stays the description of the full environment,
+# so conda env create -f environment.yml by hand still gives you everything.
+ENVFILE=environment.yml
+if [ "$BASIC" = 1 ]; then
+  ENVFILE="$(mktemp -t pergamonn-basic-XXXXXX.yml)"
+  trap 'rm -f "$ENVFILE"' EXIT
+  sed '/--- MM \/ MD begin ---/,/--- MM \/ MD end ---/d' environment.yml > "$ENVFILE"
+  cut=$(( $(grep -c '^  - ' environment.yml) - $(grep -c '^  - ' "$ENVFILE") ))
+  echo "basic install: $cut MM / MD package(s) left out ($ENVFILE)"
+fi
 if $C env list | awk '{print $1}' | grep -qx "$NAME"; then
-  run $C env update -n "$NAME" -f environment.yml
+  run $C env update -n "$NAME" -f "$ENVFILE"
 else
-  run $C env create -n "$NAME" -f environment.yml
+  run $C env create -n "$NAME" -f "$ENVFILE"
 fi
 
 # --- GPU packages -------------------------------------------------------------------------
+# ocl_icd_wrapper_apple and ocl-icd-system give OpenMM its OpenCL platform, so a basic
+# install needs neither; the NVIDIA line keeps the PyTorch build and drops openmm.
 case "$GPU" in
-  apple)  run $C install -y -n "$NAME" -c conda-forge ocl_icd_wrapper_apple ;;
-  nvidia) run $C install -y -n "$NAME" -c conda-forge "cuda-version=$CUDA_MAJOR" openmm "pytorch=*=cuda*" ;;
-  amd)    run $C install -y -n "$NAME" -c conda-forge ocl-icd-system ;;
+  apple)  [ "$BASIC" = 1 ] || run $C install -y -n "$NAME" -c conda-forge ocl_icd_wrapper_apple ;;
+  nvidia) if [ "$BASIC" = 1 ]; then
+            run $C install -y -n "$NAME" -c conda-forge "cuda-version=$CUDA_MAJOR" "pytorch=*=cuda*"
+          else
+            run $C install -y -n "$NAME" -c conda-forge "cuda-version=$CUDA_MAJOR" openmm "pytorch=*=cuda*"
+          fi ;;
+  amd)    [ "$BASIC" = 1 ] || run $C install -y -n "$NAME" -c conda-forge ocl-icd-system ;;
 esac
 
 # --- OpenEye (optional) --------------------------------------------------------------------
@@ -168,31 +192,42 @@ fi
 [ "$DRY" = 1 ] && { echo "(dry run: nothing installed)"; exit 0; }
 echo
 echo "checking the environment ..."
-$C run -n "$NAME" python - <<'PY'
+PGN_BASIC="$BASIC" $C run -n "$NAME" python - <<'PY'
 import importlib
+import os
+basic = os.environ.get('PGN_BASIC') == '1'
+mods = ['rdkit', 'torch', 'aimnet', 'pergamonn.protein_tools', 'pergamonn.mlip']
+if not basic:            # --basic leaves these out on purpose: not missing, absent
+    mods = ['openmm', 'openmmforcefields', 'openff.toolkit', 'openff.nagl_models',
+            'pergamonn.mm'] + mods
 ok = True
-for mod in ('openmm', 'openmmforcefields', 'openff.toolkit', 'openff.nagl_models', 'rdkit',
-            'torch', 'aimnet', 'pergamonn.mm', 'pergamonn.protein_tools', 'pergamonn.mlip'):
+for mod in mods:
     try:
         importlib.import_module(mod)
     except Exception as err:                                   # noqa: BLE001
         ok = False
         print(f'  MISSING  {mod}: {err}')
-import openmm, shutil, torch
-print(f'  OpenMM {openmm.__version__}, PyTorch {torch.__version__}')
+import shutil, torch
+if basic:
+    print(f'  PyTorch {torch.__version__}   (basic install: no MM / MD packages)')
+else:
+    import openmm
+    print(f'  OpenMM {openmm.__version__}, PyTorch {torch.__version__}')
 # OpenMM platforms: a tiny context on each shows whether the platform really works
-sys_ = openmm.System(); sys_.addParticle(1.0)
-for i in range(openmm.Platform.getNumPlatforms()):
-    p = openmm.Platform.getPlatform(i)
-    try:
-        ctx = openmm.Context(sys_, openmm.VerletIntegrator(0.001), p)
-        print(f'  OpenMM platform {p.getName():<10s} works')
-        del ctx
-    except Exception as err:                                   # noqa: BLE001
-        print(f'  OpenMM platform {p.getName():<10s} installed, not usable: {str(err).splitlines()[0]}')
+if not basic:
+    sys_ = openmm.System(); sys_.addParticle(1.0)
+    for i in range(openmm.Platform.getNumPlatforms()):
+        p = openmm.Platform.getPlatform(i)
+        try:
+            ctx = openmm.Context(sys_, openmm.VerletIntegrator(0.001), p)
+            print(f'  OpenMM platform {p.getName():<10s} works')
+            del ctx
+        except Exception as err:                               # noqa: BLE001
+            print(f'  OpenMM platform {p.getName():<10s} installed, not usable: {str(err).splitlines()[0]}')
 print(f'  PyTorch CUDA: {torch.cuda.is_available()}   MPS: {getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available()}')
-for exe in ('antechamber', 'parmchk2', 'sqm'):
-    print(f'  {exe:<12s} {shutil.which(exe) or "NOT FOUND"}')
+if not basic:
+    for exe in ('antechamber', 'parmchk2', 'sqm'):
+        print(f'  {exe:<12s} {shutil.which(exe) or "NOT FOUND"}')
 print('  all packages found' if ok else '  @ some packages are missing (see above)')
 PY
 
@@ -206,6 +241,14 @@ TXT
 fi
 # --- the model folder, and the tests if they were asked for -------------------------------
 echo
+if [ "$BASIC" = 1 ]; then
+  echo "installation : basic (no MM / MD packages)"
+  echo "               --calc instant / opt / pes / lcse work; --calc binding stops with a"
+  echo "               message naming what to install, and its test suites are skipped."
+  echo "               To add them later, no reinstall needed:"
+  echo "                 conda install -n $NAME -c conda-forge openmm openmmforcefields \\"
+  echo "                       openff-toolkit openff-nagl openff-nagl-models ambertools"
+fi
 if $C run -n "$NAME" python -c 'import openeye' >/dev/null 2>&1; then
   echo "openeye      : installed ($([ -n "${OE_LICENSE:-}" ] && echo "OE_LICENSE=$OE_LICENSE" \
                                     || echo 'no OE_LICENSE set: set it before using openeye'))"
