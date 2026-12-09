@@ -87,7 +87,7 @@ class BatchOptimizer:
     """
 
     def __init__(self, engrad_fn, coord, numbers, charge, natoms,
-                 fmax=0.003, frms=0.002, max_steps=5000, report_every=50,
+                 fmax=0.003, frms=0.002, max_steps=5000, report_every=50, stall_steps=1000,
                  batchsize_atoms=24576, restraints=None, restraint_tol=0.01,
                  max_rounds=20, polish=True, polish_max_steps=2000, out=None, exact=False,
                  groups=None, purge=None, mult=None, frozen=None):
@@ -114,6 +114,14 @@ class BatchOptimizer:
         self.n_free = self.move_mask.sum(1).clamp_min(1)
         self.fmax, self.frms = float(fmax), float(frms)
         self.max_steps, self.report_every = int(max_steps), max(1, int(report_every))
+        # a molecule whose best fmax has not improved for this many steps is stopped: with
+        # float32 forces the residual has a noise floor, and a threshold below it is never
+        # reached, so FIRE would otherwise run every one of max_steps at the floor. 0 = off.
+        self.stall_steps = int(stall_steps)
+        self.stall_rel = 1e-3                # an improvement of 0.1% of the best counts
+        self.best_fmax = torch.full((self.B,), float('inf'), dtype=torch.float64, device=dev)
+        self.stalled_for = torch.zeros(self.B, dtype=torch.long, device=dev)
+        self.stalled = torch.zeros(self.B, dtype=torch.bool, device=dev)
         self.per_call = max(1, int(batchsize_atoms) // max(N, 1))
         self.restraints = restraints
         self.restraint_tol = float(restraint_tol)
@@ -161,6 +169,30 @@ class BatchOptimizer:
             _, fr = self.restraints.forces(self.pos[rows], rows)
             f = f + fr * self.move_mask[rows][..., None]
         return e, f
+
+    def _stalled(self, rows, fmx):
+        """(B,)-indexed bool for rows: the best fmax has not improved for stall_steps steps.
+
+        Called once per step with the fmax of the molecules that are still active. The best
+        value only falls, so a molecule that is still descending resets its counter; one
+        sitting at the precision floor does not, and is stopped and reported as stalled
+        rather than running to max_steps.
+        """
+        fmx = fmx.to(torch.float64)
+        if self.stall_steps <= 0:
+            return torch.zeros(len(rows), dtype=torch.bool, device=self.device)
+        better = fmx < self.best_fmax[rows] * (1.0 - self.stall_rel)
+        self.best_fmax[rows] = torch.minimum(self.best_fmax[rows], fmx)
+        self.stalled_for[rows] = torch.where(better, torch.zeros_like(self.stalled_for[rows]),
+                                             self.stalled_for[rows] + 1)
+        return self.stalled_for[rows] >= self.stall_steps
+
+    def _stall_note(self, i):
+        """The error text of a stalled molecule: where it stopped and what it needed."""
+        return (f'stalled at fmax {float(self.best_fmax[i]):.5f} eV/A (no improvement in '
+                f'{self.stall_steps} steps; needs fmax <= {self.fmax} and frms <= {self.frms}). '
+                f'With float32 forces a threshold below the residual noise is never reached: '
+                f'loosen fmax / frms, or run on the CPU')
 
     def _force_stats(self, f, rows):
         fa = f.norm(dim=-1)                                     # (n, N), 0 for padding
@@ -218,7 +250,9 @@ class BatchOptimizer:
         conv = torch.zeros(n, dtype=torch.bool, device=self.device)
         psteps = torch.zeros(n, dtype=torch.long, device=self.device)
         active = torch.ones(n, dtype=torch.bool, device=self.device)
-        it = 0
+        it, n_stall = 0, 0
+        if self.stall_steps > 0:
+            self._print(f'  stopped early if fmax does not improve for {self.stall_steps} steps')
         while active.any():
             loc = torch.where(active)[0]
             r = rows[loc]
@@ -232,7 +266,12 @@ class BatchOptimizer:
             fmx, frm = self._force_stats(fp, r)
             ok = (fmx <= self.fmax) & (frm <= self.frms) & ~bad
             conv[loc[ok]] = True
-            done = ok | bad | (psteps[loc] >= self.polish_max_steps)
+            stall = self._stalled(r, fmx) & ~ok & ~bad
+            for i in r[stall].tolist():
+                errors[i] = self._stall_note(i)
+            self.stalled[r[stall]] = True
+            n_stall += int(stall.sum())
+            done = ok | bad | stall | (psteps[loc] >= self.polish_max_steps)
             go = ~done
             if go.any():
                 gr = r[go]
@@ -245,9 +284,10 @@ class BatchOptimizer:
             active[loc[done]] = False
             it += 1
             if it % self.report_every == 0 or not active.any():
-                fm = float(fmx[go].max()) if go.any() else 0.0
+                fm = float(fmx[go].max()) if go.any() else float(fmx.max())
+                tail = f'  stalled {n_stall}' if n_stall else ''
                 self._print(f'  constrained step {it:5d}  converged {int(conv.sum()):4d}/{n}  '
-                            f'max fmax(active) {fm:.5f}  {perf_counter() - t0:7.1f} s')
+                            f'max fmax(active) {fm:.5f}  {perf_counter() - t0:7.1f} s{tail}')
         return conv, psteps
 
     # ------------------------------------------------------------------
@@ -294,7 +334,11 @@ class BatchOptimizer:
                 fmx, frm = self._force_stats(f, rows)
                 conv = (fmx <= self.fmax) & (frm <= self.frms) & ~bad
                 force_conv[rows[conv]] = True
-                done = conv | bad | (steps[rows] >= self.max_steps)
+                stall = self._stalled(rows, fmx) & ~conv & ~bad
+                for r in rows[stall].tolist():
+                    errors[r] = self._stall_note(r)
+                self.stalled[rows[stall]] = True
+                done = conv | bad | stall | (steps[rows] >= self.max_steps)
                 if self.purge is not None:
                     self.e_last[rows] = torch.where(bad, torch.full_like(e, float('inf')),
                                                     e.to(torch.float64))
@@ -318,8 +362,9 @@ class BatchOptimizer:
                 total_steps += 1
                 if total_steps % self.report_every == 0 or not active.any():
                     n_act = int(active.sum())
-                    fm = float(fmx[go].max()) if go.any() else 0.0
+                    fm = float(fmx[go].max()) if go.any() else float(fmx.max())
                     pur = f'  purged {int(self.purged.sum()):4d}' if self.purge is not None else ''
+                    pur += f'  stalled {int(self.stalled.sum()):3d}' if bool(self.stalled.any()) else ''
                     self._print(f'  step {total_steps:6d}  converged {int(force_conv.sum()):4d}  '
                                 f'active {n_act:4d}  failed {int(failed.sum()):3d}{pur}  '
                                 f'max fmax(active) {fm:.5f}  {perf_counter() - t0:7.1f} s')
@@ -385,6 +430,7 @@ class BatchOptimizer:
         self._print(f'Finished at {now}: {int(converged.sum())}/{B} converged, '
                     f'{int(failed.sum())} failed'
                     + (f', {int(self.purged.sum())} removed early (high energy)' if self.purge is not None else '')
+                    + (f', {int(self.stalled.sum())} stalled' if bool(self.stalled.any()) else '')
                     + f', {perf_counter() - t0:.1f} s')
 
         return {
