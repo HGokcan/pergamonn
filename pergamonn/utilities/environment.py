@@ -17,6 +17,72 @@ from datetime import datetime
 
 from pergamonn.utilities.printing import SEPARATOR
 
+# ---------------------------------------------------------------------------
+# the MM / MD packages: --calc binding needs all of them, nothing else needs any
+# ---------------------------------------------------------------------------
+# bash install.sh --basic leaves this whole group out (the MM / MD block of
+# environment.yml), so an installation either has all of it or none of it. Nothing records
+# which install was used: whether --calc binding can run is decided by what is importable,
+# so adding the packages later is the whole upgrade, with no reinstall and no flag to set.
+#
+# conda package -> how it is found. The five modules are located with find_spec, which does
+# not execute them: importing openmm alone costs seconds and scans the GPU platforms.
+# AmberTools has no module that matters here -- pergamonn.mm.charges reaches it through
+# OpenFF's AmberToolsToolkitWrapper, which runs antechamber and sqm -- so it is the binaries
+# that are looked for.
+MM_PACKAGES = (
+    ('openmm', 'openmm'),
+    ('openmmforcefields', 'openmmforcefields'),
+    ('openff-toolkit', 'openff.toolkit'),
+    ('openff-nagl', 'openff.nagl'),
+    ('openff-nagl-models', 'openff.nagl_models'),
+)
+MM_EXECUTABLES = (('ambertools', ('antechamber', 'sqm')),)
+
+
+def missing_mm():
+    """The conda names of the MM / MD packages this installation lacks, () if it has them all.
+
+    Cheap enough to call before every --calc binding run: five find_spec lookups and two
+    PATH searches, no imports.
+    """
+    import importlib.util
+    out = []
+    for name, module in MM_PACKAGES:
+        try:
+            found = importlib.util.find_spec(module) is not None
+        except (ImportError, ValueError):      # a parent package that is itself missing
+            found = False
+        if not found:
+            out.append(name)
+    for name, exes in MM_EXECUTABLES:
+        if not all(shutil.which(e) for e in exes):
+            out.append(name)
+    return tuple(out)
+
+
+def mm_missing_text(missing, what='--calc binding', env=None):
+    """The @ ERROR text for a run that needs the MM / MD packages and does not have them.
+
+    what: what was asked for, named in the first line ('--calc binding', "the test suite
+    'binding'"), so the same wording serves the command line and the test harness.
+    """
+    env = env or os.environ.get('CONDA_DEFAULT_ENV') or 'pergamonn'
+    every = ' '.join(n for n, _ in MM_PACKAGES) + ' ambertools'
+    return (f"{what} needs the MM / MD packages, and this installation does not have "
+            f"them.\n"
+            f"         missing: {', '.join(missing)}\n"
+            f"         This is the group that bash install.sh --basic leaves out. Add it with\n"
+            f"           bash install.sh                    (the full environment, in the "
+            f"PERGAMONN folder)\n"
+            f"         or, into this environment as it is,\n"
+            f"           conda install -n {env} -c conda-forge {every}\n"
+            f"         Nothing else has to change: --calc binding and its test suites work "
+            f"again as soon as the packages are there.\n"
+            f"         Every other calculation type (instant, opt, pes, lcse) runs without "
+            f"them.")
+
+
 # shown in this order; name in the log -> module to import
 PACKAGES = (
     ('torch', 'torch'),
