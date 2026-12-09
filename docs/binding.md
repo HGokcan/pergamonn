@@ -1,5 +1,12 @@
 # Binding energy proxy: `--calc binding`
 
+`--calc binding` is the only calculation type that needs the MM / MD packages — `openmm`,
+`openmmforcefields`, `openff-toolkit`, `openff-nagl`, `openff-nagl-models` and `ambertools`.
+It checks for all six before it starts and stops with a message naming any that are absent, so
+a run never gets half way and then fails on a force field. `bash install.sh --basic` leaves
+that group out; [Installation](installation.md#a-basic-installation) has the one command that
+adds it back.
+
 `--calc binding` estimates how strongly a ligand binds to a protein, from NNP energies:
 
 The energy is a **proxy** to the binding energy, not a binding free energy: it is the sum of electronic energy terms of interaction, desolvation of ligand, and ligand's conformational change upon binding .
