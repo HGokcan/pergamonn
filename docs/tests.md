@@ -68,6 +68,18 @@ The tolerances were set on CPU float64, so the first GPU run may report differen
 real rather than regressions — `mm_pocket` already compares a GPU and a CPU minimization of the
 same complex and skips when no GPU platform is installed.
 
+## A basic installation
+
+`bash install.sh --basic` leaves out the MM / MD packages, and three suites need them —
+`binding`, `mm_pocket` and `score`, the ones whose runner sets `CALC=binding`:
+
+- `pergamonn --test` reports those three as `SKIP`, runs the other 15, and exits 0. An
+    installation without the MM packages is not a failed test run.
+- `pergamonn --test binding`, or `bash test/binding/test_binding.sh`, is an error: you asked
+    for a suite this installation cannot run, so it says which packages are missing.
+
+See [Installation](installation.md#a-basic-installation).
+
 ## The suites
 
 | suite | calculation | model(s) | input | what is tested |
