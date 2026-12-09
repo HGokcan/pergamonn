@@ -658,6 +658,13 @@ def single_points(fn, systems, batchsize_atoms):
 class calc_binding:
 
     def __init__(self, config=None, config_dict=None, logfile=None, config_file=None):
+        # The MM / MD packages, before anything else: the command line checks them too, but
+        # this is the entry point of the Python API, and a BindingError here is clearer than
+        # a ModuleNotFoundError from the first step that needs a force field.
+        from pergamonn.utilities.environment import missing_mm, mm_missing_text
+        gone = missing_mm()
+        if gone:
+            raise BindingSettingsError(mm_missing_text(gone))
         # config_file: where the config YAML lives, for the path defaults, when the
         # settings are handed over as a dict instead of a file (config_dict)
         self.config_file = config_file or config
