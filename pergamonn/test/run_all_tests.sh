@@ -39,6 +39,7 @@
 
 cd "$(dirname "$0")" || exit 1
 TEST_DIR="$(pwd)"
+PKG_PARENT="$(cd "$TEST_DIR/../.." && pwd)"     # so an uninstalled package is importable
 LOG="$TEST_DIR/run_all_tests.log"
 PYTHON="${PYTHON:-python}"
 export PYTHON CLEAN QUICK ASE DASHBOARD
@@ -98,8 +99,18 @@ log "suites        : ${SUITES_RUN[*]}"
 log "settings      : CLEAN=${CLEAN:-0} QUICK=${QUICK:-0} ASE=${ASE:-1} DASHBOARD=${DASHBOARD:-1}"
 log ""
 
+# The MM / MD packages: --calc binding needs all of them, so the suites whose runner sets
+# CALC=binding cannot run without them (bash install.sh --basic leaves the group out). A whole
+# run skips those suites; a run that named one of them is an error, because somebody asked for
+# it. missing_mm() is the one place that decides, shared with the command line.
+mm_missing="$(PYTHONPATH="$PKG_PARENT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -c \
+  'from pergamonn.utilities.environment import missing_mm; print(" ".join(missing_mm()))' \
+  2>/dev/null)"
+needs_mm() { grep -q '^CALC=binding' "$1" 2>/dev/null; }
+
 declare -a ROWS
 n_fail=0
+n_skip=0
 t_all=$(date +%s)
 for suite in "${SUITES_RUN[@]}"; do
   runner="$(runner_of "$suite")"
@@ -113,6 +124,23 @@ for suite in "${SUITES_RUN[@]}"; do
     log "@ WARNING: $suite/$runner not found"
     ROWS+=("$(printf '%-6s %7s  %-26s %s' "FAIL" "-" "$suite" "runner not found")")
     n_fail=$((n_fail + 1))
+    continue
+  fi
+  if [ -n "$mm_missing" ] && needs_mm "$TEST_DIR/$suite/$runner"; then
+    if [ -n "${SUITES:-}" ]; then          # named by hand: say why, and fail
+      log ""
+      PYTHONPATH="$PKG_PARENT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -c \
+        "from pergamonn.utilities.environment import missing_mm, mm_missing_text
+print('@ ERROR: ' + mm_missing_text(missing_mm(), what=\"the test suite '$suite'\"))" | tee -a "$LOG"
+      ROWS+=("$(printf '%-6s %7s  %-26s %s' "FAIL" "-" "$suite" "needs the MM / MD packages: $mm_missing")")
+      n_fail=$((n_fail + 1))
+      continue
+    fi
+    log ""
+    log "SKIP  $suite: it needs the MM / MD packages, which this installation does not have"
+    log "      (missing: $mm_missing; bash install.sh --basic leaves that group out)"
+    ROWS+=("$(printf '%-6s %7s  %-26s %s' "SKIP" "-" "$suite" "needs the MM / MD packages ($mm_missing)")")
+    n_skip=$((n_skip + 1))
     continue
   fi
   log ""
@@ -138,7 +166,8 @@ for suite in "${SUITES_RUN[@]}"; do
 done
 
 log "$LINE"
-log "ALL SUITES ($(( ${#ROWS[@]} - n_fail ))/${#ROWS[@]} passed, total $(( $(date +%s) - t_all )) s)"
+log "ALL SUITES ($(( ${#ROWS[@]} - n_fail - n_skip ))/$(( ${#ROWS[@]} - n_skip )) passed$(
+     [ $n_skip -gt 0 ] && printf ', %d skipped' "$n_skip"), total $(( $(date +%s) - t_all )) s)"
 for r in "${ROWS[@]}"; do log "$r"; done
 log ""
 log "this log : $LOG"
