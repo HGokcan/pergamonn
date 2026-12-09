@@ -41,7 +41,8 @@ What it does, in this order:
      uses MPS and needs nothing), CUDA builds of `openmm` and `pytorch` on Linux with an
      NVIDIA driver, `ocl-icd-system` on Linux with ROCm. A conda environment file has no
      per-machine sections, so this cannot live in `environment.yml`.
-3. Sets `PERGAMONN_MLIP_DIR` in the environment, if `--mlip-dir` was given.
+3. Installs the OpenEye toolkits, if `--openeye` was given, and sets `PERGAMONN_MLIP_DIR`,
+     if `--mlip-dir` was given.
 4. Checks the result: imports every package a run needs, prints the OpenMM and PyTorch
      versions, tries each OpenMM platform on a one-particle system to see which really work,
      reports whether CUDA or MPS is available, and looks for `antechamber`, `parmchk2` and
@@ -56,6 +57,7 @@ Options:
 | `--gpu` | GPU support required: stop if no usable GPU is found |
 | `--cpu` | no GPU packages |
 | `--cuda N` | CUDA major version for the NVIDIA builds (default 12) |
+| `--openeye` | also install the OpenEye toolkits, from the `openeye` channel (see [OpenEye](#openeye-optional)) |
 | `--mlip-dir DIR` | keep the model files in `DIR` (see [Model files](#model-files)) |
 | `--test` | run the quick suites (`units`, `batching`) when it is done: a few seconds, no downloads |
 | `--test-all` | run every suite instead: around half an hour, and it downloads every model |
@@ -87,10 +89,9 @@ pergamonn --help
 | group | packages |
 |---|---|
 | NNPs | `pytorch>=2.10`, `torchani` |
-| scientific stack | `numpy`, `scipy`, `pandas`, `scikit-learn`, `psutil`, `pyyaml`, `matplotlib`, `seaborn` |
-| chemistry | `ase`, `rdkit`, `biopython`, `mdtraj`, `openeye-toolkits` |
-| MM / MD | `openmm`, `openmm-torch`, `openmm-ml`, `openmmforcefields`, `openff-toolkit`, `parmed`, `ambertools` |
-| notebooks | `ipython`, `jupyterlab`, `nglview` |
+| scientific stack | `numpy`, `scipy`, `psutil`, `pyyaml`, `matplotlib` |
+| chemistry | `ase`, `rdkit` |
+| MM / MD | `openmm`, `openmmforcefields`, `openff-toolkit`, `openff-nagl`, `openff-nagl-models`, `ambertools` |
 
 It also installs from pip:
 
@@ -98,12 +99,12 @@ It also installs from pip:
 |---|---|
 | `aimnet` | runs the AIMNet2 `.pt` models (needs PyTorch ≥ 2.10) |
 | `mace-torch` | runs the MACE models (≥ 0.3.14 for MACE-OMOL-0) |
-| `molecule-slide-generator` | molecule grids |
 | `.` | PergamoNN itself, which provides the `pergamonn` command |
 
-If the solve fails on your platform, comment out the heaviest or least portable packages
-first: `ambertools`, `openmm-ml`, `openmm-torch`, `openeye-toolkits`. The calculations
-described in this documentation and the test suites do not need them.
+Every package is imported by PergamoNN or by its test suites; nothing is installed for
+convenience. If the solve fails on your platform, the least portable one is `ambertools`, and
+only `--calc binding` uses it — for GAFF atom types, and for AM1-BCC charges when NAGL fails,
+which `charge_methods: ['nagl']` skips.
 
 ## The `pergamonn` command
 
@@ -181,19 +182,30 @@ mlip_models`, or install with `bash install.sh --test-all`.
 
 ## OpenEye (optional)
 
-Two options use the OpenEye toolkits:
+Two settings use the OpenEye toolkits:
 
 - `rotor_source: openeye` in `--calc opt`
 - `conformer_engine: omega` in `--calc lcse`
 
-They need a licence:
+They are **not installed by default**: they come from the `openeye` channel and need a
+licence, so `environment.yml` does not list them and an ordinary install never solves against
+that channel. Ask for them:
+
+```bash
+bash install.sh --openeye
+# or, into an environment that already exists:
+conda install -n pergamonn -c openeye openeye-toolkits
+```
+
+and point at a licence:
 
 ```bash
 export OE_LICENSE=/path/to/oe_license.txt      # e.g. in ~/.zshrc or ~/.bashrc
 ```
 
-Without a licence, only these two options fail, with a message when the settings are read.
-Everything else uses RDKit.
+Without the toolkits, or without a licence, only those two settings fail, each with a message
+when the settings are read. Everything else uses RDKit. `install.sh` says which of the two you
+have in its closing summary.
 
 ## Check the installation
 

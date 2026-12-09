@@ -1,5 +1,5 @@
 # The PERGAMONN environment: one environment for every calculation type, with PERGAMONN
-# itself installed (editable) as the `pergamonn` command.
+# itself installed as the `pergamonn` command.
 #
 # From scratch (in this folder, the one with pyproject.toml), without install.sh:
 #   conda deactivate
@@ -12,9 +12,11 @@
 # Apple silicon (M1-M5): use a native arm64 conda (Miniforge, or an arm64 Anaconda); check with
 #   python -c "import platform; print(platform.machine())"      (must print arm64)
 #
-# PERGAMONN is installed with pip install -e . (editable): the code, mlip_models/registry.yaml
-# and the downloaded model files stay in this folder; edits to the code take effect without
-# reinstalling. Model files are downloaded on first use into mlip_models/ (or $PERGAMONN_MLIP_DIR).
+# PERGAMONN is installed with pip install . (a copy): the package, the model registry and the
+# test inputs go into site-packages/pergamonn/, so this folder can be deleted afterwards, and a
+# change to the code takes effect only after installing again (pip install -e . to work on it).
+# Model files are downloaded on first use into the installed mlip_models/, or into
+# $PERGAMONN_MLIP_DIR when that is set.
 # AIMNet2 .pt models: aimnet (pip, needs pytorch >= 2.10); MACE models: mace-torch (pip).
 #
 # Recommended: bash install.sh (in this folder). It creates or updates this environment and
@@ -25,17 +27,26 @@
 #   Linux + AMD      ocl-icd-system (OpenMM through OpenCL / ROCm)
 # bash install.sh --gpu requires a GPU, --cpu adds nothing, --help for the options.
 #
-# OpenEye toolkits (optional, rotor_source / conformer_engine: openeye) need a licence:
+# OpenEye toolkits (rotor_source / conformer_engine: openeye) are NOT installed by this file:
+# they come from the openeye channel and need a licence, so listing them here would make every
+# installation solve against that channel. Install them when you want them:
+#   bash install.sh --openeye            (or: conda install -n pergamonn -c openeye openeye-toolkits)
 #   export OE_LICENSE=/path/to/oe_license.txt     (e.g. in ~/.zshrc)
-# Without a licence, only the steps that use OpenEye fail.
+# Without them, only the two settings that ask for OpenEye fail, each with a message when the
+# settings are read; everything else uses RDKit.
 #
-# If the solve fails on your platform, comment out the heaviest / least portable packages
-# first (openmm-ml, openmm-torch, openeye-toolkits). ambertools is needed by --calc binding
-# (GAFF atom types; AM1-BCC charges when NAGL fails).
+# Every package here is imported by PERGAMONN or by its test suites; nothing is listed for
+# convenience. Removed as unused: openmm-torch, openmm-ml (PERGAMONN runs its own MLIP
+# optimizers, never a torch force inside OpenMM), biopython, mdtraj, parmed, scikit-learn,
+# pandas, seaborn, ipython, jupyterlab, nglview. pandas is installed anyway, as a dependency
+# of mace-torch and torchani. The pip entry molecule-slide-generator went the same way.
+#
+# If the solve fails on your platform, comment out the least portable package first:
+# ambertools, which only --calc binding uses
+# (GAFF atom types, and AM1-BCC charges when NAGL fails: charge_methods: ['nagl'] skips it).
 name: pergamonn
 channels:
   - conda-forge
-  - openeye
 dependencies:
   - python=3.12
 
@@ -46,39 +57,24 @@ dependencies:
   # core scientific stack
   - numpy
   - scipy
-  - pandas
-  - scikit-learn
   - psutil
   - pyyaml
   - matplotlib
-  - seaborn
 
   # chemistry / structure handling
   - ase
   - rdkit
-  - biopython
-  - mdtraj
-  - openeye::openeye-toolkits
 
-  # MM / MD
+  # MM / MD (--calc binding and the mm_pocket tests)
   - openmm
-  - openmm-torch
-  - openmm-ml
   - openmmforcefields
   - openff-toolkit
   - openff-nagl         # NAGL partial charges for ligands (--calc binding, MM step)
   - openff-nagl-models
-  - parmed
   - ambertools         # antechamber / sqm: AM1-BCC charges if NAGL fails, GAFF atom types
-
-  # notebooks / visualisation
-  - ipython
-  - jupyterlab
-  - nglview
 
   - pip
   - pip:
-      - molecule-slide-generator
       - aimnet               # AIMNet2 .pt models (github.com/isayevlab/aimnetcentral)
       - mace-torch           # MACE-OFF24 / MACE-OMOL-0 (>= 0.3.14; models under the ASL licence)
       - .                    # PergamoNN itself (pyproject.toml): the pergamonn command.

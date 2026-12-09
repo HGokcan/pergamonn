@@ -7,6 +7,10 @@
 #   bash install.sh --cpu           no GPU packages
 #   bash install.sh --test          run the quick test suites (units, batching) when it is done
 #   bash install.sh --test-all      run every test suite instead (~30 min, downloads the models)
+#   bash install.sh --openeye       also install the OpenEye toolkits (openeye channel, needs a
+#                                   licence in OE_LICENSE): rotor_source / conformer_engine:
+#                                   openeye. Not in environment.yml, so an ordinary install
+#                                   never solves against that channel
 #   bash install.sh --mlip-dir DIR  keep the model files in DIR instead of inside the package:
 #                                   sets PERGAMONN_MLIP_DIR in the environment, so every
 #                                   `conda activate` has it (needed when the installation
@@ -14,7 +18,7 @@
 # Runs on Linux and macOS. Windows: use WSL2 (Linux inside Windows); see the message the script
 # prints in a Windows shell.
 #   options: --name ENV (default pergamonn), --cuda N (CUDA major version, NVIDIA only),
-#            --mlip-dir DIR, --test, --test-all,
+#            --openeye, --mlip-dir DIR, --test, --test-all,
 #            --dry-run (print the commands, change nothing)
 #
 # What --auto / --gpu add on top of environment.yml:
@@ -35,6 +39,7 @@ MODE=auto
 CUDA_MAJOR=
 DRY=0
 MLIP_DIR=
+OPENEYE=0                     # --openeye: add the OpenEye toolkits from the openeye channel
 TESTS=none                    # --test: units batching, --test-all: every suite
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -44,10 +49,11 @@ while [ $# -gt 0 ]; do
     --name) NAME="$2"; shift ;;
     --cuda) CUDA_MAJOR="$2"; shift ;;
     --mlip-dir) MLIP_DIR="$2"; shift ;;
+    --openeye|--openeye-toolkits) OPENEYE=1 ;;
     --test) TESTS=quick ;;
     --test-all) TESTS=all ;;
     --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
     *) echo "@ ERROR: unknown option $1 (bash install.sh --help)"; exit 2 ;;
   esac
   shift
@@ -134,6 +140,13 @@ case "$GPU" in
   amd)    run $C install -y -n "$NAME" -c conda-forge ocl-icd-system ;;
 esac
 
+# --- OpenEye (optional) --------------------------------------------------------------------
+# From the openeye channel, and only when it is asked for: the toolkits need a licence, and
+# environment.yml does not list them so that an ordinary install never solves that channel.
+if [ "$OPENEYE" = 1 ]; then
+  run $C install -y -n "$NAME" -c openeye openeye-toolkits
+fi
+
 # --- where the model files live -----------------------------------------------------------
 # A model file is downloaded the first time it is asked for, into mlip_models/ of the
 # installed package. --mlip-dir puts them somewhere else by setting PERGAMONN_MLIP_DIR in the
@@ -193,6 +206,13 @@ TXT
 fi
 # --- the model folder, and the tests if they were asked for -------------------------------
 echo
+if $C run -n "$NAME" python -c 'import openeye' >/dev/null 2>&1; then
+  echo "openeye      : installed ($([ -n "${OE_LICENSE:-}" ] && echo "OE_LICENSE=$OE_LICENSE" \
+                                    || echo 'no OE_LICENSE set: set it before using openeye'))"
+else
+  echo "openeye      : not installed; rotor_source / conformer_engine: openeye need it"
+  echo "               (bash install.sh --openeye, and a licence in OE_LICENSE)"
+fi
 if [ -n "$MLIP_DIR" ]; then
   echo "model files  : $MLIP_DIR  (PERGAMONN_MLIP_DIR, set in the environment)"
   echo "               activate the environment again for it to take effect"
