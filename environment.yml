@@ -41,9 +41,10 @@
 # pandas, seaborn, ipython, jupyterlab, nglview. pandas is installed anyway, as a dependency
 # of mace-torch and torchani. The pip entry molecule-slide-generator went the same way.
 #
-# If the solve fails on your platform, comment out the least portable package first:
-# ambertools, which only --calc binding uses
-# (GAFF atom types, and AM1-BCC charges when NAGL fails: charge_methods: ['nagl'] skips it).
+# The MM / MD block goes in or out as a whole: --calc binding needs all six, and it stops with
+# a message naming them if any is absent, before it starts. So do not comment out one of them
+# to get a solve through -- use bash install.sh --basic, which leaves out the whole block and
+# gives an environment for --calc instant / opt / pes / lcse.
 name: pergamonn
 channels:
   - conda-forge
@@ -65,13 +66,16 @@ dependencies:
   - ase
   - rdkit
 
-  # MM / MD (--calc binding and the mm_pocket tests)
+  # --- MM / MD begin ---   (--calc binding and the mm_pocket / score tests need all of these;
+  # nothing else needs any of them. bash install.sh --basic installs the environment without
+  # the lines between these two markers, so do not reorder them away.)
   - openmm
   - openmmforcefields
   - openff-toolkit
   - openff-nagl         # NAGL partial charges for ligands (--calc binding, MM step)
   - openff-nagl-models
   - ambertools         # antechamber / sqm: AM1-BCC charges if NAGL fails, GAFF atom types
+  # --- MM / MD end ---
 
   - pip
   - pip:
